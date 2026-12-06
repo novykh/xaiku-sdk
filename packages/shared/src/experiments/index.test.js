@@ -80,4 +80,68 @@ describe('experiments', () => {
       expect(fetch).not.toHaveBeenCalled()
     })
   })
+
+  describe('when a fetch brings new weights', () => {
+    const before = {
+      e1: [
+        { id: 'a', weight: 100, parts: { headline: 'old a' } },
+        { id: 'b', weight: 1, parts: { headline: 'old b' } },
+      ],
+    }
+    const after = {
+      e1: [
+        { id: 'a', weight: 1, parts: { headline: 'new a' } },
+        { id: 'b', weight: 100, parts: { headline: 'new b' } },
+      ],
+    }
+
+    const makeFetched = async experiments => {
+      sdk = makeTestSdk({ skipExperiments: true })
+      await makeExperiments(sdk)
+      sdk.trigger('experiments:fetched', experiments)
+    }
+
+    it('a new visitor follows the new weights', async () => {
+      await makeFetched(after)
+      expect(sdk.getVariantId('e1')).toBe('b')
+    })
+
+    it('a returning visitor keeps their variant, with its latest text', async () => {
+      await makeFetched(before)
+      expect(sdk.getVariantId('e1')).toBe('a')
+
+      sdk.trigger('experiments:fetched', after)
+
+      expect(sdk.getVariantId('e1')).toBe('a')
+      expect(sdk.getVariantText('e1', 'headline')).toBe('new a')
+    })
+
+    it('a variant stored by an earlier page load is kept', async () => {
+      sdk = makeTestSdk({ skipExperiments: true })
+      sdk.storage.set('__xaiku__variants__', { e1: { selected: before.e1[0] } })
+      await makeExperiments(sdk)
+
+      sdk.trigger('experiments:fetched', after)
+
+      expect(sdk.getVariantId('e1')).toBe('a')
+    })
+
+    it('a visitor whose variant is no longer served gets a new one', async () => {
+      await makeFetched(before)
+
+      sdk.trigger('experiments:fetched', { e1: [after.e1[1]] })
+
+      expect(sdk.getVariantId('e1')).toBe('b')
+    })
+
+    it('the control follows the latest fetch', async () => {
+      await makeFetched(before)
+
+      sdk.trigger('experiments:fetched', {
+        e1: [after.e1[0], { ...after.e1[1], control: true }],
+      })
+
+      expect(sdk.getVariant('e1', { control: true }).id).toBe('b')
+    })
+  })
 })
