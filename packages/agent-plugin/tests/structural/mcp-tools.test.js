@@ -15,6 +15,8 @@ const EXPECTED_TOOLS = new Set([
   'xaiku_unapprove_variant',
   'xaiku_set_variant_control',
   'xaiku_set_variant_weight',
+  'xaiku_set_automatic_traffic',
+  'xaiku_promote_winner',
   'xaiku_create_variant',
   'xaiku_analyze_variant',
   'xaiku_set_field_text',

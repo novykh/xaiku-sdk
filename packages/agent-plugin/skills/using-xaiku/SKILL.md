@@ -89,7 +89,7 @@ digraph routing {
 | `going-live` | Pre-flight gate, then branch SDK or manual. |
 | `integrating-the-sdk` | Dev path: framework snippets, test mode, connection check. |
 | `publishing-manually` | Maya path: per-variant text to paste into ads or email. |
-| `reading-results` | Aggregated analytics, winner, insights. |
+| `reading-results` | Aggregated analytics, automatic traffic shares, winner, promoting the winner. |
 | `iterating-on-an-experiment` | Rerun / refine after results. |
 
 ## If a call fails
@@ -101,6 +101,8 @@ digraph routing {
 | `The Free plan includes 1 experiment. Upgrade to create more.` (any "plan includes" text) | Tell the user plainly. Archived experiments don't count, so offer two ways on: upgrade in the dashboard, or archive an experiment the user names (`xaiku_update_experiment` with `patch.archived: true`). Never archive without asking. |
 | JSON with `"error":"not_ready"` and `blockers` | Hand the blockers to `configuring-the-experiment`. |
 | A message about a live, approved or archived version | Follow what the message says. On a live experiment, ask the user first, then retry with `confirmLive: true`. |
+| `Traffic shares for this experiment are set automatically.` | Automatic traffic is on. Explain it, and turn it off only if the user wants fixed shares (`reading-results`, "Setting shares by hand"). |
+| `There is no suggested winner for this experiment yet.` | Say there is no clear winner yet. Do not pick one yourself. |
 | `Not found` | The id is wrong. Find it again with `xaiku_list_experiments(orgId)`. |
 | `Internal error` | Say it failed on xaiku's side. Try once more, then stop. |
 
