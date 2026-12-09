@@ -36,6 +36,7 @@
   },
   "devDependencies": {
     "@babel/cli": "catalog:",
+    "typescript": "catalog:",
     "@xaiku/babel-config": "workspace:*",
     "@xaiku/eslint-config": "workspace:*",
     "@xaiku/prettier-config": "workspace:*",
