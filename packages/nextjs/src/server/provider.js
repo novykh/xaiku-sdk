@@ -42,6 +42,7 @@ const Provider = async ({
       guid={sdk?.guid}
       experiments={experiments}
       variants={sdk?.getVariants()}
+      variantsCookie
     >
       {children}
     </ClientProvider>

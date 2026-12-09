@@ -24,6 +24,7 @@ describe('init in browser', () => {
       init({
         pkey: 'pk_test_123',
         skipExperiments: true,
+        variantsCookie: true,
         variants: { e1: { selected: { id: 'a' } } },
       })
 
@@ -31,11 +32,23 @@ describe('init in browser', () => {
     })
 
     it('stores the variant picked after a fetch', () => {
-      const sdk = init({ pkey: 'pk_test_123', skipExperiments: true })
+      const sdk = init({ pkey: 'pk_test_123', skipExperiments: true, variantsCookie: true })
 
       sdk.trigger('experiments:fetched', { e1: [{ id: 'only', weight: 5 }] })
 
       expect(selected()).toEqual({ e1: 'only' })
+    })
+
+    it('writes no cookie unless a server render asked for it', () => {
+      const sdk = init({
+        pkey: 'pk_test_123',
+        skipExperiments: true,
+        variants: { e1: { selected: { id: 'a' } } },
+      })
+
+      sdk.trigger('experiments:fetched', { e1: [{ id: 'a', weight: 5 }] })
+
+      expect(selected()).toBeNull()
     })
   })
 
