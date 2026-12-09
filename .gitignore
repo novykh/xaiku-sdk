@@ -2,6 +2,7 @@
 
 # dependencies
 node_modules/
+.pnpm-store/
 
 # testing
 coverage/
@@ -18,8 +19,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
-.env*.local
+# env files
+.env*
+!.env.example
 
 *storybook.log
 storybook-static/
@@ -29,6 +31,9 @@ storybook-static/
 
 # worktrees
 .worktrees/
+
+# agent working files
+.superpowers/
 
 # docusaurus
 packages/docs/.docusaurus/
