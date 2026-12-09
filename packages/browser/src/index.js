@@ -37,7 +37,8 @@ export default (options = {}) => {
 
   if (!instance.options.skipClient) instance.client = makeClient(instance)
 
-  const syncSelectedVariants = () => syncSelectedVariantsCookie(instance?.getVariants())
+  const syncSelectedVariants = () =>
+    instance?.options.variantsCookie && syncSelectedVariantsCookie(instance.getVariants())
   instance.on('variants:select', syncSelectedVariants)
   makeExperiments(instance)
   syncSelectedVariants()

@@ -22,6 +22,7 @@ Every Xaiku SDK package accepts a configuration object when initialized. The hig
 | `proxyApiUrl` | `string` | -- | Custom API base URL. Useful when proxying API calls through your own domain. |
 | `onReport` | `function` | `null` | Callback invoked with the event buffer array on each flush. |
 | `skipClient` | `boolean` | `false` | Skip client initialization. Useful for server-side rendering where you only need variant data. |
+| `variantsCookie` | `boolean` | `false` | Browser SDKs only. Write the selected variant of each experiment to the `xaiku_variants` cookie, so a server render can keep a returning visitor on it. The Next.js provider sets this for you. |
 | `searchParams` | `string[]` | -- | URL query parameter names to capture and attach to events (e.g., UTM parameters). |
 | `country` | `string` | auto-detected | Override the auto-detected country. |
 | `language` | `string` | auto-detected | Override the auto-detected language. |
