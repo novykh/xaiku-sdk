@@ -29,6 +29,16 @@ Use `@xaiku/react` 1.2.0 or newer, `@xaiku/nextjs` 1.2.1 or newer, or `@xaiku/br
 | Browser | Read the text inside `sdk.on('experiments:fetched', …)`, as the snippet does, and call `sdk.track.events.trackView({ experimentId })` once inside that same handler. Outside it, a first-time visitor has no version yet and the view is not sent. | `sdk.track.events.trackConversion({ experimentId })`. The visitor's version is filled in. |
 | Node | Not recorded. `@xaiku/node` can render the text, but xaiku cannot count views or results from it. Tell the user before they pick it. | Not recorded. |
 
+## Cookies the SDK sets
+
+All are first-party cookies on the user's own site.
+
+| Cookie | Set by | What it is for | Lasts |
+|---|---|---|---|
+| `xaiku_variants` | React, Next.js and Browser SDKs | Which version this visitor saw, per experiment. It keeps a returning visitor on the same version when traffic shares change, also on Next.js server renders. | 365 days |
+| `__xaiku__guid__` | Next.js middleware (`xaikuMiddleware`) | A random visitor id, so the server and the browser pick the same version. | The browser session |
+| `xaiku_test` | Any browser SDK, only in test mode | Turns test mode on for server renders. | 7 days |
+
 ## Tools
 
 - `xaiku_get_integration(orgId, experimentId)` — returns current integration status and the public key.
@@ -42,6 +52,7 @@ Use `@xaiku/react` 1.2.0 or newer, `@xaiku/nextjs` 1.2.1 or newer, or `@xaiku/br
 
 1. Ask which framework: `react`, `nextjs`, `browser`, or `node`.
 2. Call `xaiku_create_public_key`, so the snippet carries a real key instead of the `your-public-key` placeholder. Then call `xaiku_get_sdk_snippet` for that framework. Show the three returned strings to the user — `install` first, then `provider` (React/Next only), then `usage`.
+   - Tell the user, in one line, that the SDK sets the `xaiku_variants` cookie to keep each visitor on the version they saw. If their site has a cookie notice or consent banner, suggest they list it there (see "Cookies the SDK sets"). Do not decide for them whether it needs consent.
 3. Ask where a **win** happens, in plain words: a click on this same page, or a later page (for example a sign-up confirmation) in the same browser.
    - Record it with the SDK's conversion call from the table above. On a later page in the same browser, set up the SDK there too (mount `XaikuProvider`, or create the browser SDK); the visitor's version is remembered in that browser.
    - If the win happens on another device or another site (for example a sign-in link opened on a phone), tell the user xaiku cannot credit it to a version yet. Do not build your own tracking for it.
