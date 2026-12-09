@@ -1,0 +1,15 @@
+# @xaiku/agent-plugin
+
+## 0.1.0
+
+### Minor Changes
+
+- c869fbd: First release. A Claude Code plugin that connects Claude to the xaiku MCP server and adds 15 skills for the whole experiment flow: connecting and selecting an organization, creating and configuring an experiment, managing voices, setting writing rules, generating variants, editing phrases, reading the forecast, integrating the SDK or publishing by hand, going live, reading results and iterating.
+
+### Patch Changes
+
+- b071dcb: Skills know automatic traffic and the two new tools. `reading-results` reads `automaticTraffic` from `xaiku_get_analytics` (each version's share of traffic, and on paid plans the chance to be best, the risk if picked, the suggested winner and the log of share changes), explains that `winner` and `significance` are left out while it is on, and promotes the suggested winner with `xaiku_promote_winner` only after the user agrees. `generating-variants` says `xaiku_set_variant_weight` is refused while automatic traffic is on and how to turn it off with `xaiku_set_automatic_traffic`. `integrating-the-sdk` tells the user about it at launch, `iterating-on-an-experiment` routes "just use the winner" to promoting, and `using-xaiku` explains the two new refusal messages.
+- 248589b: `integrating-the-sdk` says what each SDK records: React and Next.js record the view automatically and use `useTrackConversion`; the browser SDK records the view inside `experiments:fetched` and uses `trackConversion`; Node records neither. It names the minimum SDK versions that count views correctly.
+- 9f1f128: The `xaiku_variants` cookie is written only when the new `variantsCookie` option is set, which the Next.js server provider does. React and Browser sites no longer get the cookie; they keep the visitor's variant in the browser's storage as before. `integrating-the-sdk` says the cookie is set by the Next.js SDK only.
+- c863fe8: `integrating-the-sdk` lists the cookies the SDK sets (`xaiku_variants`, `__xaiku__guid__` and `xaiku_test`), what each is for and how long it lasts, and tells the user about `xaiku_variants` when it adds the SDK, so they can list it in their cookie notice.
+- b4e7f54: Skills match what the xaiku tools do today. A new `setting-writing-rules` skill covers casing, "we" or "I", the 7 style switches, banned words and exact spellings, all saved on the voice. `managing-voices` lists the 7 real style switches. `creating-an-experiment` lists every field, explains that `statics` means words every version must include, and asks one question at a time, like xaiku's own chat. Generating and editing route whole-version style fixes to field rewrites or fresh generation. Readiness codes and forecast estimates are explained. `integrating-the-sdk` gives the test-mode console line and asks where a conversion happens.
