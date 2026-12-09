@@ -1,6 +1,6 @@
 export const testModeStorageKey = 'xaiku_test'
 
-const getExpiresUtcString = days => {
+export const expiresInDays = days => {
   const date = new Date()
   date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
   return date.toUTCString()
@@ -8,12 +8,13 @@ const getExpiresUtcString = days => {
 
 const getDomain = () => window.location.hostname.split('.').slice(-2).join('.')
 
-export const buildTestModeCookie = enabled => {
-  if (enabled) {
-    return `${testModeStorageKey}=true; path=/; domain=.${getDomain()}; expires=${getExpiresUtcString(7)}; secure; SameSite=Lax`
-  }
-  return `${testModeStorageKey}=; path=/; domain=.${getDomain()}; expires=Thu, 01 Jan 1970 00:00:00 GMT; secure; SameSite=Lax`
-}
+export const buildCookie = (name, value, expires) =>
+  `${name}=${value}; path=/; domain=.${getDomain()}; expires=${expires}; secure; SameSite=Lax`
+
+export const buildTestModeCookie = enabled =>
+  enabled
+    ? buildCookie(testModeStorageKey, 'true', expiresInDays(7))
+    : buildCookie(testModeStorageKey, '', 'Thu, 01 Jan 1970 00:00:00 GMT')
 
 export default (enabled = true) => {
   if (typeof localStorage === 'undefined' || typeof document === 'undefined') return

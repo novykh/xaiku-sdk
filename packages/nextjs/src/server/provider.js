@@ -3,7 +3,7 @@
 import React from 'react'
 import { cookies } from 'next/headers'
 import { XaikuProvider as ClientProvider } from '@xaiku/react'
-import { guidStorageKey } from '@xaiku/shared'
+import { guidStorageKey, readSelectedVariantIds, selectedVariantsCookieKey } from '@xaiku/shared'
 import makeSdk from './makeSdk'
 
 const Provider = async ({
@@ -24,6 +24,9 @@ const Provider = async ({
         pkey,
         userId,
         guid: cookieStore.get(guidStorageKey)?.value || userId,
+        selectedVariantIds: readSelectedVariantIds(
+          cookieStore.get(selectedVariantsCookieKey)?.value
+        ),
       }))
 
     experiments = await sdk.getExperiments()

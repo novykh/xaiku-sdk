@@ -126,6 +126,25 @@ describe('experiments', () => {
       expect(sdk.getVariantId('e1')).toBe('a')
     })
 
+    it('a visitor whose earlier variant is passed in, as on a server render, keeps it', async () => {
+      sdk = makeTestSdk({ skipExperiments: true, selectedVariantIds: { e1: 'a' } })
+      await makeExperiments(sdk)
+
+      sdk.trigger('experiments:fetched', after)
+
+      expect(sdk.getVariantId('e1')).toBe('a')
+      expect(sdk.getVariantText('e1', 'headline')).toBe('new a')
+    })
+
+    it('a passed-in variant that is no longer served is replaced', async () => {
+      sdk = makeTestSdk({ skipExperiments: true, selectedVariantIds: { e1: 'gone' } })
+      await makeExperiments(sdk)
+
+      sdk.trigger('experiments:fetched', after)
+
+      expect(sdk.getVariantId('e1')).toBe('b')
+    })
+
     it('a visitor whose variant is no longer served gets a new one', async () => {
       await makeFetched(before)
 

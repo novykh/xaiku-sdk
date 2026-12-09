@@ -198,7 +198,7 @@ Variant assignment is stable as long as the GUID persists:
 | `cookie` | Survives across subdomains. Expires after the configured number of days (default 7). |
 | `memory` | Lost on every page reload. Suitable for server-side usage where GUIDs are managed externally. |
 
-For server-side rendering (Next.js), the middleware persists the GUID in a cookie so that variant assignment is consistent between server and client.
+For server-side rendering (Next.js), the middleware persists the GUID in a cookie so that variant assignment is consistent between server and client. The browser also writes the selected variant of each experiment to the `xaiku_variants` cookie, so the next server render keeps a returning visitor on that variant when weights change.
 
 ## Next steps
 

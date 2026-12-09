@@ -7,6 +7,11 @@ export { default as isBrowser } from '~/isBrowser'
 export { default as isTestMode } from '~/isTestMode'
 export { default as setTestMode, testModeStorageKey } from '~/setTestMode'
 export { default as syncTestModeCookie } from '~/syncTestModeCookie'
+export {
+  selectedVariantsCookieKey,
+  readSelectedVariantIds,
+  syncSelectedVariantsCookie,
+} from '~/selectedVariantsCookie'
 export { default as makeFnProxy } from '~/makeFnProxy'
 export { default as makeListeners } from '~/listeners'
 export { default as makePerformanceObserver } from '~/performanceObserver'

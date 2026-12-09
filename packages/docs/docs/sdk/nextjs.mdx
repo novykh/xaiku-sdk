@@ -112,9 +112,10 @@ export default function RootLayout({ children }) {
 **Behavior:**
 
 1. Reads the GUID from cookies (using the `__xaiku__guid__` cookie key).
-2. Creates a server SDK instance (or uses the provided `sdk` prop).
-3. Fetches experiments on the server via `sdk.getExperiments()`.
-4. Renders the client-side `XaikuProvider` with `experiments` and `guid` pre-populated, avoiding a client-side fetch.
+2. Reads the variants the visitor already saw from the `xaiku_variants` cookie, which the browser SDK writes.
+3. Creates a server SDK instance (or uses the provided `sdk` prop). A provided `sdk` does not get the cookie's variants.
+4. Fetches experiments on the server via `sdk.getExperiments()`. A returning visitor keeps their variant while it is still served.
+5. Renders the client-side `XaikuProvider` with `experiments` and `guid` pre-populated, avoiding a client-side fetch.
 
 ### `xaikuMiddleware`
 

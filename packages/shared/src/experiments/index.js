@@ -93,9 +93,9 @@ export default async sdk => {
     if (!force && previous) return previous
 
     const variants = Object.keys(experiments).reduce((h, uid) => {
+      const seenId = previous?.[uid]?.selected?.id ?? sdk.options.selectedVariantIds?.[uid]
       h[uid] =
-        keepVariant(experiments[uid], previous?.[uid]?.selected?.id) ??
-        selectVariant(experiments[uid], sdk.guid, uid)
+        keepVariant(experiments[uid], seenId) ?? selectVariant(experiments[uid], sdk.guid, uid)
       return h
     }, {})
 
