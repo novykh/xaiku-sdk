@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@babel/cli": "catalog:",
+    "typescript": "catalog:",
     "@chromatic-com/storybook": "catalog:storybook-html",
     "@storybook/addon-docs": "catalog:storybook-html",
     "@storybook/addon-webpack5-compiler-swc": "catalog:storybook-html",

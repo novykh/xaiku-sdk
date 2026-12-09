@@ -18,6 +18,9 @@ catalogs:
     react-dom:
       specifier: 19.2.4
       version: 19.2.4
+    typescript:
+      specifier: 5.7.3
+      version: 5.7.3
   docs:
     '@docusaurus/core':
       specifier: 3.8.0
@@ -235,6 +238,9 @@ importers:
       storybook:
         specifier: catalog:storybook-html
         version: 8.6.14(prettier@3.8.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.7.3
 
   packages/core:
     dependencies:
@@ -266,6 +272,9 @@ importers:
       jest-environment-jsdom:
         specifier: catalog:test
         version: 30.2.0
+      typescript:
+        specifier: 'catalog:'
+        version: 5.7.3
 
   packages/docs:
     dependencies:
@@ -427,6 +436,9 @@ importers:
       storybook:
         specifier: catalog:storybook-modern
         version: 10.2.15(@testing-library/dom@10.4.1)(prettier@3.8.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.7.3
 
   packages/node:
     dependencies:
@@ -464,6 +476,9 @@ importers:
       process:
         specifier: 0.11.10
         version: 0.11.10
+      typescript:
+        specifier: 'catalog:'
+        version: 5.7.3
 
   packages/prettier-config:
     devDependencies:
@@ -552,6 +567,9 @@ importers:
       storybook:
         specifier: catalog:storybook-modern
         version: 10.2.15(@testing-library/dom@10.4.1)(prettier@3.8.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.7.3
 
   packages/shared:
     devDependencies:
@@ -582,6 +600,9 @@ importers:
       jest-fetch-mock:
         specifier: ^3.0.3
         version: 3.0.3
+      typescript:
+        specifier: 'catalog:'
+        version: 5.7.3
 
 packages:
 
