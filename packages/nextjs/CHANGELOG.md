@@ -1,5 +1,18 @@
 # @xaiku/nextjs
 
+## 1.2.1
+
+### Patch Changes
+
+- 9f1f128: The `xaiku_variants` cookie is written only when the new `variantsCookie` option is set, which the Next.js server provider does. React and Browser sites no longer get the cookie; they keep the visitor's variant in the browser's storage as before. `integrating-the-sdk` says the cookie is set by the Next.js SDK only.
+- b071dcb: A returning visitor keeps the variant they already saw when a fetch brings new weights, as long as that variant is still served, and gets its latest text. Only new visitors follow the new weights. A visitor whose variant is no longer served gets a new one.
+
+  On Next.js the server render keeps it too: the browser SDK writes the selected variant of each experiment to a `xaiku_variants` cookie, and the server provider reads it.
+
+- Updated dependencies [04c5567]
+  - @xaiku/react@1.2.0
+  - @xaiku/node@1.0.3
+
 ## 1.2.0
 
 ### Minor Changes
