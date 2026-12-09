@@ -5,6 +5,7 @@ import {
   makePerformanceObserver,
   isBrowser,
   syncTestModeCookie,
+  syncSelectedVariantsCookie,
 } from '@xaiku/shared'
 import makeClient from './client'
 
@@ -36,7 +37,10 @@ export default (options = {}) => {
 
   if (!instance.options.skipClient) instance.client = makeClient(instance)
 
+  const syncSelectedVariants = () => syncSelectedVariantsCookie(instance?.getVariants())
+  instance.on('variants:select', syncSelectedVariants)
   makeExperiments(instance)
+  syncSelectedVariants()
   instance.track = makeTrack(instance)
 
   instance.destroy = () => {

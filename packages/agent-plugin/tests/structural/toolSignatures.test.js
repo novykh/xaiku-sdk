@@ -56,6 +56,8 @@ const SERVER_PARAMS = {
   xaiku_approve_variant: [...org, 'id', 'confirmLive'],
   xaiku_unapprove_variant: [...org, 'id', 'confirmLive'],
   xaiku_set_variant_weight: [...org, 'id', 'weight'],
+  xaiku_set_automatic_traffic: [...org, 'experimentId', 'enabled'],
+  xaiku_promote_winner: [...org, 'experimentId', 'confirmLive'],
   xaiku_set_variant_control: [...org, 'id', 'experimentId', 'confirmLive'],
   xaiku_remove_variant_control: [...org, 'id', 'confirmLive'],
   xaiku_archive_variant: [...org, 'id', 'archived', 'confirmLive'],

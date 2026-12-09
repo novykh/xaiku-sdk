@@ -14,6 +14,7 @@ description: Use when results are in and the user wants to rerun, refine, or lau
 | User signal | Next step |
 |---|---|
 | "Winner was weak, try different angle" | New experiment (use `creating-an-experiment` with findings as seed). |
+| "Winner is clear, just use it" | `reading-results`, "Promoting the winner". It needs a winner suggested by xaiku and the user's yes. |
 | "Winner was clear, push the angle further" | New experiment generating more variants in the winning direction. Reuse the voice; set the winner as the new baseline. |
 | "Mix of learnings across 2 experiments" | Create a fresh experiment and feed the top phrases from each as control context. |
 
@@ -29,7 +30,7 @@ description: Use when results are in and the user wants to rerun, refine, or lau
 | Thought | Reality |
 |---|---|
 | "Archive the old experiment first" | Don't archive — you'll want to reference it. Just create the new one. |
-| "Apply winning copy automatically" | No — let the user decide. They may want to test a refinement rather than ship the raw winner. |
+| "Apply winning copy automatically" | No — let the user decide. They may want to test a refinement rather than ship the raw winner. Promoting (`xaiku_promote_winner`) happens only after they say yes. |
 
 ## Next likely skill
 

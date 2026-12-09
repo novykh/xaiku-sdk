@@ -20,6 +20,19 @@ const checkSize = (experiments, storeName) => {
   }
 }
 
+// Weights change while an experiment runs; a visitor stays on the variant they already saw.
+const keepVariant = (variants, selectedId) => {
+  if (selectedId == null) return null
+
+  const selected = variants.find(variant => variant.id === selectedId)
+  if (!selected) return null
+
+  return {
+    selected,
+    control: selected.control ? selected : variants.find(variant => variant.control),
+  }
+}
+
 export default async sdk => {
   let localVariants = sdk.options.variants ?? null
 
@@ -75,12 +88,14 @@ export default async sdk => {
   sdk.selectVariants = (experiments, { force } = {}) => {
     if (!experiments) return null
 
-    let variants = force ? null : sdk.getVariants()
+    const previous = sdk.getVariants()
 
-    if (variants) return variants
+    if (!force && previous) return previous
 
-    variants = Object.keys(experiments).reduce((h, uid) => {
-      h[uid] = selectVariant(experiments[uid], sdk.guid, uid)
+    const variants = Object.keys(experiments).reduce((h, uid) => {
+      const seenId = previous?.[uid]?.selected?.id ?? sdk.options.selectedVariantIds?.[uid]
+      h[uid] =
+        keepVariant(experiments[uid], seenId) ?? selectVariant(experiments[uid], sdk.guid, uid)
       return h
     }, {})
 
