@@ -45,8 +45,8 @@ const EXPECTED_TOOLS = new Set([
 
 const TOOL_MENTION = /xaiku_[a-z_]+/g
 
-// Browser storage key for test mode (packages/shared/src/setTestMode.js), not a tool.
-const NOT_TOOLS = new Set(['xaiku_test'])
+// Cookie and browser storage names the SDK uses (packages/shared/src), not tools.
+const NOT_TOOLS = new Set(['xaiku_test', 'xaiku_variants', 'xaiku__guid__'])
 
 const collectToolMentions = () => {
   const mentions = new Set()
