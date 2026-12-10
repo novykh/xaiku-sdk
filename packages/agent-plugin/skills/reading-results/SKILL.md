@@ -19,7 +19,7 @@ description: Use when an experiment is live and the user asks "how's my test doi
   - `significance[i]`: one row per approved variant compared with control — `{ variantId, pValue, adjustedPValue, effectSize, conversionRateCI: { lowerBound, upperBound }, significant }`. `adjustedPValue` is Bonferroni-corrected, `significant` is `adjustedPValue <= 0.05`, `conversionRateCI` is the 95% interval of that variant's own conversion rate (not of the lift). Empty when there is no control or no data to compare. On some plans a row is only `{ variantId, significant }`.
   - `daily[i]`: `{ date, variantId, impressions, conversions }`, one row per UTC day and variant, ordered by day.
   - `notIncluded[i]`: `{ fields, availableFrom }` — fields the workspace plan leaves out and the name of the plan that adds them. Empty when nothing is left out.
-- `xaiku_promote_winner(orgId, experimentId, confirmLive?)` — promotes the suggested winner. Returns `{ winnerId, archived, approved }`: the ids it archived, and `approved: true` when the winner was not approved before and is now.
+- `xaiku_promote_winner(orgId, experimentId, winnerId, confirmLive?)` — promotes the suggested winner. `winnerId` is the `automaticTraffic.suggestedWinnerId` you showed the user. Returns `{ winnerId, archived, approved }`: the ids it archived, and `approved: true` when the winner was not approved before and is now.
 - `xaiku_set_automatic_traffic(orgId, experimentId, enabled)` — turns automatic traffic on or off for one experiment. Returns `{ experimentId, automaticTraffic }`.
 - `xaiku_get_readiness(orgId, experimentId)` — optional; provides `stats.requiredSamplePerVariant` and `stats.estimatedWeeks` so you can tell the user how much more data they need.
 
@@ -89,14 +89,16 @@ Automatic traffic is on by default for every experiment. xaiku moves each versio
 Promoting gives the suggested winner all the traffic and archives every other version being served. An archived approved version loses its approval. A winner that was not approved yet, such as the control, is approved first.
 
 1. Tell the user what will happen in plain words, name the versions that will be archived, and say they can be restored later (`xaiku_archive_variant` with `archived: false`).
-2. Only after they agree, call `xaiku_promote_winner`. On a live experiment pass `confirmLive: true`.
+2. Only after they agree, call `xaiku_promote_winner` with `winnerId` set to the `suggestedWinnerId` you showed them. On a live experiment pass `confirmLive: true`.
 3. Confirm what happened from the result. If `approved` is `true`, say the winner was approved as part of it.
 
 It is refused when there is no suggested winner. Say there is no clear winner yet; do not pick one yourself.
 
+It is also refused when new results changed the suggested winner since you read them. Call `xaiku_get_analytics` again, show the user the new numbers, and ask again before promoting.
+
 ### Setting shares by hand
 
-`xaiku_set_variant_weight` is refused while automatic traffic is on. If the user wants fixed shares, ask first, then call `xaiku_set_automatic_traffic` with `enabled: false`. With it off, `winner` and `significance` come back and steps 3 to 6 apply again.
+`xaiku_set_variant_weight` is refused while automatic traffic is on. If the user wants fixed shares, ask first, then call `xaiku_set_automatic_traffic` with `enabled: false`. With it off, `winner` and `significance` come back and steps 3 to 6 apply again. The user can also switch it themselves on the experiment's Integrate page: the Traffic split card has an `Automatic | By hand` switch. It asks first, and switching to By hand keeps every version's current share. A Manual publish experiment is always set by hand: it has no switch, and `xaiku_set_automatic_traffic` leaves it off.
 
 ## Charts
 

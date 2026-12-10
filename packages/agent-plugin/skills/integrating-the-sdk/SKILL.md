@@ -60,7 +60,7 @@ All are first-party cookies on the user's own site.
 5. Call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`.
 6. Ask them to tell you when they've loaded the page, then call `xaiku_check_connection`. If it says `connected: false`, ask them to check test mode and reload, then try again.
 7. When it says `connected: true`, flip to `live` with `xaiku_go_live`.
-8. Confirm: *"Live. xaiku is now serving variants. Come back to `reading-results` in a few days."* Add one line on automatic traffic: every version starts with an equal share, then xaiku sends more visitors to the copy that is doing better. It is on by default; `reading-results` covers turning it off.
+8. Confirm: *"Live. xaiku is now serving variants. Come back to `reading-results` in a few days."* Add one line on automatic traffic: every version starts with an equal share, then xaiku sends more visitors to the copy that is doing better. It is on by default. The user can turn it off on the Integrate page's Traffic split card (`Automatic | By hand`); `reading-results` covers the rest.
 
 ## Red flags
 
