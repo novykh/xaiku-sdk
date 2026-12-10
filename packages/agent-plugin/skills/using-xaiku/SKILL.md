@@ -101,8 +101,9 @@ digraph routing {
 | `The Free plan includes 1 experiment. Upgrade to create more.` (any "plan includes" text) | Tell the user plainly. Archived experiments don't count, so offer two ways on: upgrade in the dashboard, or archive an experiment the user names (`xaiku_update_experiment` with `patch.archived: true`). Never archive without asking. |
 | JSON with `"error":"not_ready"` and `blockers` | Hand the blockers to `configuring-the-experiment`. |
 | A message about a live, approved or archived version | Follow what the message says. On a live experiment, ask the user first, then retry with `confirmLive: true`. |
-| `Traffic shares for this experiment are set automatically.` | Automatic traffic is on. Explain it, and turn it off only if the user wants fixed shares (`reading-results`, "Setting shares by hand"). |
+| `Traffic shares for this experiment are set automatically.` | Automatic traffic is on. Explain it, and turn it off only if the user wants fixed shares (`reading-results`, "Setting shares by hand"). The user can also switch it on the Integrate page's Traffic split card (`Automatic \| By hand`). |
 | `There is no suggested winner for this experiment yet.` | Say there is no clear winner yet. Do not pick one yourself. |
+| `The suggested winner changed with new results. Read the results again before promoting.` | Read the results again (`reading-results`), show the user the new numbers, and ask again before promoting. |
 | `Not found` | The id is wrong. Find it again with `xaiku_list_experiments(orgId)`. |
 | `Internal error` | Say it failed on xaiku's side. Try once more, then stop. |
 
