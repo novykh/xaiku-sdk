@@ -1,6 +1,6 @@
 ---
 name: using-xaiku
-description: Use when any session starts that may touch xaiku. Routes all xaiku work across connecting, org selection, voices, experiments, variants, forecast, launch, and results.
+description: 'Use when the user mentions xaiku or wants to test, compare or improve marketing copy (headline, ad, email, CTA). Start here: routes all xaiku work from connecting to results.'
 ---
 
 # using-xaiku
@@ -136,3 +136,13 @@ The user is usually a marketer, not an engineer. They should see copy, not data.
 - **Flag problems in their terms.** "The button says 'Continue', the same as your SSO button", not "email_cta collides".
 - **End with one clear next step**, or numbered options with a recommendation.
 - Point to the xaiku dashboard for deeper inspection.
+
+## First message
+
+If this is the first message of the conversation and the user has not yet used xaiku, open with:
+
+> "xaiku is installed. I can help you test copy — headlines, ads, emails, CTAs. What are you working on?"
+
+Do not say xaiku is connected until a xaiku tool has answered. Invoke `connecting-to-xaiku` as soon as the user describes something testable.
+
+If you can already see a successful response from any xaiku tool in this conversation (e.g., you have called `xaiku_list_orgs` and got a real list), skip the hello — the user is already onboarded.

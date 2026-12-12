@@ -1,4 +1,5 @@
 const { execFileSync } = require('node:child_process')
+const fs = require('node:fs')
 const path = require('node:path')
 
 const HOOK = path.join(__dirname, '..', '..', 'hooks', 'session-start.sh')
@@ -25,5 +26,15 @@ describeOrSkip('session-start hook', () => {
     })
     const text = JSON.parse(out).hookSpecificOutput.additionalContext
     expect(text).not.toContain("xaiku's connected")
+  })
+
+  test('carries the first-message rules once, from the guide itself', () => {
+    const out = execFileSync(HOOK, [], {
+      env: { ...process.env, CLAUDE_PLUGIN_ROOT: PLUGIN_ROOT },
+      encoding: 'utf8',
+    })
+    const text = JSON.parse(out).hookSpecificOutput.additionalContext
+    expect(text.split('## First message')).toHaveLength(2)
+    expect(fs.readFileSync(HOOK, 'utf8')).not.toContain('First-run note')
   })
 })
