@@ -14,7 +14,7 @@ description: Use when an experiment is live and the user asks "how's my test doi
 
 - `xaiku_get_analytics(orgId, experimentId)` — returns `{ perVariant, automaticTraffic, winner, significance, daily, notIncluded }`. `winner` and `significance` are present only while automatic traffic is off. `significance`, `daily` and the details inside `automaticTraffic` depend on the workspace plan (see Plan-dependent fields):
   - `perVariant[i]`: `{ variantId, control, approved, impressions, conversions, conversionRate, deltaVsControl }`.
-  - `automaticTraffic`: `{ on, variants }`, on every plan. `variants[i]` is `{ variantId, share }`, where `share` is that version's percent of traffic. Paid plans add `chanceToBeBest` (0 to 1) and `riskIfPicked` (the conversion rate you would expect to give up by picking it, as a fraction) to each row, plus `suggestedWinnerId` (a variant id or `null`) and `log`. A `log` entry is `{ at, changes: [{ variantId, from, to }] }` with shares in percent, or `{ at, promoted }` with the promoted variant id.
+  - `automaticTraffic`: `{ on, variants }`, on every plan. `variants[i]` is `{ variantId, share }`, where `share` is that version's percent of traffic, plus `suggestedWinnerId` (a variant id or `null`). Paid plans add `chanceToBeBest` (0 to 1) and `riskIfPicked` (the conversion rate you would expect to give up by picking it, as a fraction) to each row, and `log`. A `log` entry is `{ at, changes: [{ variantId, from, to }] }` with shares in percent, or `{ at, promoted }` with the promoted variant id.
   - `winner`: `{ variantId, conversionRate, relativeLift }` or `null`. It is a lead signal (enough impressions and enough lift), not a significance test.
   - `significance[i]`: one row per approved variant compared with control — `{ variantId, pValue, adjustedPValue, effectSize, conversionRateCI: { lowerBound, upperBound }, significant }`. `adjustedPValue` is Bonferroni-corrected, `significant` is `adjustedPValue <= 0.05`, `conversionRateCI` is the 95% interval of that variant's own conversion rate (not of the lift). Empty when there is no control or no data to compare. On some plans a row is only `{ variantId, significant }`.
   - `daily[i]`: `{ date, variantId, impressions, conversions }`, one row per UTC day and variant, ordered by day.
@@ -40,7 +40,7 @@ The payload mirrors what the workspace sees in the dashboard:
 | Starter, Team | present | `{ variantId, significant }` only |
 | Pro, Team Pro | present | full rows |
 
-The details inside `automaticTraffic` (`chanceToBeBest`, `riskIfPicked`, `suggestedWinnerId`, `log`) are absent on Free and present on every paid plan. `on` and each version's `share` are present on every plan.
+The details inside `automaticTraffic` (`chanceToBeBest`, `riskIfPicked`, `log`) are absent on Free and present on every paid plan. `on`, each version's `share` and `suggestedWinnerId` are present on every plan, so a Free workspace can also promote its suggested winner.
 
 `xaiku_list_events` follows the same rule as `daily`: its `events` rows are absent on Free and present on every paid plan.
 
@@ -79,9 +79,9 @@ Automatic traffic is on by default for every experiment. xaiku moves each versio
 | v1 | 4,310 | 259 | 6.0% | 90% | 97% | 0.01 pts |
 ```
 
-2. If `suggestedWinnerId` is set, say so: *"v1 looks like the winner: 97% chance to be best."* Then offer to promote it (see "Promoting the winner"). Never promote without asking.
-3. If `suggestedWinnerId` is `null`, name the version with the highest `chanceToBeBest` as leading and say it is not clear yet. xaiku suggests a winner once one version has a 95% chance to be best and every version has at least 100 views.
-4. If the rows carry no `chanceToBeBest` (see `notIncluded`), show the shares only. Do not call the version with the largest share the winner, and do not work out a chance to be best yourself.
+2. If `suggestedWinnerId` is set, say so: *"v1 looks like the winner: 97% chance to be best."* When the rows carry no `chanceToBeBest`, say only *"v1 looks like the winner."* Then offer to promote it (see "Promoting the winner"). Never promote without asking.
+3. If `suggestedWinnerId` is `null`, say there is no clear winner yet and, when the rows carry `chanceToBeBest`, name the version with the highest one as leading. xaiku suggests a winner once one version has a 95% chance to be best and every version has at least 100 views.
+4. If the rows carry no `chanceToBeBest` (see `notIncluded`), show the shares and the suggested winner only. Do not call the version with the largest share the winner, and do not work out a chance to be best yourself.
 5. If the user asks why traffic moved, read `log` and say it in plain words: *"Yesterday xaiku moved #1 from 50% to 70% of traffic."*
 
 ### Promoting the winner
