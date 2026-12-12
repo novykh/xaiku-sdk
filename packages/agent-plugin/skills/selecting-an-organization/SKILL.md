@@ -12,7 +12,7 @@ description: 'Use when no workspace is chosen for the session, the user mentions
 
 ## What to do
 
-1. Call `xaiku_list_orgs`. Returns a list of Clerk orgs the user belongs to, plus the special `personal` sentinel.
+1. Call `xaiku_list_orgs`. Returns a list of organizations the user belongs to, plus the special `personal` sentinel.
 2. If there's exactly one org and no personal workspace content, auto-select it silently.
 3. If there's more than one: show the user the list (name + id), ask which to use. Keep the message short.
 4. Store the chosen `orgId` in working memory for the rest of the session. Every subsequent xaiku MCP call must include it.
@@ -23,7 +23,7 @@ description: 'Use when no workspace is chosen for the session, the user mentions
 
 ## The `personal` sentinel
 
-`personal` is not a Clerk org. It's the per-user workspace. Pass the literal string `"personal"` as `orgId` in subsequent tool calls. The MCP server maps it to the user's personal ownerId.
+`personal` is not an organization. It's the per-user workspace. Pass the literal string `"personal"` as `orgId` in subsequent tool calls. The MCP server maps it to the user's personal ownerId.
 
 ## Red flags
 

@@ -1,6 +1,6 @@
 ---
 name: connecting-to-xaiku
-description: Use when this is the first run, when a xaiku MCP tool returns 401, or when the user says "log in / reconnect". Walks the user through the OAuth handshake with xaiku's MCP server.
+description: 'Use when this is the first run, when a xaiku tool answers 401 or unauthorized, or when the user says "log in" or "reconnect". Gets the user signed in to xaiku.'
 ---
 
 # connecting-to-xaiku
@@ -12,16 +12,20 @@ description: Use when this is the first run, when a xaiku MCP tool returns 401, 
 
 ## What to do
 
-1. Tell the user you're going to open a browser for them to sign in to xaiku.
-2. Call any xaiku MCP tool (e.g., `xaiku_list_orgs`). Claude Code will trigger the OAuth flow on first call: a browser window opens, the user signs in with Clerk, the token is stored.
+1. Tell the user a sign-in window will open for xaiku.
+2. Call any xaiku tool (e.g., `xaiku_list_orgs`). On the first call the app opens a sign-in window; the user signs in to xaiku and comes back to the chat.
 3. Once the call succeeds, confirm: *"Connected. I can see your xaiku account."*
 4. Hand off to `selecting-an-organization`.
+
+## No xaiku tools at all
+
+When no `xaiku_*` tool is available, the coaching is installed but the connection is not. Tell the user to open xaiku under the app's connectors (or the xaiku plugin's page), press Connect, sign in, then say "done". Do not write variants or quote numbers in the meantime.
 
 ## Red flags
 
 | Thought | Reality |
 |---|---|
-| "I'll ask for an API key" | No — xaiku uses OAuth via MCP. The user just clicks through a browser flow. No keys to paste. |
+| "I'll ask for an API key" | No — xaiku signs the user in through a sign-in window. No keys to paste. |
 | "The 401 means xaiku is broken" | No — it means the token expired or never existed. Trigger the flow. |
 
 ## Next likely skill

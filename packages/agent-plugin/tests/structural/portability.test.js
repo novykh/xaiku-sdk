@@ -24,3 +24,22 @@ test.each(skills)('$folder fits the 64-character plugin:skill limit', ({ data })
 test.each(skills)('$folder frontmatter has only name and description', ({ data }) => {
   expect(Object.keys(data).sort()).toEqual(['description', 'name'])
 })
+
+const HOST_WORDS = [/claude code/i, /\/mcp\b/, /\bterminal\b/i, /\bclerk\b/i]
+
+test.each(skills)('$folder names no single host app', ({ raw }) => {
+  for (const word of HOST_WORDS) expect(raw).not.toMatch(word)
+})
+
+test('no guide urges an upgrade on a plan limit', () => {
+  for (const { raw } of skills) expect(raw).not.toMatch(/upgrade in the dashboard/i)
+  const using = skills.find(s => s.folder === 'using-xaiku').raw
+  expect(using).toContain('plans are shown in the xaiku dashboard')
+  expect(using).toContain('Never urge an upgrade')
+})
+
+test('connecting-to-xaiku covers a chat app with no xaiku tools yet', () => {
+  const raw = skills.find(s => s.folder === 'connecting-to-xaiku').raw
+  expect(raw).toContain('the app opens a sign-in window')
+  expect(raw).toContain('No xaiku tools at all')
+})
