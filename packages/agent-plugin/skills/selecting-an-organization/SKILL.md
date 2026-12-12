@@ -1,6 +1,6 @@
 ---
 name: selecting-an-organization
-description: Use when no orgId is set for the session, when the user mentions a different workspace, or before any other xaiku tool call when the session state has no org. Resolves which org the user wants to work in and remembers it for the rest of the session.
+description: 'Use when no workspace is chosen for the session, the user mentions a different workspace, or before any other xaiku tool call. Resolves the workspace and remembers it for the session.'
 ---
 
 # selecting-an-organization

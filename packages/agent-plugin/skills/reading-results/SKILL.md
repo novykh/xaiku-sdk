@@ -1,6 +1,6 @@
 ---
 name: reading-results
-description: Use when an experiment is live and the user asks "how's my test doing" / "any results yet" / "who's winning" / "promote the winner". Pulls aggregated analytics, renders a summary table, the automatic traffic shares or significance, and a trend chart, and promotes the suggested winner when the user agrees.
+description: 'Use when an experiment is live and the user asks "how''s my test doing", "any results yet", "who''s winning" or "promote the winner". Summarizes results and promotes the suggested winner.'
 ---
 
 # reading-results

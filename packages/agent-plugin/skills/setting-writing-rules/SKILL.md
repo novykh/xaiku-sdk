@@ -1,6 +1,6 @@
 ---
 name: setting-writing-rules
-description: Use when the user says how copy must be written (casing, "we" or "I", words to avoid, exact brand or product spelling, price or date format), before generating variants, or when generated copy breaks such a rule. Writing rules live on a voice and apply to every experiment that uses it.
+description: 'Use when the user says how copy must be written (casing, "we" or "I", banned words, exact spellings, price or date format), before generating variants, or when generated copy breaks a rule.'
 ---
 
 # setting-writing-rules

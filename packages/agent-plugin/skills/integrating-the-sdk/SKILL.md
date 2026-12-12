@@ -1,6 +1,6 @@
 ---
 name: integrating-the-sdk
-description: Use when the user is on the SDK delivery path — website, app, landing page. Walks them through installing the right xaiku SDK, wiring the provider, pulling the public key, and running a connection check before flipping live.
+description: 'Use when the copy runs on a website, app or landing page. Covers the xaiku SDK snippet, public key, test mode, connection check, and a developer handoff when the user has no code access.'
 ---
 
 # integrating-the-sdk
