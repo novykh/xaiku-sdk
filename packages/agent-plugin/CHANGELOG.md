@@ -1,5 +1,12 @@
 # @xaiku/agent-plugin
 
+## 0.1.1
+
+### Patch Changes
+
+- b196e99: `reading-results` knows that every plan gets the suggested winner, so a Free workspace can promote it too. The chance to be best, the risk and the log of share changes stay on paid plans.
+- 675706d: `reading-results` passes the suggested winner it showed the user as `winnerId` to `xaiku_promote_winner`, and reads the results again when the promote is refused because the winner changed. The skills point to the Integrate page's Traffic split switch (`Automatic | By hand`) for turning automatic traffic on or off.
+
 ## 0.1.0
 
 ### Minor Changes
