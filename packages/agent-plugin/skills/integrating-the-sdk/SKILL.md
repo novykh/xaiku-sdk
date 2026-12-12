@@ -67,18 +67,22 @@ All are first-party cookies on the user's own site.
 
 Use this when you cannot open or edit the site's code (a chat app), or the user says a developer will do it. In a code project, the Flow above stays as it is.
 
-1. Ask only which framework the site uses: `react`, `nextjs`, `browser` or `node`. Offer "I don't know, my developer will choose". If they pick that, include all four.
-2. Call `xaiku_create_public_key`, then `xaiku_get_sdk_snippet` for each framework you include.
-3. Write one message the user can forward, in this order:
+1. Ask which framework the site uses: `react`, `nextjs`, `browser` or `node`. Offer "I don't know, my developer will choose". If they pick that, include `react`, `nextjs` and `browser`. Include `node` only if the user asks for it, and say first that xaiku cannot count views or results from it.
+2. Ask where a **win** happens, in plain words: a click on this same page, or a later page (for example a sign-up confirmation) in the same browser. If the win happens on another device or another site, tell the user xaiku cannot credit it to a version yet.
+3. Call `xaiku_create_public_key`, then `xaiku_get_sdk_snippet` for each framework you include.
+4. Write one message the user can forward, in this order:
    - What the test is, in one sentence.
    - The install line.
    - The provider and usage strings, exactly as returned.
-   - Where to record the win (from "What each SDK records").
+   - What counts as a win, in the user's words, and the call that records it (from "What each SDK records"). For a win on a later page, say the SDK must be set up there too.
+   - On Next.js, the one line about the `xaiku_variants` cookie (from Flow step 2).
    - The test-mode steps (from Flow step 4).
-   - "Tell <user's name> when it is on a page."
-4. Say to the user, outside the forwardable block and in plain words, that the block is for their developer and they do not need to read it.
-5. Call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`, then wait.
-6. When the user says the developer is done, continue at step 6 of the Flow: connection check, then go live.
+   - "Tell me when it is on a page."
+5. Say to the user, outside the forwardable block and in plain words, that the block is for their developer and they do not need to read it.
+6. Call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`, then wait.
+7. When the user says the developer is done, call `xaiku_check_connection`.
+   - `connected: true`: ask the user whether to go live, then follow Flow steps 7 and 8.
+   - `connected: false`: write a short follow-up message for the developer, asking them to turn test mode on, reload the page and confirm the snippet is on it. Give it to the user to forward, and check again when they say it is done.
 
 Never ask the marketer to run a command or open a browser console.
 

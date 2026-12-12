@@ -13,13 +13,13 @@ description: 'Use when this is the first run, when a xaiku tool answers 401 or u
 ## What to do
 
 1. Tell the user a sign-in window will open for xaiku.
-2. Call any xaiku tool (e.g., `xaiku_list_orgs`). On the first call the app opens a sign-in window; the user signs in to xaiku and comes back to the chat.
-3. Once the call succeeds, confirm: *"Connected. I can see your xaiku account."*
+2. If a xaiku sign-in or authenticate tool is offered, call it. Otherwise call any xaiku tool (e.g., `xaiku_list_orgs`). Either way the app opens a sign-in window; the user signs in to xaiku and comes back to the chat.
+3. Once a xaiku tool such as `xaiku_list_orgs` answers, confirm: *"Connected. I can see your xaiku account."*
 4. Hand off to `selecting-an-organization`.
 
 ## No xaiku tools at all
 
-When no `xaiku_*` tool is available, the coaching is installed but the connection is not. Tell the user to open xaiku under the app's connectors (or the xaiku plugin's page), press Connect, sign in, then say "done". Do not write variants or quote numbers in the meantime.
+When there is no xaiku tool to call, and no xaiku sign-in or authenticate tool either, the coaching is installed but the connection is not. Tell the user to open xaiku under the app's connectors (or the xaiku plugin's page), press Connect, sign in, then say "done". Do not write variants or quote numbers in the meantime.
 
 ## Red flags
 

@@ -173,7 +173,7 @@ def step_never_asked_to_run(context):
 
 # First message in a chat app
 
-@given('the marketer opens a chat app and says hello')
+@given('the marketer mentions xaiku for the first time in a chat app')
 def step_opens_chat(context):
     context.guide = read_guide('using-xaiku')
     assert '## First message' in context.guide
@@ -234,6 +234,9 @@ def step_connection_included(context):
 def step_no_coding_tool_parts(context):
     hooks = [e for e in context.entries if 'hooks' in e.split(os.sep)]
     assert hooks == [], f'unexpected coding-tool parts: {hooks}'
+    with open(os.path.join(context.package, 'README.md'), encoding='utf-8') as f:
+        readme = f.read()
+    assert not re.search(r'```|terminal|pnpm|claude plugin|/mcp', readme, re.I), 'the package notes ask for commands'
 
 
 @then("sign-in goes through xaiku's own sign-in page")

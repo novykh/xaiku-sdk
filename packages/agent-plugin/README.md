@@ -11,7 +11,7 @@ claude plugin marketplace add novykh/xaiku-sdk
 claude plugin install xaiku@xaiku
 ```
 
-Then open Claude Code, choose xaiku in the connections list and sign in.
+Then open Claude Code, run `/mcp`, pick xaiku and sign in.
 
 ## Claude app and ChatGPT
 

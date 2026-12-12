@@ -121,4 +121,10 @@ describe('built packages', () => {
     buildPackages({ outDir })
     expect(fs.existsSync(stale)).toBe(false)
   })
+  test('the Claude package README is written for a marketer, with no commands', () => {
+    const readme = fs.readFileSync(path.join(result.claudeDir, 'README.md'), 'utf8')
+    expect(readme).not.toMatch(/```/)
+    expect(readme).not.toMatch(/terminal|pnpm|claude plugin|\/mcp|npm /i)
+    expect(readme.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(40)
+  })
 })

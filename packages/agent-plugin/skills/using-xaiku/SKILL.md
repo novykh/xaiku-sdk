@@ -139,9 +139,11 @@ The user is usually a marketer, not an engineer. They should see copy, not data.
 
 ## First message
 
-If this is the first message of the conversation and the user has not yet used xaiku, open with:
+If the user has not yet used xaiku in this conversation and has not already said what they want to test, open with:
 
 > "xaiku is installed. I can help you test copy — headlines, ads, emails, CTAs. What are you working on?"
+
+If they have already said what they want to test, skip the question and go straight to `connecting-to-xaiku`.
 
 Do not say xaiku is connected until a xaiku tool has answered. Invoke `connecting-to-xaiku` as soon as the user describes something testable.
 

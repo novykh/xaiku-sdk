@@ -60,3 +60,42 @@ test('integrating-the-sdk ends in a developer handoff when there is no code proj
   const using = skills.find(s => s.folder === 'using-xaiku').raw
   expect(using).toMatch(/developer handoff/i)
 })
+
+describe('review findings', () => {
+  const guide = folder => skills.find(s => s.folder === folder).raw
+  const section = (raw, heading) => raw.split(`## ${heading}`)[1].split('\n## ')[0]
+
+  test('no guide pushes plans, pricing or a checkout', () => {
+    const ALLOWED = [
+      'Upgrade to create more.',
+      'Never urge an upgrade and never link to a checkout.',
+    ]
+    for (const { folder, raw } of skills) {
+      const ours = ALLOWED.reduce((text, allowed) => text.split(allowed).join(''), raw)
+      expect({ folder, hit: ours.match(/upgrad|pricing|checkout/i)?.[0] }).toEqual({
+        folder,
+        hit: undefined,
+      })
+    }
+  })
+
+  test('connecting-to-xaiku uses a sign-in tool when the app offers one', () => {
+    const raw = guide('connecting-to-xaiku')
+    expect(raw).toContain('sign-in or authenticate tool')
+    expect(raw).not.toMatch(/No `xaiku_\*` tool/)
+  })
+
+  test('developer handoff asks where the win happens and keeps failures with the developer', () => {
+    const handoff = section(guide('integrating-the-sdk'), 'Developer handoff')
+    expect(handoff).toMatch(/where a \*\*win\*\* happens/)
+    expect(handoff).toMatch(/another device or another site/)
+    expect(handoff).toMatch(/follow-up message for the developer/)
+    expect(handoff).not.toMatch(/continue at step 6/)
+    expect(handoff).not.toMatch(/<user/)
+  })
+
+  test('first message does not re-ask what the user already said', () => {
+    const first = section(guide('using-xaiku'), 'First message')
+    expect(first).toMatch(/has not already said what they want to test/)
+  })
+})

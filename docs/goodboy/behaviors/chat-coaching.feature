@@ -30,7 +30,7 @@ Feature: Chat-app coaching
     And the marketer is never asked to run anything
 
   Scenario: First message in a chat app
-    Given the marketer opens a chat app and says hello
+    Given the marketer mentions xaiku for the first time in a chat app
     When the assistant greets the marketer
     Then the assistant does not claim xaiku is connected before xaiku has answered
 
