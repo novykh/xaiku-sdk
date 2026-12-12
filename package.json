@@ -21,7 +21,7 @@
     "format": "prettier --write \"**/*.{js,mjs,md}\"",
     "catalog:audit": "node ./scripts/catalog-audit.mjs",
     "changes": "changeset",
-    "version": "changeset version",
+    "version": "changeset version && node packages/agent-plugin/scripts/sync-version.js",
     "release": "changeset publish"
   },
   "publishConfig": {

@@ -14,15 +14,14 @@ const listEntries = dir => fs.readdirSync(dir, { recursive: true })
 
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 
-const zipTopLevel = zipPath =>
-  [
-    ...new Set(
-      execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' })
-        .split('\n')
-        .filter(Boolean)
-        .map(entry => entry.split('/')[0])
-    ),
-  ]
+const zipTopLevel = zipPath => [
+  ...new Set(
+    execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' })
+      .split('\n')
+      .filter(Boolean)
+      .map(entry => entry.split('/')[0])
+  ),
+]
 
 describe('built packages', () => {
   let outDir
