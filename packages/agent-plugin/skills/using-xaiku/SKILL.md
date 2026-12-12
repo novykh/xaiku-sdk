@@ -60,9 +60,9 @@ digraph routing {
 
 | Signal | Prefer |
 |---|---|
-| User says "I don't know code" | `publishing-manually` over SDK. Hide snippets. |
+| User says "I don't know code" | `publishing-manually` for ads and email; for a website, `integrating-the-sdk`'s developer handoff. Hide snippets from the user. |
 | Channel is Google/Meta Ads, email, social, push, SMS | `publishing-manually`. |
-| Channel is website, app, landing page | `integrating-the-sdk`. |
+| Channel is website, app, landing page | `integrating-the-sdk`. With no access to the site's code, use its developer handoff. |
 | User pastes an existing draft | `creating-an-experiment` with the draft as seed, then `generating-variants`. |
 | User says "my last test…" or "how is my test doing" | Find it with `xaiku_list_experiments(orgId)` first, then `reading-results` or `iterating-on-an-experiment`. |
 

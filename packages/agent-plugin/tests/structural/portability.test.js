@@ -51,3 +51,12 @@ test('using-xaiku triggers and onboards without a session hook', () => {
   expect(raw).toContain('## First message')
   expect(raw).toContain('Do not say xaiku is connected until a xaiku tool has answered')
 })
+
+test('integrating-the-sdk ends in a developer handoff when there is no code project', () => {
+  const raw = skills.find(s => s.folder === 'integrating-the-sdk').raw
+  expect(raw).toContain('## Developer handoff')
+  expect(raw).toMatch(/cannot open or edit the site's code/)
+  expect(raw).toMatch(/xaiku_get_sdk_snippet/)
+  const using = skills.find(s => s.folder === 'using-xaiku').raw
+  expect(using).toMatch(/developer handoff/i)
+})

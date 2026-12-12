@@ -9,6 +9,7 @@ description: 'Use when the copy runs on a website, app or landing page. Covers t
 
 - `going-live` gate passed.
 - User is (or has access to) a developer.
+- If you cannot open or edit the site's code (for example in a chat app), or the user says a developer will do it, follow "Developer handoff" instead of "Flow".
 
 ## Pick the SDK
 
@@ -61,6 +62,25 @@ All are first-party cookies on the user's own site.
 6. Ask them to tell you when they've loaded the page, then call `xaiku_check_connection`. If it says `connected: false`, ask them to check test mode and reload, then try again.
 7. When it says `connected: true`, flip to `live` with `xaiku_go_live`.
 8. Confirm: *"Live. xaiku is now serving variants. Come back to `reading-results` in a few days."* Add one line on automatic traffic: every version starts with an equal share, then xaiku sends more visitors to the copy that is doing better. It is on by default. The user can turn it off on the Integrate page's Traffic split card (`Automatic | By hand`); `reading-results` covers the rest.
+
+## Developer handoff
+
+Use this when you cannot open or edit the site's code (a chat app), or the user says a developer will do it. In a code project, the Flow above stays as it is.
+
+1. Ask only which framework the site uses: `react`, `nextjs`, `browser` or `node`. Offer "I don't know, my developer will choose". If they pick that, include all four.
+2. Call `xaiku_create_public_key`, then `xaiku_get_sdk_snippet` for each framework you include.
+3. Write one message the user can forward, in this order:
+   - What the test is, in one sentence.
+   - The install line.
+   - The provider and usage strings, exactly as returned.
+   - Where to record the win (from "What each SDK records").
+   - The test-mode steps (from Flow step 4).
+   - "Tell <user's name> when it is on a page."
+4. Say to the user, outside the forwardable block and in plain words, that the block is for their developer and they do not need to read it.
+5. Call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`, then wait.
+6. When the user says the developer is done, continue at step 6 of the Flow: connection check, then go live.
+
+Never ask the marketer to run a command or open a browser console.
 
 ## Red flags
 
