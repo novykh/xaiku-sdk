@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "xaiku",
+  "version": "0.0.0",
+  "description": "Test your marketing copy (headlines, ads, emails) with xaiku. xaiku writes the versions, scores them and tracks which one wins. Results need the xaiku integration on your website or app, and forecasts are estimates.",
+  "author": {
+    "name": "xaiku"
+  },
+  "homepage": "https://xaiku.com",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "xaiku",
+        "shortDescription": "Test your marketing copy",
+        "longDescription": "xaiku helps you test your marketing copy, such as headlines, ads and emails. It writes the versions, scores them and tracks which one wins. Results are shown for tests that xaiku serves through its integration on your website or app. Forecasts are estimates, not promises.",
+        "developerName": "xaiku",
+        "category": "Business & Operations",
+        "websiteURL": "https://xaiku.com",
+        "privacyPolicyURL": "https://xaiku.com/privacy-policy"
+      }
+    }
+  }
+}

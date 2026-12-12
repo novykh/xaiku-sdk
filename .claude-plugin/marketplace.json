@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "xaiku",
-      "description": "Drive xaiku experiments from any Claude Code agent.",
+      "description": "Drive xaiku experiments from your AI assistant.",
       "version": "0.1.0",
       "source": "./packages/agent-plugin",
       "author": {

@@ -14,11 +14,13 @@
     ".claude-plugin",
     "hooks",
     ".mcp.json",
-    "skills"
+    "skills",
+    "LICENSE"
   ],
   "scripts": {
     "test": "jest",
     "test:behavioral": "bash tests/skill-triggering/runner.sh",
+    "build:packages": "node scripts/build-packages.js",
     "dev:plugin": "bash scripts/dev-plugin.sh"
   },
   "devDependencies": {
