@@ -45,7 +45,8 @@ The details inside `automaticTraffic` (`chanceToBeBest`, `riskIfPicked`, `log`) 
 `xaiku_list_events` follows the same rule as `daily`: its `events` rows are absent on Free and present on every paid plan.
 
 - A field listed in `notIncluded` is left out by the plan. It is not missing data and not an error. Do not say "no data yet" for it.
-- Work with what is there, and say once, plainly, that the left-out detail is not part of the current plan. Do not pitch a bigger plan. Only if the user asks, say that plans are shown in the xaiku dashboard.
+- Work with what is there, and say once, plainly, that the left-out detail is not part of the current plan. Do not bring up plans unprompted beyond that.
+- When the user asks for something a field in `notIncluded` would answer, say it is not in their plan, name the plan in `availableFrom` that includes it, and say plans are shown in the xaiku dashboard. Say it once for each thing they ask for. No link, no urging.
 - Never compute, estimate or guess a left-out value (a p-value, an interval, "significant", a trend) from `perVariant` or from raw events.
 
 ## Flow

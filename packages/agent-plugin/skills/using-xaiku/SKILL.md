@@ -98,7 +98,7 @@ digraph routing {
 |---|---|
 | `Org not found or not a member` | Run `selecting-an-organization` again. |
 | `Rate limit exceeded. Try again shortly.` | Wait a moment, then retry once. |
-| `The Free plan includes 1 experiment. Upgrade to create more.` (any "plan includes" text) | Tell the user plainly what the limit is. Archived experiments don't count, so offer to archive an experiment the user names (`xaiku_update_experiment` with `patch.archived: true`). Never archive without asking. If the user asks about bigger plans, say plans are shown in the xaiku dashboard. Never urge an upgrade and never link to a checkout. |
+| `The Free plan includes 1 experiment. Upgrade to create more.` (any "plan includes" text) | Tell the user plainly what the limit is. Archived experiments don't count, so offer to archive an experiment the user names (`xaiku_update_experiment` with `patch.archived: true`). Never archive without asking. Then say that a bigger plan allows more, and that plans are shown in the xaiku dashboard. Say it once. Never urge an upgrade and never link to a checkout. |
 | JSON with `"error":"not_ready"` and `blockers` | Hand the blockers to `configuring-the-experiment`. |
 | A message about a live, approved or archived version | Follow what the message says. On a live experiment, ask the user first, then retry with `confirmLive: true`. |
 | `Traffic shares for this experiment are set automatically.` | Automatic traffic is on. Explain it, and turn it off only if the user wants fixed shares (`reading-results`, "Setting shares by hand"). The user can also switch it on the Integrate page's Traffic split card (`Automatic \| By hand`). |

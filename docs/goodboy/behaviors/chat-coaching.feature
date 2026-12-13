@@ -21,7 +21,15 @@ Feature: Chat-app coaching
     When the assistant explains what happened
     Then the limit is explained in plain words
     And archiving a test the marketer names is offered
+    And the marketer is told once that a bigger plan allows more
     And the marketer is not pushed to upgrade
+
+  Scenario: Asking for something a bigger plan includes
+    Given the marketer asks for a result detail that their plan leaves out
+    When the assistant answers
+    Then the marketer is told the detail is not in their plan
+    And the marketer is told which plan includes it
+    And no link is given and nothing is urged
 
   Scenario: Website copy with no developer skills
     Given the marketer wants to test copy on their website but cannot change the website

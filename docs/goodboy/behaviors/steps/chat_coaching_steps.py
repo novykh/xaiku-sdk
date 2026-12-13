@@ -254,3 +254,39 @@ def step_no_secrets(context):
         with open(path, encoding='utf-8', errors='ignore') as f:
             text = f.read()
         assert not re.search(r'secret|token=|sk_|pk_live', text), f'possible secret in {path}'
+
+
+@then('the marketer is told once that a bigger plan allows more')
+def step_bigger_plan_allows_more(context):
+    assert 'say that a bigger plan allows more' in context.limit_rule
+    assert 'Say it once.' in context.limit_rule
+
+
+# Asking for something a bigger plan includes
+
+@given('the marketer asks for a result detail that their plan leaves out')
+def step_asks_left_out_detail(context):
+    context.results_guide = read_guide('reading-results')
+
+
+@when('the assistant answers')
+def step_assistant_answers(context):
+    lines = [l for l in context.results_guide.splitlines() if '`notIncluded` would answer' in l]
+    assert len(lines) == 1, 'the rule for a left-out detail is missing'
+    context.left_out_rule = lines[0]
+
+
+@then('the marketer is told the detail is not in their plan')
+def step_told_not_in_plan(context):
+    assert 'say it is not in their plan' in context.left_out_rule
+
+
+@then('the marketer is told which plan includes it')
+def step_told_which_plan(context):
+    assert 'name the plan in `availableFrom` that includes it' in context.left_out_rule
+
+
+@then('no link is given and nothing is urged')
+def step_no_link_no_urging(context):
+    assert 'No link, no urging.' in context.left_out_rule
+    assert not re.search(r'https?://', context.left_out_rule)

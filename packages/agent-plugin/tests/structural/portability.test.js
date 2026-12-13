@@ -98,4 +98,12 @@ describe('review findings', () => {
     const first = section(guide('using-xaiku'), 'First message')
     expect(first).toMatch(/has not already said what they want to test/)
   })
+  test('when the user asks for something a bigger plan includes, the guides name the plan without urging', () => {
+    const results = guide('reading-results')
+    expect(results).toMatch(/name the plan in `availableFrom` that includes it/)
+    expect(results).toMatch(/Do not bring up plans unprompted/)
+    const using = guide('using-xaiku')
+    expect(using).toMatch(/say that a bigger plan allows more/)
+    expect(using).toContain('Never urge an upgrade and never link to a checkout.')
+  })
 })
