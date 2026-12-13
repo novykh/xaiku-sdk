@@ -18,7 +18,9 @@
         "developerName": "xaiku",
         "category": "Business & Operations",
         "websiteURL": "https://xaiku.com",
-        "privacyPolicyURL": "https://xaiku.com/privacy-policy"
+        "privacyPolicyURL": "https://xaiku.com/privacy-policy",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
       }
     }
   }

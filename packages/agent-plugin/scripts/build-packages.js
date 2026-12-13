@@ -48,6 +48,10 @@ const buildPackages = ({ outDir }) => {
     `${JSON.stringify(chatgptManifest, null, 2)}\n`
   )
   copy(path.join(PKG_ROOT, 'chatgpt', 'mcp.json'), path.join(chatgptDir, 'mcp.json'))
+  copy(
+    path.join(PKG_ROOT, '.claude-plugin', 'icon.png'),
+    path.join(chatgptDir, 'assets', 'logo.png')
+  )
   copy(path.join(PKG_ROOT, 'skills'), path.join(chatgptDir, 'skills'))
   copy(path.join(PKG_ROOT, 'LICENSE'), path.join(chatgptDir, 'LICENSE'))
 

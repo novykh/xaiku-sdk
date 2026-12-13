@@ -147,4 +147,19 @@ describe('built packages', () => {
       expect(text).not.toMatch(/@(gmail|yahoo|hotmail|outlook)\./)
     expect(JSON.parse(market).owner).toEqual(contact)
   })
+  test('both packages carry the same square icon', () => {
+    const source = fs.readFileSync(path.join(__dirname, '..', '..', '.claude-plugin', 'icon.png'))
+    expect(source.readUInt32BE(16)).toBe(512)
+    expect(source.readUInt32BE(20)).toBe(512)
+    expect(
+      fs.readFileSync(path.join(result.claudeDir, '.claude-plugin', 'icon.png')).equals(source)
+    ).toBe(true)
+    expect(fs.readFileSync(path.join(result.chatgptDir, 'assets', 'logo.png')).equals(source)).toBe(
+      true
+    )
+    const chatgpt = JSON.parse(fs.readFileSync(path.join(result.chatgptDir, 'plugin.json'), 'utf8'))
+    const { logo, composerIcon } = chatgpt.extensions['com.openai'].interface
+    expect(logo).toBe('./assets/logo.png')
+    expect(composerIcon).toBe('./assets/logo.png')
+  })
 })
