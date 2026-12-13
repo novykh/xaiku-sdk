@@ -47,7 +47,9 @@ test('connecting-to-xaiku covers a chat app with no xaiku tools yet', () => {
 test('using-xaiku triggers and onboards without a session hook', () => {
   const { data, raw } = skills.find(s => s.folder === 'using-xaiku')
   expect(data.description).toMatch(/mentions xaiku/)
-  expect(data.description).toMatch(/headline|ad|email/)
+  ;['headline', 'ad', 'email'].forEach(word =>
+    expect(data.description).toMatch(new RegExp(`\\b${word}\\b`, 'i'))
+  )
   expect(raw).toContain('## First message')
   expect(raw).toContain('Do not say xaiku is connected until a xaiku tool has answered')
 })

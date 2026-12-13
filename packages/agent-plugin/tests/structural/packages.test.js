@@ -12,6 +12,15 @@ const listFiles = dir =>
 
 const listEntries = dir => fs.readdirSync(dir, { recursive: true })
 
+const SECRET_SHAPES = [
+  /\b[sr]k_(live|test)_[A-Za-z0-9]{8,}/i,
+  /\bBearer\s+[A-Za-z0-9._~+/-]{20,}/,
+  /\bclient_secret\b/i,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  /\b(access|refresh)_token["'\s:=]+[A-Za-z0-9._-]{16,}/i,
+]
+const looksLikeSecret = text => SECRET_SHAPES.some(shape => shape.test(text))
+
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 
 const zipTopLevel = zipPath => [
@@ -102,11 +111,26 @@ describe('built packages', () => {
     expect(auth.client).toEqual({ mode: 'cimd' })
   })
 
-  test('chatgpt package holds no secrets', () => {
-    listFiles(result.chatgptDir).forEach(entry => {
-      const text = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8')
-      expect(text).not.toMatch(/secret|token=|sk_|pk_live/)
-    })
+  test('the secret check flags real key shapes and ignores prose', () => {
+    expect(looksLikeSecret('SK_LIVE_51Habc123def456ghi789')).toBe(true)
+    expect(looksLikeSecret('Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc.def')).toBe(true)
+    expect(looksLikeSecret('"client_secret": "x"')).toBe(true)
+    expect(looksLikeSecret('-----BEGIN RSA PRIVATE KEY-----')).toBe(true)
+    expect(looksLikeSecret('access_token=abcdefghijklmnop1234')).toBe(true)
+    expect(looksLikeSecret('Keep your API key secret.')).toBe(false)
+    expect(looksLikeSecret('Pass the token from the sign-in step.')).toBe(false)
+  })
+
+  test.each([['claude'], ['chatgpt']])('%s package holds no secrets', name => {
+    listFiles(result[`${name}Dir`])
+      .filter(entry => !entry.name.endsWith('.png'))
+      .forEach(entry => {
+        const text = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8')
+        expect({ file: entry.name, secret: looksLikeSecret(text) }).toEqual({
+          file: entry.name,
+          secret: false,
+        })
+      })
   })
 
   test('each zip has exactly one top-level folder, xaiku', () => {
