@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "description": "Test your marketing copy (headlines, ads, emails) with xaiku. xaiku writes the versions, scores them and tracks which one wins. Results need the xaiku integration on your website or app, and forecasts are estimates.",
   "author": {
-    "name": "xaiku"
+    "name": "novykh",
+    "email": "halo@xaiku.com"
   },
   "homepage": "https://xaiku.com",
   "license": "MIT",

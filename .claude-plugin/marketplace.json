@@ -3,7 +3,7 @@
   "description": "A/B testing and experimentation for AI agents and apps",
   "owner": {
     "name": "novykh",
-    "email": "ioannis.klironomos@gmail.com"
+    "email": "halo@xaiku.com"
   },
   "plugins": [
     {
@@ -13,7 +13,7 @@
       "source": "./packages/agent-plugin",
       "author": {
         "name": "novykh",
-        "email": "ioannis.klironomos@gmail.com"
+        "email": "halo@xaiku.com"
       }
     }
   ]

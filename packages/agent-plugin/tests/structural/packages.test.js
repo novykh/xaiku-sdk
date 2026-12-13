@@ -127,4 +127,24 @@ describe('built packages', () => {
     expect(readme).not.toMatch(/terminal|pnpm|claude plugin|\/mcp|npm /i)
     expect(readme.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(40)
   })
+  test('both packages name novykh with the project contact address, never a personal one', () => {
+    const contact = { name: 'novykh', email: 'halo@xaiku.com' }
+    const claude = JSON.parse(
+      fs.readFileSync(path.join(result.claudeDir, '.claude-plugin', 'plugin.json'), 'utf8')
+    )
+    const chatgpt = JSON.parse(fs.readFileSync(path.join(result.chatgptDir, 'plugin.json'), 'utf8'))
+    expect(claude.author).toEqual(contact)
+    expect(chatgpt.author).toEqual(contact)
+    const market = fs.readFileSync(
+      path.join(__dirname, '..', '..', '..', '..', '.claude-plugin', 'marketplace.json'),
+      'utf8'
+    )
+    const rootPkg = fs.readFileSync(
+      path.join(__dirname, '..', '..', '..', '..', 'package.json'),
+      'utf8'
+    )
+    for (const text of [market, rootPkg, JSON.stringify(claude), JSON.stringify(chatgpt)])
+      expect(text).not.toMatch(/@(gmail|yahoo|hotmail|outlook)\./)
+    expect(JSON.parse(market).owner).toEqual(contact)
+  })
 })
