@@ -106,4 +106,11 @@ describe('review findings', () => {
     expect(using).toMatch(/say that a bigger plan allows more/)
     expect(using).toContain('Never urge an upgrade and never link to a checkout.')
   })
+  test('shortened descriptions keep the words people use', () => {
+    const description = folder => skills.find(s => s.folder === folder).data.description
+    for (const word of ['significant', 'traffic shares', 'trend', 'promote the winner'])
+      expect(description('reading-results')).toContain(word)
+    for (const word of ['workspace', 'org', 'organization'])
+      expect(description('selecting-an-organization')).toMatch(new RegExp(`\\b${word}\\b`))
+  })
 })

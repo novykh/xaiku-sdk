@@ -1,6 +1,6 @@
 ---
 name: reading-results
-description: 'Use when an experiment is live and the user asks "how''s my test doing", "any results yet", "who''s winning" or "promote the winner". Summarizes results and promotes the suggested winner.'
+description: 'Use when an experiment is live and the user asks "how''s my test doing", "who''s winning", "is it significant", about traffic shares or the trend, or says "promote the winner".'
 ---
 
 # reading-results

@@ -1,6 +1,6 @@
 ---
 name: selecting-an-organization
-description: 'Use when no workspace is chosen for the session, the user mentions a different workspace, or before any other xaiku tool call. Resolves the workspace and remembers it for the session.'
+description: 'Use when no workspace (org) is chosen for the session, the user mentions a different workspace or organization, or before any other xaiku tool call. Remembers it for the session.'
 ---
 
 # selecting-an-organization
