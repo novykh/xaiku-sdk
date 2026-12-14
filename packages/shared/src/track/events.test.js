@@ -102,6 +102,28 @@ describe('track events', () => {
       expect(reports).toEqual([['scroll_depth', { experimentId: 'e1', scrollDepth: 100 }]])
     })
 
+    it('trackScrollDepth does not count a page that fit the viewport when it started', () => {
+      Object.defineProperty(document.documentElement, 'scrollHeight', {
+        value: 500,
+        configurable: true,
+      })
+      Object.defineProperty(document.body, 'scrollHeight', { value: 500, configurable: true })
+      Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true })
+      events.trackScrollDepth({ experimentId: 'e1' })
+      Object.defineProperty(document.documentElement, 'scrollHeight', {
+        value: 2000,
+        configurable: true,
+      })
+      Object.defineProperty(document.body, 'scrollHeight', { value: 2000, configurable: true })
+      window.pageYOffset = 200
+      window.dispatchEvent(new Event('scroll'))
+      window.dispatchEvent(new Event('beforeunload'))
+      window.pageYOffset = 0
+      // earlier trackScrollDepth tests leave their beforeunload listeners on window
+      expect(reports).toContainEqual(['scroll_depth', { experimentId: 'e1', scrollDepth: 20 }])
+      expect(reports.map(([, metric]) => metric.scrollDepth)).not.toContain(100)
+    })
+
     it('trackBounce sends seconds under the 5 second threshold', () => {
       events.trackBounce({ experimentId: 'e1' })
       jest.advanceTimersByTime(2_000)

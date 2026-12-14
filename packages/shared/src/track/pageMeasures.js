@@ -1,6 +1,6 @@
 const toSeconds = milliseconds => milliseconds / 1000
 
-const readScroll = () => {
+export const readScroll = () => {
   if (!document.body) return null
   const scrollTop = window.pageYOffset || document.documentElement.scrollTop
   const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
@@ -8,8 +8,6 @@ const readScroll = () => {
   if (scrollable <= 0) return null
   return Math.min((scrollTop / scrollable) * 100, 100)
 }
-
-export const readScrollPercent = () => readScroll() ?? 100
 
 export const readLoadSeconds = () => {
   if (typeof performance === 'undefined' || !performance.getEntriesByType) return null

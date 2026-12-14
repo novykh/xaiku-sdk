@@ -7,6 +7,12 @@ describe('track', () => {
   let sdk
   let track
   let sent
+  let acceptBeacon
+
+  const bytes = body => Buffer.byteLength(body, 'utf8')
+  const fetched = () => fetch.mock.calls
+  const fetchedEvents = () => fetched().map(([, { body }]) => JSON.parse(body).events)
+  const limit = 64 * 1024
 
   const bodies = () => sent.map(([, body]) => JSON.parse(body).events)
   const names = () =>
@@ -17,7 +23,13 @@ describe('track', () => {
   beforeEach(async () => {
     jest.useFakeTimers()
     sent = []
-    navigator.sendBeacon = jest.fn((url, body) => sent.push([url, body]))
+    fetch.mockResponse(JSON.stringify({}))
+    acceptBeacon = () => true
+    navigator.sendBeacon = jest.fn((url, body) => {
+      if (!acceptBeacon(body)) return false
+      sent.push([url, body])
+      return true
+    })
     performance.getEntriesByType = () => [{ loadEventEnd: 1_000 }]
     sdk = {
       apiUrl: 'https://api.test',
@@ -109,5 +121,131 @@ describe('track', () => {
     window.dispatchEvent(new Event('pagehide'))
     track.flush(true)
     expect(names()).toEqual(['impression'])
+  })
+
+  describe('batching', () => {
+    const add = (count, extra = {}) => {
+      for (let i = 0; i < count; i++) track.addMetric({ eventName: 'click', n: i, ...extra })
+    }
+    const ns = () =>
+      bodies()
+        .flat()
+        .map(event => event.n)
+
+    it('keeps every beacon within the browser queue when the events are large', () => {
+      window.history.replaceState({}, '', `/?utm_campaign=${'c'.repeat(650)}`)
+      sdk.options.searchParams = ['utm_campaign']
+      const count = 51
+      for (let i = 0; i < count; i++) sdk.options.variants[`x${i}`] = { selected: { id: 'v1' } }
+      for (let i = 0; i < count; i++) track.events.trackView({ experimentId: `x${i}` })
+      sent.length = 0
+
+      window.dispatchEvent(new Event('pagehide'))
+
+      expect(sent.length).toBeGreaterThan(1)
+      sent.forEach(([, body]) => expect(bytes(body)).toBeLessThanOrEqual(limit))
+      expect(names().filter(name => name === 'dwell_time')).toHaveLength(count)
+      window.history.replaceState({}, '', '/')
+    })
+
+    it('keeps the events of a declined beacon for the next flush, once and in order', () => {
+      add(3)
+      acceptBeacon = () => false
+      track.flush(true)
+      expect(sent).toHaveLength(0)
+
+      acceptBeacon = () => true
+      add(1, { n: 3 })
+      track.flush(true)
+      track.flush(true)
+
+      expect(ns()).toEqual([0, 1, 2, 3])
+      expect(sent).toHaveLength(1)
+    })
+
+    it('reports an event to onReport once even when its beacon is declined', () => {
+      sdk.options.onReport = jest.fn()
+      add(2)
+      acceptBeacon = () => false
+      track.flush(true)
+      acceptBeacon = () => true
+      track.flush(true)
+      expect(sdk.options.onReport).toHaveBeenCalledTimes(1)
+      expect(sdk.options.onReport.mock.calls[0][0]).toHaveLength(2)
+    })
+
+    it('does not send the events of an accepted beacon again', () => {
+      add(3)
+      track.flush(true)
+      track.flush(true)
+      jest.advanceTimersByTime(10_000)
+      expect(ns()).toEqual([0, 1, 2])
+      expect(fetched()).toHaveLength(0)
+    })
+
+    it('retries declined events on the interval flush', () => {
+      add(2)
+      acceptBeacon = () => false
+      track.flush(true)
+      jest.advanceTimersByTime(5_000)
+      expect(
+        fetchedEvents()
+          .flat()
+          .map(event => event.n)
+      ).toEqual([0, 1])
+    })
+
+    it('keeps order when only some beacons are declined', () => {
+      const pad = 'p'.repeat(20_000)
+      add(4, { pad })
+      let calls = 0
+      acceptBeacon = () => ++calls !== 1
+      track.flush(true)
+      expect(ns()).toEqual([3])
+
+      acceptBeacon = () => true
+      track.flush(true)
+      expect(ns()).toEqual([3, 0, 1, 2])
+    })
+
+    it('holds at most 100 events per request', () => {
+      const count = 120
+      for (let i = 0; i < count; i++) sdk.options.variants[`x${i}`] = { selected: { id: 'v1' } }
+      for (let i = 0; i < count; i++) track.events.trackView({ experimentId: `x${i}` })
+      sent.length = 0
+      window.dispatchEvent(new Event('pagehide'))
+      expect(sent.length).toBeGreaterThan(2)
+      bodies().forEach(list => expect(list.length).toBeLessThanOrEqual(100))
+      expect(names()).toHaveLength(count * 2)
+    })
+
+    it('sends an event that is too big alone and drops it when the browser declines it', () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+      acceptBeacon = body => bytes(body) <= limit
+      track.addMetric({ eventName: 'click', n: 0 })
+      track.addMetric({ eventName: 'click', n: 1, pad: 'p'.repeat(70_000) })
+      track.addMetric({ eventName: 'click', n: 2 })
+      track.flush(true)
+      expect(ns()).toEqual([0, 2])
+
+      track.flush(true)
+      jest.advanceTimersByTime(10_000)
+      expect(ns()).toEqual([0, 2])
+      expect(fetched()).toHaveLength(0)
+      console.error.mockRestore()
+    })
+
+    it('applies the same bounds to the normal path', () => {
+      const pad = '€😀'.repeat(5_000)
+      add(4, { pad })
+      track.flush()
+      expect(fetched().length).toBeGreaterThan(1)
+      fetched().forEach(([, { body }]) => expect(bytes(body)).toBeLessThanOrEqual(limit))
+      expect(
+        fetchedEvents()
+          .flat()
+          .map(event => event.n)
+      ).toEqual([0, 1, 2, 3])
+    })
   })
 })

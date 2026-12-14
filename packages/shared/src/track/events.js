@@ -1,4 +1,4 @@
-import { readScrollPercent, readLoadSeconds, secondsSince } from './pageMeasures'
+import { readScroll, readLoadSeconds, secondsSince } from './pageMeasures'
 
 export default (sdk, { onExperimentView } = {}) => {
   const withVariant = ({ variantId, ...extraData }) => {
@@ -44,16 +44,17 @@ export default (sdk, { onExperimentView } = {}) => {
   // 4. Scroll Depth: Track how far the user scrolls down the page.
   // This function listens to scroll events and flushes a "scroll_depth" event on beforeunload.
   const trackScrollDepth = (extraData = {}) => {
-    let maxScroll = 0
+    let maxScroll = null
     const onScroll = () => {
-      maxScroll = Math.max(maxScroll, readScrollPercent())
+      const percent = readScroll()
+      if (percent !== null) maxScroll = Math.max(maxScroll ?? 0, percent)
     }
 
     onScroll()
     window.addEventListener('scroll', onScroll)
 
     window.addEventListener('beforeunload', () => {
-      sdk.trigger('metric:report', 'scroll_depth', { ...extraData, scrollDepth: maxScroll })
+      sdk.trigger('metric:report', 'scroll_depth', { ...extraData, scrollDepth: maxScroll ?? 100 })
     })
   }
 
