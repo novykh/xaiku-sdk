@@ -30,7 +30,7 @@ jobs:
           node-version: 22.x
 
       - name: Upgrade npm for trusted publishing
-        run: npm install -g npm@latest
+        run: npm install -g npm@11.21.3
 
       - name: Create pnpm store directory
         run: mkdir -p ~/.pnpm-store
