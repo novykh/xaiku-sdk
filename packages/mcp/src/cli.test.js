@@ -12,11 +12,9 @@ describe('xaiku-mcp cli', () => {
 
     runCli({ argv: [], env: {} })
 
-    expect(spawn).toHaveBeenCalledWith(
-      'npx',
-      ['-y', 'mcp-remote', 'https://mcp.xaiku.com'],
-      { stdio: 'inherit' }
-    )
+    expect(spawn).toHaveBeenCalledWith('npx', ['-y', 'mcp-remote', 'https://mcp.xaiku.com'], {
+      stdio: 'inherit',
+    })
   })
 
   it('honors XAIKU_MCP_URL override', () => {
