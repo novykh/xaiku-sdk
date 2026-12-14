@@ -1,9 +1,6 @@
 /** @type { import('@storybook/react-webpack5').Preview } */
-import { initialize, mswLoader } from 'msw-storybook-addon'
-
-initialize({
-  onUnhandledRequest: 'warn',
-})
+import { setupWorker } from 'msw/browser'
+import { mswLoader } from 'msw-storybook-addon/csf3'
 
 const preview = {
   parameters: {
@@ -14,7 +11,13 @@ const preview = {
       },
     },
   },
-  loaders: [mswLoader],
+  loaders: [
+    mswLoader(async () => {
+      const worker = setupWorker()
+      await worker.start({ onUnhandledRequest: 'warn' })
+      return worker
+    }),
+  ],
 }
 
 export default preview

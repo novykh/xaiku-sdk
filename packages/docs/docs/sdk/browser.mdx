@@ -140,12 +140,12 @@ All event methods are available on `sdk.track.events`:
 | `trackClick(data?)` | Record a click. |
 | `trackConversion(data?)` | Record a conversion. |
 | `trackTimeToConversion(timestamp, data?)` | Record time from impression to conversion. |
-| `trackDwellTime(data?)` | Returns `{ start, stop }` for measuring time on page. |
-| `trackScrollDepth(data?)` | Track maximum scroll depth (reported on `beforeunload`). |
+| `trackDwellTime(data?)` | Returns `{ start, stop }` for measuring time on page (seconds). |
+| `trackScrollDepth(data?)` | Track maximum scroll depth in percent (reported on `beforeunload`). The SDK also measures this itself per experiment; see [Automatic page measurements](/docs/guides/tracking-events#automatic-page-measurements). |
 | `trackBounce(data?)` | Detect bounces (page exit under 5 seconds). |
 | `trackHover(element, data?)` | Track hover duration on a DOM element. |
 | `trackFeedback(rating, data?)` | Record user feedback. |
-| `trackPerformanceMetrics(data?)` | Capture page load timing. |
+| `trackPerformanceMetrics(data?)` | Capture page load timing (seconds). |
 | `trackError(error, data?)` | Record a JavaScript error with message and stack. |
 | `trackNumericMetric(name, value, data?)` | Record an arbitrary numeric metric. |
 

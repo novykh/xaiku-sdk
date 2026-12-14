@@ -36,9 +36,9 @@ The request body is a JSON object containing an `events` array:
       "pathname": "/landing",
       "referrer": "https://google.com",
       "conversion": false,
-      "loadTime": 1200,
+      "loadTime": 1.2,
       "scrollDepth": 75.5,
-      "timeOnPage": 32000,
+      "timeOnPage": 32,
       "clickTarget": "#cta-button",
       "utm_source": "newsletter",
       "utm_medium": "email",
@@ -67,9 +67,9 @@ On page unload the SDK uses `sendBeacon`, which sends a flat JSON body with `eve
 | `sessionId` | string | Yes | Session identifier for the visitor |
 | `variantId` | string | No | Variant shown to the user |
 | `conversion` | boolean | No | Whether the event counts as a conversion |
-| `loadTime` | number | No | Page load time in milliseconds |
+| `loadTime` | number | No | Page load time in seconds |
 | `scrollDepth` | number | No | Maximum scroll depth as a percentage (0-100) |
-| `timeOnPage` | number | No | Time spent on page in milliseconds |
+| `timeOnPage` | number | No | Time spent on page in seconds |
 | `clickTarget` | string | No | CSS selector or identifier of the clicked element |
 | `pathname` | string | No | Page path (auto-populated by the SDK) |
 | `referrer` | string | No | Document referrer (auto-populated by the SDK) |

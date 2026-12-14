@@ -1,6 +1,6 @@
 {
   "name": "@xaiku/react",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -58,9 +58,11 @@
     "babel-jest": "catalog:test",
     "jest": "catalog:test",
     "jest-environment-jsdom": "catalog:test",
+    "jest-fetch-mock": "catalog:test",
     "msw": "catalog:test",
     "msw-storybook-addon": "catalog:test",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "storybook": "catalog:storybook-modern",
     "eslint": "catalog:lint"
   },

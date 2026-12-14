@@ -1,6 +1,6 @@
 {
   "name": "@xaiku/nextjs",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -67,6 +67,7 @@
     "msw-storybook-addon": "catalog:test",
     "next": "catalog:",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "storybook": "catalog:storybook-modern",
     "eslint": "catalog:lint"
   },
