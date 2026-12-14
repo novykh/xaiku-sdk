@@ -58,6 +58,7 @@
     "babel-jest": "catalog:test",
     "jest": "catalog:test",
     "jest-environment-jsdom": "catalog:test",
+    "jest-fetch-mock": "catalog:test",
     "msw": "catalog:test",
     "msw-storybook-addon": "catalog:test",
     "react": "catalog:",

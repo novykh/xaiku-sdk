@@ -1,9 +1,6 @@
 /** @type { import('@storybook/nextjs').Preview } */
-import { initialize, mswLoader } from 'msw-storybook-addon'
-
-initialize({
-  onUnhandledRequest: 'bypass',
-})
+import { setupWorker } from 'msw/browser'
+import { mswLoader } from 'msw-storybook-addon/csf3'
 
 const preview = {
   parameters: {
@@ -14,7 +11,13 @@ const preview = {
       },
     },
   },
-  loaders: [mswLoader],
+  loaders: [
+    mswLoader(async () => {
+      const worker = setupWorker()
+      await worker.start({ onUnhandledRequest: 'bypass' })
+      return worker
+    }),
+  ],
 }
 
 export default preview
