@@ -1,4 +1,4 @@
-import { readScroll, readLoadSeconds, secondsSince } from './pageMeasures'
+import { now, readScroll, readLoadSeconds, secondsSince } from './pageMeasures'
 
 export default (sdk, { onExperimentView } = {}) => {
   const withVariant = ({ variantId, ...extraData }) => {
@@ -27,10 +27,10 @@ export default (sdk, { onExperimentView } = {}) => {
     let startTime = null
     return {
       start: () => {
-        startTime = Date.now()
+        startTime = now()
       },
       stop: () => {
-        if (startTime) {
+        if (startTime !== null) {
           sdk.trigger('metric:report', 'dwell_time', {
             ...extraData,
             timeOnPage: secondsSince(startTime),
@@ -77,7 +77,7 @@ export default (sdk, { onExperimentView } = {}) => {
   // 7. Bounce Rate: Detect if users leave quickly after viewing a variant.
   const trackBounce = (extraData = {}) => {
     const threshold = 5 // seconds
-    const startTime = Date.now()
+    const startTime = now()
     window.addEventListener('beforeunload', () => {
       const dwell = secondsSince(startTime)
       if (dwell < threshold) {

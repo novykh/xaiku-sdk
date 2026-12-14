@@ -178,6 +178,130 @@ describe('track', () => {
     })
   })
 
+  describe('never disturbs the site', () => {
+    const everySent = () => [...bodies().flat(), ...fetchedEvents().flat()]
+    let pageErrors
+
+    beforeEach(() => {
+      pageErrors = jest.fn(event => event.preventDefault())
+      window.addEventListener('error', pageErrors)
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      window.removeEventListener('error', pageErrors)
+      console.error.mockRestore()
+    })
+
+    it('does not throw into the site when an option is the wrong shape', () => {
+      sdk.options.searchParams = 'utm_source'
+
+      expect(() => track.events.trackView({ experimentId: 'e1' })).not.toThrow()
+      expect(() => track.events.trackClick({ experimentId: 'e1' })).not.toThrow()
+      expect(console.error).toHaveBeenCalled()
+      sdk.options.searchParams = undefined
+    })
+
+    it('still sends on leaving when a listener of the site throws on our measurements', () => {
+      track.events.trackView({ experimentId: 'e1' })
+      sdk.on('metric:report', eventName => {
+        if (eventName === 'dwell_time') throw new Error('site listener')
+      })
+
+      window.dispatchEvent(new Event('pagehide'))
+
+      expect(pageErrors).not.toHaveBeenCalled()
+      expect(names()).toContain('impression')
+      expect(names()).toContain('scroll_depth')
+    })
+
+    it('finishes shutting down when a listener of the site throws', () => {
+      track.events.trackView({ experimentId: 'e1' })
+      sdk.on('metric:report', eventName => {
+        if (eventName === 'dwell_time') throw new Error('site listener')
+      })
+
+      expect(() => track.destroy()).not.toThrow()
+      const before = everySent().length
+      track.addMetric({ eventName: 'click' })
+      jest.advanceTimersByTime(10_000)
+
+      expect(jest.getTimerCount()).toBe(0)
+      expect(everySent()).toHaveLength(before)
+    })
+
+    it('does not leave a failed request as an unhandled rejection on the page', async () => {
+      jest.useRealTimers()
+      const unhandled = jest.fn()
+      process.on('unhandledRejection', unhandled)
+      fetch.mockReject(new Error('blocked by an ad blocker'))
+
+      track.addMetric({ eventName: 'click' })
+      track.flush()
+      await new Promise(resolve => setTimeout(resolve, 20))
+
+      process.off('unhandledRejection', unhandled)
+      expect(unhandled).not.toHaveBeenCalled()
+    })
+
+    it('listens for pagehide, never unload, so the page stays in the back/forward cache', () => {
+      const added = jest.spyOn(window, 'addEventListener')
+      const other = makeTrack(sdk)
+      const listened = added.mock.calls.map(([type]) => type)
+      added.mockRestore()
+
+      expect(listened).not.toContain('unload')
+      expect(listened).not.toContain('beforeunload')
+
+      other.addMetric({ eventName: 'click', n: 7 })
+      window.dispatchEvent(new Event('pagehide'))
+      expect(bodies().flat()).toContainEqual(expect.objectContaining({ n: 7 }))
+      other.destroy()
+    })
+
+    it('sends the batch when the site shuts the SDK down inside its callback', () => {
+      sdk.options.onReport = () => track.destroy()
+      track.addMetric({ eventName: 'click', n: 1 })
+      track.flush()
+
+      expect(everySent()).toContainEqual(expect.objectContaining({ n: 1 }))
+      expect(console.error).not.toHaveBeenCalled()
+    })
+
+    it('keeps the measurements when the site shuts the SDK down inside its callback', () => {
+      track.events.trackView({ experimentId: 'e1' })
+      jest.advanceTimersByTime(2_000)
+      sdk.options.onReport = () => {
+        sdk.options.onReport = null
+        track.destroy()
+      }
+      track.flush()
+
+      expect(everySent().map(e => e.eventName)).toEqual(
+        expect.arrayContaining(['impression', 'dwell_time', 'scroll_depth'])
+      )
+    })
+  })
+
+  describe('where and when an experiment was seen', () => {
+    afterEach(() => window.history.replaceState(null, '', '/'))
+
+    it('sends the page the experiment was seen on, not the page the visitor left from', () => {
+      window.history.replaceState(null, '', '/landing')
+      track.events.trackView({ experimentId: 'e1' })
+      window.history.replaceState(null, '', '/checkout')
+
+      window.dispatchEvent(new Event('pagehide'))
+
+      const sentFrom = name =>
+        bodies()
+          .flat()
+          .find(e => e.eventName === name).pathname
+      expect(sentFrom('dwell_time')).toBe('/landing')
+      expect(sentFrom('scroll_depth')).toBe('/landing')
+    })
+  })
+
   describe('batching', () => {
     const add = (count, extra = {}) => {
       for (let i = 0; i < count; i++) track.addMetric({ eventName: 'click', n: i, ...extra })

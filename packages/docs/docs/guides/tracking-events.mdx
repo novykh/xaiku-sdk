@@ -261,11 +261,11 @@ From `@xaiku/browser` 1.1.3, `@xaiku/react` 1.2.1 and `@xaiku/nextjs` 1.2.2 (the
 
 | Event | Field | Sent |
 |-------|-------|------|
-| `performance` | `loadTime` (seconds) | Once, when the page has finished loading. |
-| `dwell_time` | `timeOnPage` (seconds, from the view until the page is hidden or the SDK is shut down) | Once, when the page is hidden or the SDK is shut down, whichever comes first. |
+| `performance` | `loadTime` (seconds) | Once, when the page has finished loading. Not sent for an experiment first seen after an in-app navigation, because that load time belongs to another page. |
+| `dwell_time` | `timeOnPage` (seconds, from the view, or from when the visitor first sees a page opened in a background tab, until the page is hidden or the SDK is shut down) | Once, when the page is hidden or the SDK is shut down, whichever comes first. |
 | `scroll_depth` | `scrollDepth` (percent, 0--100) | Once, when the page is hidden or the SDK is shut down, whichever comes first. |
 
-Each event carries `experimentId` and `variantId`. A page is hidden on `pagehide` or when the tab turns hidden, whichever comes first, and the events leave with `sendBeacon`. Events the browser does not take that way go with the next ordinary request. `sdk.destroy()` sends what is still pending and stops measuring; tracking calls made after it do nothing. Nothing is sent for an experiment that had no view. The SDK sets no cookie and stores nothing for this.
+Each event carries `experimentId` and `variantId`, and the `pathname` the experiment was seen on. Time on page stops the first time the page is hidden, so a visitor who switches tabs and comes back is counted up to the switch. Scroll depth is read from the page itself: a layout that scrolls an inner panel and never the page reports 100. A failed or blocked request is dropped quietly, and no error from the SDK reaches the site. A page is hidden on `pagehide` or when the tab turns hidden, whichever comes first, and the events leave with `sendBeacon`. Events the browser does not take that way go with the next ordinary request. `sdk.destroy()` sends what is still pending and stops measuring; tracking calls made after it do nothing. Nothing is sent for an experiment that had no view. The SDK sets no cookie and stores nothing for this.
 
 To turn it off, set `skipPageMeasures: true` in the SDK options.
 

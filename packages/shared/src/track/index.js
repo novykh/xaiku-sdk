@@ -47,6 +47,7 @@ export default sdk => {
   let flushInterval = 5_000
   let batchSize = 5
   let holdBatches = false
+  let destroyed = false
 
   const sendBeacon = body => {
     try {
@@ -59,6 +60,7 @@ export default sdk => {
 
   const sendRequest = body => {
     try {
+      // A blocked or failed request must not become an unhandled rejection on the site
       request(ensureOneSlash(endpoint), {
         method: 'POST',
         body,
@@ -66,7 +68,7 @@ export default sdk => {
           Accept: 'application/json',
           'X-public-key': sdk.pkey,
         },
-      })
+      }).catch(() => {})
     } catch (error) {
       console.error(error)
     }
@@ -96,7 +98,7 @@ export default sdk => {
     }, [])
 
   const flush = (isUnload = false) => {
-    if (flushing || !buffer) return
+    if (flushing || destroyed) return
     if (buffer.length === 0 && declined.length === 0) return
     flushing = true
 
@@ -133,7 +135,7 @@ export default sdk => {
   }
 
   const addMetric = metric => {
-    if (!buffer) return
+    if (destroyed) return
     buffer.push(metric)
 
     if (buffer.length >= batchSize && !holdBatches) flush()
@@ -152,12 +154,16 @@ export default sdk => {
     timer = null
   }
 
-  const unloadFlush = () => flush(true)
-  window.addEventListener('unload', unloadFlush)
+  // pagehide, not unload: an unload listener keeps the page out of the back/forward cache
+  const leaveFlush = () => {
+    pageMeasures.report()
+    flush(true)
+  }
+  window.addEventListener('pagehide', leaveFlush)
 
   startTimer()
 
-  const offMetricReport = sdk.on('metric:report', (eventName, metric = {}) => {
+  const toMetric = (eventName, metric = {}) => {
     const urlParams = new URLSearchParams(window.location.search)
     const clientAttributes = sdk.client ? sdk.client.getAttributes() : {}
 
@@ -172,13 +178,23 @@ export default sdk => {
         }, {})),
     }
 
-    addMetric({ ...baseMetric, ...metric, eventName, ...(sdk.options?.testMode && { test: true }) })
+    return { ...baseMetric, ...metric, eventName, ...(sdk.options?.testMode && { test: true }) }
+  }
+
+  const offMetricReport = sdk.on('metric:report', (eventName, metric) => {
+    try {
+      addMetric(toMetric(eventName, metric))
+    } catch (error) {
+      console.error(error)
+    }
   })
 
   const flushOnHide = addMetrics => {
     holdBatches = true
     try {
       addMetrics()
+    } catch (error) {
+      console.error(error)
     } finally {
       holdBatches = false
     }
@@ -188,16 +204,18 @@ export default sdk => {
   const pageMeasures = makePageMeasures(sdk, { flushOnHide })
 
   const destroy = () => {
-    if (!buffer) return
-    pageMeasures.destroy()
-    flush()
-
-    window.removeEventListener('unload', unloadFlush)
-
-    offMetricReport()
-    stopTimer()
-
-    buffer = null
+    if (destroyed) return
+    try {
+      pageMeasures.destroy()
+      flush()
+    } catch (error) {
+      console.error(error)
+    } finally {
+      window.removeEventListener('pagehide', leaveFlush)
+      offMetricReport()
+      stopTimer()
+      destroyed = true
+    }
   }
 
   return {

@@ -1,5 +1,11 @@
 const toSeconds = milliseconds => milliseconds / 1000
 
+// Not the wall clock: a device that corrects its time must not change a time on page
+export const now = () =>
+  typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now()
+
 export const readScroll = () => {
   if (!document.body) return null
   const scrollTop = window.pageYOffset || document.documentElement.scrollTop
@@ -9,13 +15,39 @@ export const readScroll = () => {
   return Math.min((scrollTop / scrollable) * 100, 100)
 }
 
-export const readLoadSeconds = () => {
+const readNavigation = () => {
   if (typeof performance === 'undefined' || !performance.getEntriesByType) return null
-  const [navigation] = performance.getEntriesByType('navigation')
+  return performance.getEntriesByType('navigation')[0] ?? null
+}
+
+export const readLoadSeconds = () => {
+  const navigation = readNavigation()
   return navigation?.loadEventEnd > 0 ? toSeconds(navigation.loadEventEnd) : null
 }
 
-export const secondsSince = startTime => toSeconds(Date.now() - startTime)
+export const secondsSince = startTime => Math.max(0, toSeconds(now() - startTime))
+
+// After an in-app navigation the load time belongs to the page the visitor arrived on
+const isOnLoadedPage = () => {
+  const loadedUrl = readNavigation()?.name
+  if (!loadedUrl) return true
+  try {
+    return new URL(loadedUrl).pathname === window.location.pathname
+  } catch {
+    return true
+  }
+}
+
+// Runs in the site's page, from its events and timers: an error here must stay here
+const guarded =
+  run =>
+  (...args) => {
+    try {
+      return run(...args)
+    } catch (error) {
+      console.error(error)
+    }
+  }
 
 export default (sdk, { flushOnHide }) => {
   const started = new Map()
@@ -23,42 +55,46 @@ export default (sdk, { flushOnHide }) => {
   let listening = false
   let destroyed = false
 
-  const sampleScroll = measure => {
+  const send = guarded((eventName, metric) => sdk.trigger('metric:report', eventName, metric))
+
+  const sampleScroll = measures => {
+    if (measures.length === 0) return
     const percent = readScroll()
     if (percent === null) return
-    measure.maxScroll = Math.max(measure.maxScroll ?? 0, percent)
-  }
-
-  const onScroll = () => {
-    started.forEach(measure => {
-      if (!measure.reported) sampleScroll(measure)
+    measures.forEach(measure => {
+      measure.maxScroll = Math.max(measure.maxScroll ?? 0, percent)
     })
   }
 
-  const report = () => {
-    const pending = [...started].filter(([, measure]) => !measure.reported)
-    if (pending.length === 0) return
-    onScroll()
+  const onScroll = guarded(() =>
+    sampleScroll([...started.values()].filter(measure => !measure.reported))
+  )
+
+  const report = guarded(() => {
+    const seen = [...started].filter(
+      ([, measure]) => !measure.reported && measure.startTime !== null
+    )
+    if (seen.length === 0) return
+    sampleScroll(seen.map(([, measure]) => measure))
 
     flushOnHide(() => {
-      pending.forEach(([experimentId, measure]) => {
+      seen.forEach(([experimentId, measure]) => {
         measure.reported = true
-        const ids = { experimentId, variantId: measure.variantId }
-        sdk.trigger('metric:report', 'dwell_time', {
-          ...ids,
-          timeOnPage: secondsSince(measure.startTime),
-        })
-        sdk.trigger('metric:report', 'scroll_depth', {
-          ...ids,
-          scrollDepth: measure.maxScroll ?? 100,
-        })
+        const seenOn = { experimentId, variantId: measure.variantId, pathname: measure.pathname }
+        send('dwell_time', { ...seenOn, timeOnPage: secondsSince(measure.startTime) })
+        send('scroll_depth', { ...seenOn, scrollDepth: measure.maxScroll ?? 100 })
       })
     })
-  }
+  })
 
-  const onVisibilityChange = () => {
-    if (document.visibilityState === 'hidden') report()
-  }
+  const isHidden = () => document.visibilityState === 'hidden'
+
+  const onVisibilityChange = guarded(() => {
+    if (isHidden()) return report()
+    started.forEach(measure => {
+      if (measure.startTime === null) measure.startTime = now()
+    })
+  })
 
   const listen = () => {
     if (listening) return
@@ -71,43 +107,53 @@ export default (sdk, { flushOnHide }) => {
   const reportLoadTime = (experimentId, variantId) => {
     const loadTime = readLoadSeconds()
     if (loadTime === null) return false
-    sdk.trigger('metric:report', 'performance', { experimentId, variantId, loadTime })
+    send('performance', { experimentId, variantId, loadTime })
     return true
   }
 
   const readOnNextTask = (experimentId, variantId) => {
-    const timer = setTimeout(() => {
-      cancels.delete(cancel)
-      reportLoadTime(experimentId, variantId)
-    }, 0)
+    const timer = setTimeout(
+      guarded(() => {
+        cancels.delete(cancel)
+        reportLoadTime(experimentId, variantId)
+      }),
+      0
+    )
     const cancel = () => clearTimeout(timer)
     cancels.add(cancel)
   }
 
-  const start = (experimentId, variantId) => {
+  const start = guarded((experimentId, variantId) => {
     if (destroyed || sdk.options.skipPageMeasures) return
     if (typeof window === 'undefined' || typeof document === 'undefined') return
     if (started.has(experimentId)) return
 
-    const measure = { variantId, startTime: Date.now(), reported: false }
+    // The time a page spends in a background tab, before the visitor sees it, is not time on page
+    const measure = {
+      variantId,
+      pathname: window.location.pathname,
+      startTime: isHidden() ? null : now(),
+      reported: false,
+    }
     started.set(experimentId, measure)
     listen()
-    sampleScroll(measure)
+    sampleScroll([measure])
 
+    if (!isOnLoadedPage()) return
     if (reportLoadTime(experimentId, variantId)) return
 
     // loadEventEnd is still 0 while the load event is dispatched, and a load listener added now is not called
     if (document.readyState === 'complete') return readOnNextTask(experimentId, variantId)
 
-    const onLoad = () => {
+    const onLoad = guarded(() => {
       cancels.delete(cancel)
       window.removeEventListener('load', onLoad)
       readOnNextTask(experimentId, variantId)
-    }
+    })
     const cancel = () => window.removeEventListener('load', onLoad)
     cancels.add(cancel)
     window.addEventListener('load', onLoad)
-  }
+  })
 
   // A page that stays open after the SDK is shut down would otherwise never report
   const destroy = () => {
@@ -123,5 +169,5 @@ export default (sdk, { flushOnHide }) => {
     document.removeEventListener('visibilitychange', onVisibilityChange)
   }
 
-  return { start, destroy }
+  return { start, report, destroy }
 }

@@ -6,6 +6,13 @@ describe('init in browser', () => {
     init({ pkey: 'pk_test_123', experimentIds: ['experimentId'] })
   })
 
+  it('shuts down without throwing, twice too', () => {
+    const sdk = init({ pkey: 'pk_test_123', skipExperiments: true })
+
+    expect(() => sdk.destroy()).not.toThrow()
+    expect(() => sdk.destroy()).not.toThrow()
+  })
+
   describe('selected variants cookie', () => {
     const selected = () =>
       readSelectedVariantIds(

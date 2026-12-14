@@ -24,7 +24,8 @@ const hide = (type = 'pagehide') => {
 }
 
 const setNavigation = loadEventEnd => {
-  performance.getEntriesByType = type => (type === 'navigation' ? [{ loadEventEnd }] : [])
+  performance.getEntriesByType = type =>
+    type === 'navigation' ? [{ loadEventEnd, name: 'http://localhost/' }] : []
 }
 
 describe('page measures', () => {
@@ -91,8 +92,8 @@ describe('page measures', () => {
     hide('pagehide')
 
     expect(reports).toEqual([
-      ['dwell_time', { experimentId: 'e1', variantId: 'v1', timeOnPage: 12.5 }],
-      ['scroll_depth', { experimentId: 'e1', variantId: 'v1', scrollDepth: 60 }],
+      ['dwell_time', { experimentId: 'e1', variantId: 'v1', pathname: '/', timeOnPage: 12.5 }],
+      ['scroll_depth', { experimentId: 'e1', variantId: 'v1', pathname: '/', scrollDepth: 60 }],
     ])
     expect(flush).toHaveBeenCalledTimes(1)
 
@@ -130,8 +131,8 @@ describe('page measures', () => {
 
     const dwell = reports.filter(([name]) => name === 'dwell_time').map(([, m]) => m)
     expect(dwell).toEqual([
-      { experimentId: 'e1', variantId: 'v1', timeOnPage: 5 },
-      { experimentId: 'e2', variantId: 'v7', timeOnPage: 1 },
+      { experimentId: 'e1', variantId: 'v1', pathname: '/', timeOnPage: 5 },
+      { experimentId: 'e2', variantId: 'v7', pathname: '/', timeOnPage: 1 },
     ])
     expect(flush).toHaveBeenCalledTimes(1)
   })
@@ -175,8 +176,8 @@ describe('page measures', () => {
 
     const depth = reports.filter(([name]) => name === 'scroll_depth').map(([, m]) => m)
     expect(depth).toEqual([
-      { experimentId: 'e1', variantId: 'v1', scrollDepth: 80 },
-      { experimentId: 'e2', variantId: 'v2', scrollDepth: 0 },
+      { experimentId: 'e1', variantId: 'v1', pathname: '/', scrollDepth: 80 },
+      { experimentId: 'e2', variantId: 'v2', pathname: '/', scrollDepth: 0 },
     ])
   })
 
@@ -244,6 +245,104 @@ describe('page measures', () => {
     expect(reports.map(([name]) => name)).not.toContain('performance')
   })
 
+  const setVisibility = state => {
+    Object.defineProperty(document, 'visibilityState', { value: state, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  it('does not count the time before the visitor first sees the page', () => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    measures.start('e1', 'v1')
+    jest.advanceTimersByTime(600_000)
+    setVisibility('visible')
+    jest.advanceTimersByTime(30_000)
+    reports.length = 0
+
+    setVisibility('hidden')
+
+    expect(reports).toContainEqual(['dwell_time', expect.objectContaining({ timeOnPage: 30 })])
+  })
+
+  it('sends no time or scroll depth for a page the visitor never saw', () => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    measures.start('e1', 'v1')
+    jest.advanceTimersByTime(5_000)
+    reports.length = 0
+
+    window.dispatchEvent(new Event('pagehide'))
+
+    expect(reports).toEqual([])
+  })
+
+  it('is not thrown off when the device clock changes', () => {
+    measures.start('e1', 'v1')
+    jest.advanceTimersByTime(5_000)
+    jest.setSystemTime(new Date('2025-12-31T23:00:00Z'))
+    reports.length = 0
+
+    hide()
+
+    expect(reports).toContainEqual(['dwell_time', expect.objectContaining({ timeOnPage: 5 })])
+  })
+
+  it('reads the page once per scroll, however many experiments it measures', () => {
+    let reads = 0
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      get: () => {
+        reads++
+        return 2000
+      },
+      configurable: true,
+    })
+    measures.start('e1', 'v1')
+    measures.start('e2', 'v2')
+    measures.start('e3', 'v3')
+    reads = 0
+
+    scrollTo(300)
+
+    expect(reads).toBe(1)
+  })
+
+  it('stops reading the page on scroll once every experiment has reported', () => {
+    let reads = 0
+    measures.start('e1', 'v1')
+    hide()
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      get: () => {
+        reads++
+        return 2000
+      },
+      configurable: true,
+    })
+
+    scrollTo(300)
+
+    expect(reads).toBe(0)
+  })
+
+  it('sends no load time for an experiment first seen after an in-app navigation', () => {
+    window.history.replaceState(null, '', '/pricing')
+    measures.start('e1', 'v1')
+    window.history.replaceState(null, '', '/')
+
+    expect(reports.map(([name]) => name)).not.toContain('performance')
+  })
+
+  it('keeps the page an experiment was seen on with its time and scroll depth', () => {
+    measures.start('e1', 'v1')
+    window.history.replaceState(null, '', '/checkout')
+    reports.length = 0
+
+    hide()
+    window.history.replaceState(null, '', '/')
+
+    expect(reports).toEqual([
+      ['dwell_time', expect.objectContaining({ pathname: '/' })],
+      ['scroll_depth', expect.objectContaining({ pathname: '/' })],
+    ])
+  })
+
   it('sends time on page and scroll depth at shutdown, then stops listening', () => {
     measures.start('e1', 'v1')
     jest.advanceTimersByTime(3_000)
@@ -253,8 +352,8 @@ describe('page measures', () => {
     measures.destroy()
 
     expect(reports).toEqual([
-      ['dwell_time', { experimentId: 'e1', variantId: 'v1', timeOnPage: 3 }],
-      ['scroll_depth', { experimentId: 'e1', variantId: 'v1', scrollDepth: 50 }],
+      ['dwell_time', { experimentId: 'e1', variantId: 'v1', pathname: '/', timeOnPage: 3 }],
+      ['scroll_depth', { experimentId: 'e1', variantId: 'v1', pathname: '/', scrollDepth: 50 }],
     ])
     hide()
     scrollTo(1000)

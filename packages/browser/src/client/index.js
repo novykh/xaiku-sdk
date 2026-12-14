@@ -46,9 +46,9 @@ export default sdk => {
   const stopMetricObserver = metricObserver(sdk)
 
   client.destroy = () => {
+    if (!client) return
     windowContext.destroy()
     stopMetricObserver()
-    client.destroy()
     parentDestroy()
     client = null
     parentDestroy = null
