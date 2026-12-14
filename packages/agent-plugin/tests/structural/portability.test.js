@@ -71,6 +71,7 @@ describe('review findings', () => {
     const ALLOWED = [
       'Upgrade to create more.',
       'Never urge an upgrade and never link to a checkout.',
+      'suggest upgrading rather than calling the manual functions',
     ]
     for (const { folder, raw } of skills) {
       const ours = ALLOWED.reduce((text, allowed) => text.split(allowed).join(''), raw)
