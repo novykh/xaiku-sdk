@@ -77,7 +77,7 @@ sdk.track.events.trackConversion({
 })
 ```
 
-From `@xaiku/browser` 1.1.3 (`@xaiku/react` 1.2.1, `@xaiku/nextjs` 1.2.2; the change is described in the `@xaiku/shared` 1.3.0 changelog), the SDK also measures, after an experiment's view, time on page (seconds), scroll depth (percent) and load time (seconds) for that experiment by itself and sends them when the page is hidden, or when `sdk.destroy()` runs first. It sets no cookie. Pass `skipPageMeasures: true` in the SDK options to turn this off.
+From `@xaiku/browser` 1.1.3 (`@xaiku/react` 1.2.1, `@xaiku/nextjs` 1.2.2; the change is described in the `@xaiku/shared` 1.3.0 changelog), the SDK also measures, after an experiment's view, time on page (seconds), scroll depth (percent) and load time (seconds) for that experiment by itself and sends them when the page is hidden, or when `sdk.destroy()` runs first. Time on page counts only time on screen, and a visitor who comes back to the tab adds to the same visit. It sets no cookie. Pass `skipPageMeasures: true` in the SDK options to turn this off.
 
 ## Complete Example
 

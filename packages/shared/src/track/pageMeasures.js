@@ -66,41 +66,56 @@ export default (sdk, { flushOnHide }) => {
     })
   }
 
-  const onScroll = guarded(() =>
-    sampleScroll([...started.values()].filter(measure => !measure.reported))
-  )
+  const onScreen = () => [...started].filter(([, measure]) => measure.visibleSince !== null)
 
+  const onScroll = guarded(() => sampleScroll(onScreen().map(([, measure]) => measure)))
+
+  // A visitor may come back, so each time the page leaves the screen sends what was added since
+  // the last time. `continued` tells xaiku to add it to the same visit, not to count another one.
   const report = guarded(() => {
-    const seen = [...started].filter(
-      ([, measure]) => !measure.reported && measure.startTime !== null
-    )
-    if (seen.length === 0) return
-    sampleScroll(seen.map(([, measure]) => measure))
+    const leaving = onScreen()
+    if (leaving.length === 0) return
+    sampleScroll(leaving.map(([, measure]) => measure))
 
     flushOnHide(() => {
-      seen.forEach(([experimentId, measure]) => {
+      leaving.forEach(([experimentId, measure]) => {
+        const seenOn = {
+          experimentId,
+          variantId: measure.variantId,
+          pathname: measure.pathname,
+          ...(measure.reported && { continued: true }),
+        }
+        const timeOnPage = secondsSince(measure.visibleSince)
+        const reached = measure.maxScroll ?? 100
+        const scrollDepth = reached - (measure.sentScroll ?? 0)
+        const sendScroll = !measure.reported || scrollDepth > 0
+        measure.visibleSince = null
+        measure.sentScroll = Math.max(measure.sentScroll ?? 0, reached)
         measure.reported = true
-        const seenOn = { experimentId, variantId: measure.variantId, pathname: measure.pathname }
-        send('dwell_time', { ...seenOn, timeOnPage: secondsSince(measure.startTime) })
-        send('scroll_depth', { ...seenOn, scrollDepth: measure.maxScroll ?? 100 })
+
+        send('dwell_time', { ...seenOn, timeOnPage })
+        if (sendScroll) send('scroll_depth', { ...seenOn, scrollDepth })
       })
     })
   })
 
   const isHidden = () => document.visibilityState === 'hidden'
 
-  const onVisibilityChange = guarded(() => {
-    if (isHidden()) return report()
+  const resume = guarded(() => {
+    if (isHidden()) return
     started.forEach(measure => {
-      if (measure.startTime === null) measure.startTime = now()
+      if (measure.visibleSince === null) measure.visibleSince = now()
     })
   })
+
+  const onVisibilityChange = () => (isHidden() ? report() : resume())
 
   const listen = () => {
     if (listening) return
     listening = true
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('pagehide', report)
+    window.addEventListener('pageshow', resume)
     document.addEventListener('visibilitychange', onVisibilityChange)
   }
 
@@ -132,7 +147,7 @@ export default (sdk, { flushOnHide }) => {
     const measure = {
       variantId,
       pathname: window.location.pathname,
-      startTime: isHidden() ? null : now(),
+      visibleSince: isHidden() ? null : now(),
       reported: false,
     }
     started.set(experimentId, measure)
@@ -166,6 +181,7 @@ export default (sdk, { flushOnHide }) => {
     listening = false
     window.removeEventListener('scroll', onScroll)
     window.removeEventListener('pagehide', report)
+    window.removeEventListener('pageshow', resume)
     document.removeEventListener('visibilitychange', onVisibilityChange)
   }
 

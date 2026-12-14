@@ -263,6 +263,95 @@ describe('page measures', () => {
     expect(reports).toContainEqual(['dwell_time', expect.objectContaining({ timeOnPage: 30 })])
   })
 
+  describe('a visitor who leaves the tab and comes back', () => {
+    const seenOn = { experimentId: 'e1', variantId: 'v1', pathname: '/' }
+
+    it('sends the further time on screen as a continuation, without the time away', () => {
+      measures.start('e1', 'v1')
+      jest.advanceTimersByTime(2_000)
+      setVisibility('hidden')
+      jest.advanceTimersByTime(60_000)
+      setVisibility('visible')
+      jest.advanceTimersByTime(5_000)
+      reports.length = 0
+
+      setVisibility('hidden')
+
+      expect(reports).toEqual([['dwell_time', { ...seenOn, timeOnPage: 5, continued: true }]])
+    })
+
+    it('sends only how much further the visitor scrolled, as a continuation', () => {
+      measures.start('e1', 'v1')
+      scrollTo(300)
+      setVisibility('hidden')
+      setVisibility('visible')
+      scrollTo(800)
+      jest.advanceTimersByTime(1_000)
+      reports.length = 0
+
+      setVisibility('hidden')
+
+      expect(reports).toEqual([
+        ['dwell_time', { ...seenOn, timeOnPage: 1, continued: true }],
+        ['scroll_depth', { ...seenOn, scrollDepth: 50, continued: true }],
+      ])
+    })
+
+    it('never adds up to more than the whole page when a short page grows later', () => {
+      setLayout({ scrollHeight: 800, innerHeight: 1000 })
+      measures.start('e1', 'v1')
+      setVisibility('hidden')
+      setVisibility('visible')
+      setLayout({ scrollHeight: 2000, innerHeight: 1000 })
+      scrollTo(300)
+      setVisibility('hidden')
+      setVisibility('visible')
+      scrollTo(600)
+      setVisibility('hidden')
+
+      const scrolled = reports.filter(([name]) => name === 'scroll_depth')
+      expect(scrolled.map(([, metric]) => metric.scrollDepth)).toEqual([100])
+    })
+
+    it('does not mark the first report as a continuation', () => {
+      measures.start('e1', 'v1')
+      jest.advanceTimersByTime(2_000)
+      reports.length = 0
+
+      setVisibility('hidden')
+
+      expect(reports).toEqual([
+        ['dwell_time', { ...seenOn, timeOnPage: 2 }],
+        ['scroll_depth', { ...seenOn, scrollDepth: 0 }],
+      ])
+    })
+
+    it('sends nothing more for the time away when the page is left for good', () => {
+      measures.start('e1', 'v1')
+      setVisibility('hidden')
+      jest.advanceTimersByTime(60_000)
+      reports.length = 0
+
+      window.dispatchEvent(new Event('pagehide'))
+      measures.destroy()
+
+      expect(reports).toEqual([])
+    })
+
+    it('goes on after the browser restores the page from its back/forward cache', () => {
+      measures.start('e1', 'v1')
+      window.dispatchEvent(new Event('pagehide'))
+      jest.advanceTimersByTime(60_000)
+      window.dispatchEvent(new Event('pageshow'))
+      jest.advanceTimersByTime(4_000)
+      reports.length = 0
+
+      window.dispatchEvent(new Event('pagehide'))
+
+      expect(reports).toEqual([['dwell_time', { ...seenOn, timeOnPage: 4, continued: true }]])
+    })
+  })
+
   it('sends no time or scroll depth for a page the visitor never saw', () => {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
     measures.start('e1', 'v1')
