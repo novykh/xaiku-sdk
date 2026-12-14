@@ -13,6 +13,11 @@ describe('track', () => {
   const fetched = () => fetch.mock.calls
   const fetchedEvents = () => fetched().map(([, { body }]) => JSON.parse(body).events)
   const limit = 64 * 1024
+  const serverLimit = 1024 * 1024
+  const fetchedNs = () =>
+    fetchedEvents()
+      .flat()
+      .map(event => event.n)
 
   const bodies = () => sent.map(([, body]) => JSON.parse(body).events)
   const names = () =>
@@ -219,8 +224,7 @@ describe('track', () => {
       expect(names()).toHaveLength(count * 2)
     })
 
-    it('sends an event that is too big alone and drops it when the browser declines it', () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {})
+    it('keeps an event the beacon cannot carry and sends it with the next ordinary request', () => {
       acceptBeacon = body => bytes(body) <= limit
       track.addMetric({ eventName: 'click', n: 0 })
       track.addMetric({ eventName: 'click', n: 1, pad: 'p'.repeat(70_000) })
@@ -228,24 +232,118 @@ describe('track', () => {
       track.flush(true)
       expect(ns()).toEqual([0, 2])
 
-      track.flush(true)
+      jest.advanceTimersByTime(5_000)
+      expect(fetchedNs()).toEqual([1])
+
+      jest.advanceTimersByTime(5_000)
+      expect(fetched()).toHaveLength(1)
+    })
+
+    it('drops an event the server could never accept, and sends the ones around it', () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+      track.addMetric({ eventName: 'click', n: 0 })
+      track.addMetric({ eventName: 'click', n: 1, pad: 'p'.repeat(serverLimit) })
+      track.addMetric({ eventName: 'click', n: 2 })
+      track.flush()
+
+      expect(fetchedNs()).toEqual([0, 2])
       jest.advanceTimersByTime(10_000)
-      expect(ns()).toEqual([0, 2])
-      expect(fetched()).toHaveLength(0)
+      expect(fetchedNs()).toEqual([0, 2])
+      expect(console.error).toHaveBeenCalledTimes(1)
       console.error.mockRestore()
     })
 
-    it('applies the same bounds to the normal path', () => {
-      const pad = '€😀'.repeat(5_000)
-      add(4, { pad })
+    it('keeps every ordinary request within what the server accepts', () => {
+      add(30, { pad: '€😀'.repeat(6_000) })
       track.flush()
+
       expect(fetched().length).toBeGreaterThan(1)
-      fetched().forEach(([, { body }]) => expect(bytes(body)).toBeLessThanOrEqual(limit))
+      fetched().forEach(([, { body }]) => expect(bytes(body)).toBeLessThanOrEqual(serverLimit))
+      expect(fetchedNs()).toEqual(Array.from({ length: 30 }, (_, n) => n))
+    })
+  })
+
+  describe('the site callback and the events it is given', () => {
+    const add = count => {
+      for (let i = 0; i < count; i++) track.addMetric({ eventName: 'click', n: i })
+    }
+
+    it('does not send an event the callback removed', () => {
+      sdk.options.onReport = events => events.splice(1, 1)
+      add(3)
+      track.flush()
+
+      expect(fetchedNs()).toEqual([0, 2])
+    })
+
+    it('sends an event the callback added and a change it made', () => {
+      sdk.options.onReport = events => {
+        events[0].tagged = true
+        events.push({ eventName: 'click', n: 9 })
+      }
+      add(1)
+      track.flush()
+
+      expect(fetchedEvents().flat()).toEqual([
+        { eventName: 'click', n: 0, tagged: true },
+        { eventName: 'click', n: 9 },
+      ])
+    })
+
+    it('sends an event tracked inside the callback, once, without calling the callback for ever', () => {
+      sdk.options.onReport = jest.fn(() => track.addMetric({ eventName: 'click', n: 9 }))
+      add(1)
+      track.flush()
+      jest.advanceTimersByTime(5_000)
+
+      expect(fetchedNs().filter(n => n === 0)).toEqual([0])
+      expect(fetchedNs()).toContain(9)
+      expect(sdk.options.onReport.mock.calls.length).toBeLessThan(4)
+    })
+
+    it('keeps an event tracked inside the callback when a beacon was declined', () => {
+      acceptBeacon = () => false
+      let tracked = false
+      sdk.options.onReport = () => {
+        if (tracked) return
+        tracked = true
+        track.addMetric({ eventName: 'click', n: 9 })
+      }
+      add(1)
+      track.flush(true)
+      acceptBeacon = () => true
+      track.flush(true)
+
       expect(
-        fetchedEvents()
+        bodies()
           .flat()
           .map(event => event.n)
-      ).toEqual([0, 1, 2, 3])
+          .sort()
+      ).toEqual([0, 9])
+    })
+
+    it('never throws into the site when an event cannot be written as JSON, and sends the others', () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+      add(2)
+      track.addMetric({ eventName: 'click', n: 2, big: 10n })
+      track.addMetric({ eventName: 'click', n: 3 })
+
+      expect(() => track.addMetric({ eventName: 'click', n: 4 })).not.toThrow()
+      expect(fetchedNs()).toEqual([0, 1, 3, 4])
+      expect(console.error).toHaveBeenCalledTimes(1)
+      console.error.mockRestore()
+    })
+
+    it('does not throw into the site when the callback throws, and still sends', () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+      sdk.options.onReport = () => {
+        throw new Error('site bug')
+      }
+      add(4)
+
+      expect(() => track.addMetric({ eventName: 'click', n: 4 })).not.toThrow()
+      expect(fetchedNs()).toEqual([0, 1, 2, 3, 4])
+      console.error.mockRestore()
     })
   })
 })

@@ -54,6 +54,7 @@ export default (sdk, { onExperimentView } = {}) => {
     window.addEventListener('scroll', onScroll)
 
     window.addEventListener('beforeunload', () => {
+      onScroll()
       sdk.trigger('metric:report', 'scroll_depth', { ...extraData, scrollDepth: maxScroll ?? 100 })
     })
   }

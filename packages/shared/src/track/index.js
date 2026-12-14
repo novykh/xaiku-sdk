@@ -3,10 +3,11 @@ import ensureOneSlash from '~/ensureOneSlash'
 import makeEvents from './events'
 import makePageMeasures from './pageMeasures'
 
-// The analytics endpoint rejects a request with more than 100 events
+// The analytics endpoint rejects a request with more than 100 events or more than 1 MiB
 const maxEventsPerRequest = 100
-// Browsers refuse a beacon that does not fit their 64 KiB queue, so no request goes over it
-const maxBytesPerRequest = 64 * 1024
+const maxRequestBytes = 1024 * 1024
+// Browsers refuse a beacon that does not fit their 64 KiB queue
+const maxBeaconBytes = 64 * 1024
 
 const utf8Length = text => {
   let length = 0
@@ -22,44 +23,45 @@ const utf8Length = text => {
   return length
 }
 
+const eventsStart = '{"events":['
+
+// A value JSON cannot write (a BigInt, a cycle) costs that one event, never the ones around it
+const serialize = event => {
+  try {
+    const json = JSON.stringify(event)
+    if (typeof json === 'string') return [{ json, bytes: utf8Length(json) }]
+    console.error('xaiku: dropped an event that is not JSON')
+  } catch (error) {
+    console.error(error)
+  }
+  return []
+}
+
 export default sdk => {
   const endpoint = ensureOneSlash(`${sdk.apiUrl}/analytics`)
   let buffer = []
+  // Events a beacon did not take, already shown to onReport, waiting for the next flush
+  let declined = []
+  let flushing = false
   let timer = null
   let flushInterval = 5_000
   let batchSize = 5
   let holdBatches = false
-  const reported = new WeakSet()
 
-  const beaconBody = events => JSON.stringify({ events, pkey: sdk.pkey })
-  const fetchBody = events => JSON.stringify({ events })
-
-  // How many events from the start of the list fit one request, at least one
-  const countFitting = (events, makeBody) => {
-    let bytes = utf8Length(makeBody([]))
-    let count = 0
-    while (count < events.length) {
-      bytes += utf8Length(JSON.stringify(events[count])) + (count > 0 ? 1 : 0)
-      if (count > 0 && bytes > maxBytesPerRequest) break
-      count++
-    }
-    return count
-  }
-
-  const sendBeacon = events => {
+  const sendBeacon = body => {
     try {
-      return navigator.sendBeacon(endpoint, beaconBody(events)) === true
+      return navigator.sendBeacon(endpoint, body) === true
     } catch (error) {
       console.error(error)
       return false
     }
   }
 
-  const sendRequest = events => {
+  const sendRequest = body => {
     try {
       request(ensureOneSlash(endpoint), {
         method: 'POST',
-        body: fetchBody(events),
+        body,
         headers: {
           Accept: 'application/json',
           'X-public-key': sdk.pkey,
@@ -70,44 +72,64 @@ export default sdk => {
     }
   }
 
+  // onReport gets the array that is about to be sent, so what it removes, adds or changes is kept
   const report = events => {
-    const fresh = events.filter(event => !reported.has(event))
-    fresh.forEach(event => reported.add(event))
-    if (fresh.length === 0) return
-
+    if (events.length === 0 || typeof sdk.options.onReport !== 'function') return
     try {
-      if (typeof sdk.options.onReport === 'function') sdk.options.onReport(fresh)
+      sdk.options.onReport(events)
     } catch (error) {
       console.error(error)
     }
   }
 
+  // Batches of serialized events: at most 100 each and within maxBytes, but never empty
+  const batchesOf = (items, wrapperBytes, maxBytes) =>
+    items.reduce((batches, item) => {
+      const last = batches[batches.length - 1]
+      const fits =
+        last && last.items.length < maxEventsPerRequest && last.bytes + 1 + item.bytes <= maxBytes
+      if (fits) {
+        last.items.push(item)
+        last.bytes += 1 + item.bytes
+      } else batches.push({ items: [item], bytes: wrapperBytes + item.bytes })
+      return batches
+    }, [])
+
   const flush = (isUnload = false) => {
-    if (buffer.length === 0) return
+    if (flushing) return
+    if (buffer.length === 0 && declined.length === 0) return
+    flushing = true
 
-    const events = buffer
-    buffer = []
-    report(events)
+    try {
+      const events = buffer
+      buffer = []
+      report(events)
+      // Events tracked inside onReport go out with this flush, without another onReport call
+      const tracked = buffer
+      buffer = []
+      const items = [...declined, ...[...events, ...tracked].flatMap(serialize)]
+      declined = []
 
-    const useBeacon = !!navigator.sendBeacon && isUnload
-    const makeBody = useBeacon ? beaconBody : fetchBody
-    const declined = []
+      const useBeacon = !!navigator.sendBeacon && isUnload
+      const end = useBeacon
+        ? JSON.stringify({ events: [], pkey: sdk.pkey }).slice(eventsStart.length)
+        : ']}'
+      const wrapperBytes = utf8Length(eventsStart) + utf8Length(end)
+      const maxBytes = useBeacon ? maxBeaconBytes : maxRequestBytes
 
-    for (let from = 0; from < events.length; ) {
-      const rest = events.slice(from, from + maxEventsPerRequest)
-      const slice = rest.slice(0, countFitting(rest, makeBody))
-      from += slice.length
-
-      if (!useBeacon) sendRequest(slice)
-      else if (!sendBeacon(slice)) {
-        // A lone event the browser refuses can never go out, so it is dropped rather than retried forever
-        if (slice.length === 1 && utf8Length(makeBody(slice)) > maxBytesPerRequest) {
-          console.error('xaiku: dropped an event too large to send')
-        } else declined.push(...slice)
-      }
+      batchesOf(items, wrapperBytes, maxBytes).forEach(batch => {
+        const body = eventsStart + batch.items.map(({ json }) => json).join(',') + end
+        if (useBeacon) {
+          if (!sendBeacon(body)) declined.push(...batch.items)
+        } else if (batch.bytes > maxRequestBytes) {
+          console.error('xaiku: dropped an event too large for the server to accept')
+        } else sendRequest(body)
+      })
+    } catch (error) {
+      console.error(error)
+    } finally {
+      flushing = false
     }
-
-    buffer = declined
   }
 
   const addMetric = metric => {

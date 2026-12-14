@@ -124,6 +124,27 @@ describe('track events', () => {
       expect(reports.map(([, metric]) => metric.scrollDepth)).not.toContain(100)
     })
 
+    it('trackScrollDepth reports 0, not 100, when the page grew and the visitor never scrolled', () => {
+      Object.defineProperty(document.documentElement, 'scrollHeight', {
+        value: 500,
+        configurable: true,
+      })
+      Object.defineProperty(document.body, 'scrollHeight', { value: 500, configurable: true })
+      Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true })
+      window.pageYOffset = 0
+      events.trackScrollDepth({ experimentId: 'grew' })
+      Object.defineProperty(document.documentElement, 'scrollHeight', {
+        value: 2000,
+        configurable: true,
+      })
+      Object.defineProperty(document.body, 'scrollHeight', { value: 2000, configurable: true })
+      window.dispatchEvent(new Event('beforeunload'))
+
+      expect(reports.filter(([, metric]) => metric.experimentId === 'grew')).toEqual([
+        ['scroll_depth', { experimentId: 'grew', scrollDepth: 0 }],
+      ])
+    })
+
     it('trackBounce sends seconds under the 5 second threshold', () => {
       events.trackBounce({ experimentId: 'e1' })
       jest.advanceTimersByTime(2_000)
