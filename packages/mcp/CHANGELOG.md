@@ -1,5 +1,11 @@
 # @xaiku/mcp
 
+## 0.1.1
+
+### Patch Changes
+
+- b78319a: No code change. This is the first version published by the release workflow, so it carries npm provenance.
+
 ## 0.1.0
 
 ### Minor Changes
