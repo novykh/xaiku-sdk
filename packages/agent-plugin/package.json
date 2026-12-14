@@ -2,6 +2,11 @@
   "name": "@xaiku/agent-plugin",
   "version": "0.1.1",
   "description": "xaiku Claude Code plugin — gives AI agents the skills and MCP access to drive experiments end-to-end",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/novykh/xaiku-sdk.git",
+    "directory": "packages/agent-plugin"
+  },
   "private": false,
   "keywords": [
     "xaiku",
