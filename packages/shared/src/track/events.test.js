@@ -63,4 +63,67 @@ describe('track events', () => {
     events.trackConversion({ experimentId: 'e2', variantId: null })
     expect(reports).toEqual([['conversion', { experimentId: 'e2' }]])
   })
+
+  describe('manual measurements', () => {
+    beforeEach(() => jest.useFakeTimers())
+    afterEach(() => {
+      delete performance.getEntriesByType
+      jest.useRealTimers()
+    })
+
+    it('trackDwellTime sends seconds', () => {
+      const timer = events.trackDwellTime({ experimentId: 'e1' })
+      timer.start()
+      jest.advanceTimersByTime(7_500)
+      timer.stop()
+      expect(reports).toEqual([['dwell_time', { experimentId: 'e1', timeOnPage: 7.5 }]])
+    })
+
+    it('trackPerformanceMetrics sends the load time in seconds', () => {
+      performance.getEntriesByType = () => [{ loadEventEnd: 2_400 }]
+      events.trackPerformanceMetrics({ experimentId: 'e1' })
+      expect(reports).toEqual([['performance', { experimentId: 'e1', loadTime: 2.4 }]])
+    })
+
+    it('trackPerformanceMetrics sends nothing before the load event ends', () => {
+      performance.getEntriesByType = () => [{ loadEventEnd: 0 }]
+      events.trackPerformanceMetrics({ experimentId: 'e1' })
+      expect(reports).toEqual([])
+    })
+
+    it('trackScrollDepth reports 100 on a page that cannot scroll', () => {
+      Object.defineProperty(document.documentElement, 'scrollHeight', {
+        value: 500,
+        configurable: true,
+      })
+      Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true })
+      events.trackScrollDepth({ experimentId: 'e1' })
+      window.dispatchEvent(new Event('beforeunload'))
+      expect(reports).toEqual([['scroll_depth', { experimentId: 'e1', scrollDepth: 100 }]])
+    })
+
+    it('trackBounce sends seconds under the 5 second threshold', () => {
+      events.trackBounce({ experimentId: 'e1' })
+      jest.advanceTimersByTime(2_000)
+      window.dispatchEvent(new Event('beforeunload'))
+      expect(reports.filter(([name]) => name === 'bounce')).toEqual([
+        ['bounce', { experimentId: 'e1', timeOnPage: 2 }],
+      ])
+    })
+  })
+
+  it('trackView starts the measurements for an experiment-level view only', () => {
+    const onExperimentView = jest.fn()
+    const withHook = makeEvents(sdk, { onExperimentView })
+    withHook.trackView({ experimentId: 'e1', partId: 'headline' })
+    expect(onExperimentView).not.toHaveBeenCalled()
+    withHook.trackView({ experimentId: 'e1' })
+    expect(onExperimentView).toHaveBeenCalledWith('e1', 'v1')
+  })
+
+  it('trackView does not start measurements when it sends nothing', () => {
+    const onExperimentView = jest.fn()
+    makeEvents(sdk, { onExperimentView }).trackView({ experimentId: 'e2' })
+    expect(onExperimentView).not.toHaveBeenCalled()
+  })
 })

@@ -1,4 +1,6 @@
-export default sdk => {
+import { readScrollPercent, readLoadSeconds, secondsSince } from './pageMeasures'
+
+export default (sdk, { onExperimentView } = {}) => {
   const withVariant = ({ variantId, ...extraData }) => {
     const selected = variantId ?? sdk.getVariantId(extraData.experimentId)
     return selected ? { ...extraData, variantId: selected } : extraData
@@ -10,6 +12,7 @@ export default sdk => {
     if (!selected) return false
     const metric = { ...extraData, variantId: selected }
     sdk.trigger('metric:report', 'impression', metric)
+    if (!extraData.partId) onExperimentView?.(extraData.experimentId, selected)
     return true
   }
 
@@ -18,7 +21,7 @@ export default sdk => {
     sdk.trigger('metric:report', 'click', withVariant(extraData))
   }
 
-  // 3. Dwell/Reading Time: Start/stop timer for how long a variant is in view.
+  // 3. Dwell/Reading Time: Start/stop timer for how long a variant is in view (seconds).
   // Returns start/stop functions so you can control when timing begins and ends.
   const trackDwellTime = (extraData = {}) => {
     let startTime = null
@@ -28,8 +31,10 @@ export default sdk => {
       },
       stop: () => {
         if (startTime) {
-          const duration = Date.now() - startTime
-          sdk.trigger('metric:report', 'dwell_time', { ...extraData, timeOnPage: duration })
+          sdk.trigger('metric:report', 'dwell_time', {
+            ...extraData,
+            timeOnPage: secondsSince(startTime),
+          })
           startTime = null
         }
       },
@@ -41,15 +46,10 @@ export default sdk => {
   const trackScrollDepth = (extraData = {}) => {
     let maxScroll = 0
     const onScroll = () => {
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop
-      const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
-      const winHeight = window.innerHeight
-      const scrollPercent = Math.min((scrollTop / (docHeight - winHeight)) * 100, 100)
-      if (scrollPercent > maxScroll) {
-        maxScroll = scrollPercent
-      }
+      maxScroll = Math.max(maxScroll, readScrollPercent())
     }
 
+    onScroll()
     window.addEventListener('scroll', onScroll)
 
     window.addEventListener('beforeunload', () => {
@@ -74,10 +74,10 @@ export default sdk => {
 
   // 7. Bounce Rate: Detect if users leave quickly after viewing a variant.
   const trackBounce = (extraData = {}) => {
-    const threshold = 5_000 // e.g., 5 seconds considered a bounce
+    const threshold = 5 // seconds
     const startTime = Date.now()
     window.addEventListener('beforeunload', () => {
-      const dwell = Date.now() - startTime
+      const dwell = secondsSince(startTime)
       if (dwell < threshold) {
         sdk.trigger('metric:report', 'bounce', { ...extraData, timeOnPage: dwell })
       }
@@ -114,9 +114,8 @@ export default sdk => {
 
   // 10. Performance Metrics: Capture load times and interaction delays.
   const trackPerformanceMetrics = (extraData = {}) => {
-    if (window.performance && window.performance.timing) {
-      const { timing } = window.performance
-      const loadTime = timing.loadEventEnd - timing.navigationStart
+    const loadTime = readLoadSeconds()
+    if (loadTime !== null) {
       sdk.trigger('metric:report', 'performance', { ...extraData, loadTime })
     }
   }

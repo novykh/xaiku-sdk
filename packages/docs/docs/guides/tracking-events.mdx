@@ -66,11 +66,11 @@ timer.stop()
 |-----------|------|-------------|
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Calling `stop()` reports a `dwell_time` event with a `timeOnPage` field (milliseconds). Calling `stop()` before `start()` is a no-op.
+Calling `stop()` reports a `dwell_time` event with a `timeOnPage` field (seconds). Calling `stop()` before `start()` is a no-op.
 
 ### trackScrollDepth
 
-Tracks the maximum scroll percentage reached on the page. Attaches a `scroll` listener and reports the value on `beforeunload`.
+Tracks the maximum scroll percentage reached on the page. Attaches a `scroll` listener and reports the value on `beforeunload`. A page that cannot scroll reports 100.
 
 ```js
 events.trackScrollDepth({ experimentId: 'exp_1' })
@@ -134,7 +134,7 @@ events.trackBounce({ experimentId: 'exp_1' })
 |-----------|------|-------------|
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Reported event name: `bounce`. The payload includes `timeOnPage` (milliseconds). Only reported when the dwell time is under 5,000 ms.
+Reported event name: `bounce`. The payload includes `timeOnPage` (seconds). Only reported when the dwell time is under 5 seconds.
 
 ### trackHover
 
@@ -169,7 +169,7 @@ Reported event name: `feedback`. The payload includes `rating`.
 
 ### trackPerformanceMetrics
 
-Captures page load timing from the Navigation Timing API.
+Captures page load timing from the Navigation Timing API (`performance.getEntriesByType('navigation')`).
 
 ```js
 events.trackPerformanceMetrics({ experimentId: 'exp_1' })
@@ -179,7 +179,7 @@ events.trackPerformanceMetrics({ experimentId: 'exp_1' })
 |-----------|------|-------------|
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Reported event name: `performance`. The payload includes `loadTime` (milliseconds from `navigationStart` to `loadEventEnd`). Requires `window.performance.timing` to be available.
+Reported event name: `performance`. The payload includes `loadTime` (seconds until `loadEventEnd`). Nothing is sent while the load event has not finished.
 
 ### trackError
 
@@ -255,20 +255,35 @@ function PricingCard({ experimentId, variantId }) {
 
 `useTrackView` fires once per unique combination of `experimentId`, `variantId`, and `partId`. The click and conversion hooks return stable callback functions.
 
+## Automatic page measurements
+
+You do not need the three functions above to get time on page, scroll depth and load time. When the SDK sends an experiment's view (the view without a `partId`), it starts measuring that experiment by itself:
+
+| Event | Field | Sent |
+|-------|-------|------|
+| `performance` | `loadTime` (seconds) | Once, when the page has finished loading. |
+| `dwell_time` | `timeOnPage` (seconds, from the view until the page is hidden) | Once, when the page is hidden. |
+| `scroll_depth` | `scrollDepth` (percent, 0--100) | Once, when the page is hidden. |
+
+Each event carries `experimentId` and `variantId`. A page is hidden on `pagehide` or when the tab turns hidden, whichever comes first, and the events leave with `sendBeacon`. Nothing is sent for an experiment that had no view. The SDK sets no cookie and stores nothing for this.
+
+To turn it off, set `skipPageMeasures: true` in the SDK options.
+
 ## Summary table
 
 | Function | Event name | Key payload fields | Auto-listener? |
 |----------|-----------|-------------------|----------------|
 | `trackView` | `impression` | -- | No |
 | `trackClick` | `click` | -- | No |
-| `trackDwellTime` | `dwell_time` | `timeOnPage` | No (manual start/stop) |
-| `trackScrollDepth` | `scroll_depth` | `scrollDepth` | Yes (scroll + beforeunload) |
+| `trackDwellTime` | `dwell_time` | `timeOnPage` (seconds) | No (manual start/stop) |
+| `trackScrollDepth` | `scroll_depth` | `scrollDepth` (percent) | Yes (scroll + beforeunload) |
 | `trackConversion` | `conversion` | -- | No |
 | `trackTimeToConversion` | `time_to_conversion` | `timeToConversion` | No |
-| `trackBounce` | `bounce` | `timeOnPage` | Yes (beforeunload, &lt;5s) |
+| `trackBounce` | `bounce` | `timeOnPage` (seconds) | Yes (beforeunload, &lt;5s) |
 | `trackHover` | `hover` | `hoverDuration` | Yes (mouseenter/mouseleave) |
 | `trackFeedback` | `feedback` | `rating` | No |
-| `trackPerformanceMetrics` | `performance` | `loadTime` | No |
+| `trackPerformanceMetrics` | `performance` | `loadTime` (seconds) | No |
+
 | `trackError` | `error` | `errorMessage`, `stack` | No |
 | `trackNumericMetric` | custom | `value` | No |
 

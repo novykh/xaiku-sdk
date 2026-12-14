@@ -65,6 +65,7 @@ Creates and returns an SDK instance. The factory initializes the event system, s
 | `experimentIds` | `string \| string[]` | `[]` | Experiment IDs to fetch on initialization. |
 | `skipClient` | `boolean` | `false` | Skip client creation when `true`. |
 | `onReport` | `function \| null` | `null` | Callback invoked with the event buffer before flushing. |
+| `skipPageMeasures` | `boolean` | `false` | Browser SDKs only. Set `true` to stop the SDK measuring time on page, scroll depth and load time per experiment by itself. |
 | `framework` | `string` | — | Framework identifier (set by higher-level SDKs). |
 | `frameworkVersion` | `string` | — | Framework version (set by higher-level SDKs). |
 | `userId` | `string` | `''` | User identifier passed through to client attributes. |

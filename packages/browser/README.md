@@ -77,6 +77,8 @@ sdk.track.events.trackConversion({
 })
 ```
 
+After an experiment's view, the SDK also measures time on page (seconds), scroll depth (percent) and load time (seconds) for that experiment by itself, and sends them when the page is hidden. It sets no cookie. Pass `skipPageMeasures: true` in the SDK options to turn this off.
+
 ## Complete Example
 
 ### Landing Page A/B Test

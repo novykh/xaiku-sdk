@@ -1,6 +1,7 @@
 import request from '~/request'
 import ensureOneSlash from '~/ensureOneSlash'
 import makeEvents from './events'
+import makePageMeasures from './pageMeasures'
 
 export default sdk => {
   const endpoint = ensureOneSlash(`${sdk.apiUrl}/analytics`)
@@ -8,6 +9,7 @@ export default sdk => {
   let timer = null
   let flushInterval = 5_000
   let batchSize = 5
+  let holdBatches = false
 
   const flush = (isUnload = false) => {
     if (buffer.length === 0) return
@@ -38,7 +40,7 @@ export default sdk => {
   const addMetric = metric => {
     buffer.push(metric)
 
-    if (buffer.length >= batchSize) flush()
+    if (buffer.length >= batchSize && !holdBatches) flush()
   }
 
   const startTimer = () => {
@@ -77,8 +79,21 @@ export default sdk => {
     addMetric({ ...baseMetric, ...metric, eventName, ...(sdk.options?.testMode && { test: true }) })
   })
 
+  const flushOnHide = addMetrics => {
+    holdBatches = true
+    try {
+      addMetrics()
+    } finally {
+      holdBatches = false
+    }
+    flush(true)
+  }
+
+  const pageMeasures = makePageMeasures(sdk, { flushOnHide })
+
   const destroy = () => {
     flush()
+    pageMeasures.destroy()
 
     window.removeEventListener('unload', unloadFlush)
 
@@ -92,6 +107,6 @@ export default sdk => {
     addMetric,
     flush,
     destroy,
-    events: makeEvents(sdk),
+    events: makeEvents(sdk, { onExperimentView: pageMeasures.start }),
   }
 }
