@@ -262,10 +262,10 @@ From `@xaiku/browser` 1.1.3, `@xaiku/react` 1.2.1 and `@xaiku/nextjs` 1.2.2 (the
 | Event | Field | Sent |
 |-------|-------|------|
 | `performance` | `loadTime` (seconds) | Once, when the page has finished loading. |
-| `dwell_time` | `timeOnPage` (seconds, from the view until the page is hidden) | Once, when the page is hidden. |
-| `scroll_depth` | `scrollDepth` (percent, 0--100) | Once, when the page is hidden. |
+| `dwell_time` | `timeOnPage` (seconds, from the view until the page is hidden or the SDK is shut down) | Once, when the page is hidden or the SDK is shut down, whichever comes first. |
+| `scroll_depth` | `scrollDepth` (percent, 0--100) | Once, when the page is hidden or the SDK is shut down, whichever comes first. |
 
-Each event carries `experimentId` and `variantId`. A page is hidden on `pagehide` or when the tab turns hidden, whichever comes first, and the events leave with `sendBeacon`. Nothing is sent for an experiment that had no view. The SDK sets no cookie and stores nothing for this.
+Each event carries `experimentId` and `variantId`. A page is hidden on `pagehide` or when the tab turns hidden, whichever comes first, and the events leave with `sendBeacon`. Events the browser does not take that way go with the next ordinary request. `sdk.destroy()` sends what is still pending and stops measuring; tracking calls made after it do nothing. Nothing is sent for an experiment that had no view. The SDK sets no cookie and stores nothing for this.
 
 To turn it off, set `skipPageMeasures: true` in the SDK options.
 

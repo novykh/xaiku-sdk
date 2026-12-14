@@ -128,6 +128,56 @@ describe('track', () => {
     expect(names()).toEqual(['impression'])
   })
 
+  describe('shutdown', () => {
+    const everySent = () => [...bodies().flat(), ...fetchedEvents().flat()]
+
+    it('sends the time on page and scroll depth of a page that is still open', () => {
+      track.events.trackView({ experimentId: 'e1' })
+      jest.advanceTimersByTime(3_000)
+
+      track.destroy()
+
+      expect(everySent().find(e => e.eventName === 'dwell_time')).toMatchObject({
+        experimentId: 'e1',
+        variantId: 'v1',
+        timeOnPage: 3,
+      })
+      expect(everySent().filter(e => e.eventName === 'scroll_depth')).toHaveLength(1)
+
+      window.dispatchEvent(new Event('pagehide'))
+      expect(everySent().filter(e => e.eventName === 'dwell_time')).toHaveLength(1)
+    })
+
+    it('sends what a beacon declined at shutdown with an ordinary request', () => {
+      acceptBeacon = () => false
+      track.events.trackView({ experimentId: 'e1' })
+      jest.advanceTimersByTime(3_000)
+
+      track.destroy()
+
+      expect(
+        fetchedEvents()
+          .flat()
+          .map(e => e.eventName)
+      ).toEqual(expect.arrayContaining(['impression', 'dwell_time', 'scroll_depth']))
+    })
+
+    it('does nothing, and does not throw, when the site tracks or flushes afterwards', () => {
+      track.destroy()
+      const before = everySent().length
+
+      expect(() => track.addMetric({ eventName: 'click' })).not.toThrow()
+      expect(() => track.flush()).not.toThrow()
+      expect(() => track.flush(true)).not.toThrow()
+      expect(() => track.events.trackView({ experimentId: 'e1' })).not.toThrow()
+      expect(() => track.destroy()).not.toThrow()
+      jest.advanceTimersByTime(10_000)
+      window.dispatchEvent(new Event('pagehide'))
+
+      expect(everySent()).toHaveLength(before)
+    })
+  })
+
   describe('batching', () => {
     const add = (count, extra = {}) => {
       for (let i = 0; i < count; i++) track.addMetric({ eventName: 'click', n: i, ...extra })

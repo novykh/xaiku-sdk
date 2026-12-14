@@ -231,7 +231,7 @@ describe('page measures', () => {
     setNavigation(2000)
     window.dispatchEvent(new Event('load'))
     jest.advanceTimersByTime(0)
-    expect(reports).toEqual([])
+    expect(reports.map(([name]) => name)).not.toContain('performance')
   })
 
   it('cancels the pending load read on destroy', () => {
@@ -241,14 +241,42 @@ describe('page measures', () => {
 
     setNavigation(2000)
     jest.advanceTimersByTime(10)
+    expect(reports.map(([name]) => name)).not.toContain('performance')
+  })
+
+  it('sends time on page and scroll depth at shutdown, then stops listening', () => {
+    measures.start('e1', 'v1')
+    jest.advanceTimersByTime(3_000)
+    scrollTo(500)
+    reports.length = 0
+
+    measures.destroy()
+
+    expect(reports).toEqual([
+      ['dwell_time', { experimentId: 'e1', variantId: 'v1', timeOnPage: 3 }],
+      ['scroll_depth', { experimentId: 'e1', variantId: 'v1', scrollDepth: 50 }],
+    ])
+    hide()
+    scrollTo(1000)
+    expect(reports).toHaveLength(2)
+  })
+
+  it('sends nothing at shutdown for an experiment the hide already reported', () => {
+    measures.start('e1', 'v1')
+    hide()
+    reports.length = 0
+
+    measures.destroy()
+
     expect(reports).toEqual([])
   })
 
-  it('stops listening after destroy', () => {
-    measures.start('e1', 'v1')
-    reports.length = 0
+  it('measures nothing once it is shut down', () => {
     measures.destroy()
+    measures.start('e1', 'v1')
+    jest.advanceTimersByTime(1_000)
     hide()
+
     expect(reports).toEqual([])
   })
 })

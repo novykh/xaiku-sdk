@@ -96,7 +96,7 @@ export default sdk => {
     }, [])
 
   const flush = (isUnload = false) => {
-    if (flushing) return
+    if (flushing || !buffer) return
     if (buffer.length === 0 && declined.length === 0) return
     flushing = true
 
@@ -133,6 +133,7 @@ export default sdk => {
   }
 
   const addMetric = metric => {
+    if (!buffer) return
     buffer.push(metric)
 
     if (buffer.length >= batchSize && !holdBatches) flush()
@@ -187,8 +188,9 @@ export default sdk => {
   const pageMeasures = makePageMeasures(sdk, { flushOnHide })
 
   const destroy = () => {
-    flush()
+    if (!buffer) return
     pageMeasures.destroy()
+    flush()
 
     window.removeEventListener('unload', unloadFlush)
 

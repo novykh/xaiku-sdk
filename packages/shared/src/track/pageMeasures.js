@@ -21,6 +21,7 @@ export default (sdk, { flushOnHide }) => {
   const started = new Map()
   const cancels = new Set()
   let listening = false
+  let destroyed = false
 
   const sampleScroll = measure => {
     const percent = readScroll()
@@ -84,7 +85,7 @@ export default (sdk, { flushOnHide }) => {
   }
 
   const start = (experimentId, variantId) => {
-    if (sdk.options.skipPageMeasures) return
+    if (destroyed || sdk.options.skipPageMeasures) return
     if (typeof window === 'undefined' || typeof document === 'undefined') return
     if (started.has(experimentId)) return
 
@@ -108,7 +109,11 @@ export default (sdk, { flushOnHide }) => {
     window.addEventListener('load', onLoad)
   }
 
+  // A page that stays open after the SDK is shut down would otherwise never report
   const destroy = () => {
+    if (destroyed) return
+    report()
+    destroyed = true
     cancels.forEach(cancel => cancel())
     cancels.clear()
     if (!listening) return
