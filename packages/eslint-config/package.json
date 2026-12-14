@@ -19,7 +19,7 @@
     "to-xaiku": "pnpm cp-xaiku"
   },
   "dependencies": {
-    "@babel/eslint-parser": "7.28.6"
+    "@babel/eslint-parser": "7.29.17"
   },
   "devDependencies": {
     "@eslint/js": "catalog:lint",

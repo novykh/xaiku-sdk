@@ -27,10 +27,10 @@ jobs:
       - name: Setup Node.js 22.x
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: 26.x
 
       - name: Upgrade npm for trusted publishing
-        run: npm install -g npm@11.21.3
+        run: npm install -g npm@latest
 
       - name: Create pnpm store directory
         run: mkdir -p ~/.pnpm-store
