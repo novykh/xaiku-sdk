@@ -5,11 +5,11 @@ catalogMode: strict
 
 # catalog:
 catalog:
-    "@babel/cli": 7.28.6
-    typescript: 5.7.3
-    next: 16.1.6
-    react: 19.2.4
-    react-dom: 19.2.4
+    "@babel/cli": 7.29.17
+    typescript: 5.9.3
+    next: 16.5.1
+    react: 19.3.1
+    react-dom: 19.3.1
 
 catalogs:
   # catalog:peers
@@ -20,52 +20,53 @@ catalogs:
 
   # catalog:lint
   lint:
-    "@eslint/js": 9.35.0
-    "@next/eslint-plugin-next": 16.1.6
-    eslint: 9.35.0
-    eslint-config-next: 16.1.6
+    "@eslint/js": 9.39.5
+    "@next/eslint-plugin-next": 16.5.1
+    eslint: 9.39.5
+    eslint-config-next: 16.5.1
     eslint-plugin-jsx-a11y: 6.10.2
     eslint-plugin-react: 7.37.5
-    eslint-plugin-react-hooks: 7.0.1
-    globals: 17.4.0
+    eslint-plugin-react-hooks: 7.1.1
+    globals: 17.15.0
 
   # catalog:test
   test:
-    "@testing-library/dom": 10.4.1
-    "@testing-library/jest-dom": 6.9.1
-    "@testing-library/react": 16.3.2
-    "@testing-library/user-event": 14.6.1
-    babel-jest: 30.2.0
-    jest: 30.2.0
-    jest-environment-jsdom: 30.2.0
-    jest-mock: 30.2.0
-    msw: 2.12.10
-    msw-storybook-addon: 2.0.6
+    "@testing-library/dom": 10.4.2
+    "@testing-library/jest-dom": 8.0.0
+    "@testing-library/react": 16.3.3
+    "@testing-library/user-event": 14.6.15
+    babel-jest: 30.5.2
+    jest: 30.5.2
+    jest-environment-jsdom: 30.5.2
+    jest-fetch-mock: 4.2.0
+    jest-mock: 30.5.2
+    msw: 2.15.0
+    msw-storybook-addon: 3.0.4
 
   # catalog:storybook-modern
   storybook-modern:
-    "@chromatic-com/storybook": 5.0.1
-    "@storybook/addon-docs": 10.2.15
-    "@storybook/addon-onboarding": 10.2.15
-    "@storybook/addon-webpack5-compiler-swc": 4.0.2
-    "@storybook/nextjs": 10.2.15
-    "@storybook/react-webpack5": 10.2.15
-    storybook: 10.2.15
+    "@chromatic-com/storybook": 5.6.1
+    "@storybook/addon-docs": 11.0.5
+    "@storybook/addon-onboarding": 11.0.5
+    "@storybook/addon-webpack5-compiler-swc": 4.0.7
+    "@storybook/nextjs": 11.0.5
+    "@storybook/react-webpack5": 11.0.5
+    storybook: 11.0.5
 
   # catalog:storybook-html
   storybook-html:
-    "@chromatic-com/storybook": 3.2.4
-    "@storybook/addon-docs": 8.6.14
+    "@chromatic-com/storybook": 3.2.8
+    "@storybook/addon-docs": 8.6.19
     "@storybook/addon-webpack5-compiler-swc": 2.1.0
-    "@storybook/html": 8.6.14
-    "@storybook/html-webpack5": 8.6.14
-    "@storybook/test": 8.6.14
-    storybook: 8.6.14
+    "@storybook/html": 8.6.19
+    "@storybook/html-webpack5": 8.6.19
+    "@storybook/test": 8.6.19
+    storybook: 8.6.19
 
   # catalog:docs
   docs:
-    '@docusaurus/core': 3.8.0
-    '@docusaurus/preset-classic': 3.8.0
-    '@mdx-js/react': 3.1.0
+    '@docusaurus/core': 3.10.2
+    '@docusaurus/preset-classic': 3.10.2
+    '@mdx-js/react': 3.1.1
     prism-react-renderer: 2.4.1
-    '@easyops-cn/docusaurus-search-local': 0.48.5
+    '@easyops-cn/docusaurus-search-local': 0.55.3

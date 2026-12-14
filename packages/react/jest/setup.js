@@ -1,4 +1,4 @@
-global.fetch = require('jest-fetch-mock')
+require('jest-fetch-mock').enableMocks()
 
 global.PerformanceObserver = class {
   constructor(callback) {
