@@ -1,12 +1,15 @@
 const toSeconds = milliseconds => milliseconds / 1000
 
-export const readScrollPercent = () => {
+const readScroll = () => {
+  if (!document.body) return null
   const scrollTop = window.pageYOffset || document.documentElement.scrollTop
   const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
   const scrollable = docHeight - window.innerHeight
-  if (scrollable <= 0) return 100
+  if (scrollable <= 0) return null
   return Math.min((scrollTop / scrollable) * 100, 100)
 }
+
+export const readScrollPercent = () => readScroll() ?? 100
 
 export const readLoadSeconds = () => {
   if (typeof performance === 'undefined' || !performance.getEntriesByType) return null
@@ -18,11 +21,19 @@ export const secondsSince = startTime => toSeconds(Date.now() - startTime)
 
 export default (sdk, { flushOnHide }) => {
   const started = new Map()
-  let maxScroll = 0
+  const cancels = new Set()
   let listening = false
 
+  const sampleScroll = measure => {
+    const percent = readScroll()
+    if (percent === null) return
+    measure.maxScroll = Math.max(measure.maxScroll ?? 0, percent)
+  }
+
   const onScroll = () => {
-    maxScroll = Math.max(maxScroll, readScrollPercent())
+    started.forEach(measure => {
+      if (!measure.reported) sampleScroll(measure)
+    })
   }
 
   const report = () => {
@@ -38,7 +49,10 @@ export default (sdk, { flushOnHide }) => {
           ...ids,
           timeOnPage: secondsSince(measure.startTime),
         })
-        sdk.trigger('metric:report', 'scroll_depth', { ...ids, scrollDepth: maxScroll })
+        sdk.trigger('metric:report', 'scroll_depth', {
+          ...ids,
+          scrollDepth: measure.maxScroll ?? 100,
+        })
       })
     })
   }
@@ -62,25 +76,43 @@ export default (sdk, { flushOnHide }) => {
     return true
   }
 
+  const readOnNextTask = (experimentId, variantId) => {
+    const timer = setTimeout(() => {
+      cancels.delete(cancel)
+      reportLoadTime(experimentId, variantId)
+    }, 0)
+    const cancel = () => clearTimeout(timer)
+    cancels.add(cancel)
+  }
+
   const start = (experimentId, variantId) => {
     if (sdk.options.skipPageMeasures) return
     if (typeof window === 'undefined' || typeof document === 'undefined') return
     if (started.has(experimentId)) return
 
-    started.set(experimentId, { variantId, startTime: Date.now(), reported: false })
+    const measure = { variantId, startTime: Date.now(), reported: false }
+    started.set(experimentId, measure)
     listen()
-    onScroll()
+    sampleScroll(measure)
 
     if (reportLoadTime(experimentId, variantId)) return
 
+    // loadEventEnd is still 0 while the load event is dispatched, and a load listener added now is not called
+    if (document.readyState === 'complete') return readOnNextTask(experimentId, variantId)
+
     const onLoad = () => {
+      cancels.delete(cancel)
       window.removeEventListener('load', onLoad)
-      setTimeout(() => reportLoadTime(experimentId, variantId), 0)
+      readOnNextTask(experimentId, variantId)
     }
+    const cancel = () => window.removeEventListener('load', onLoad)
+    cancels.add(cancel)
     window.addEventListener('load', onLoad)
   }
 
   const destroy = () => {
+    cancels.forEach(cancel => cancel())
+    cancels.clear()
     if (!listening) return
     listening = false
     window.removeEventListener('scroll', onScroll)

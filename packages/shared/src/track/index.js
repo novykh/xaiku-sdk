@@ -3,6 +3,9 @@ import ensureOneSlash from '~/ensureOneSlash'
 import makeEvents from './events'
 import makePageMeasures from './pageMeasures'
 
+// The analytics endpoint rejects a request with more than 100 events
+const maxEventsPerRequest = 100
+
 export default sdk => {
   const endpoint = ensureOneSlash(`${sdk.apiUrl}/analytics`)
   let buffer = []
@@ -11,30 +14,40 @@ export default sdk => {
   let batchSize = 5
   let holdBatches = false
 
+  const send = (events, isUnload) => {
+    if (navigator.sendBeacon && isUnload) {
+      navigator.sendBeacon(endpoint, JSON.stringify({ events, pkey: sdk.pkey }))
+    } else {
+      request(ensureOneSlash(endpoint), {
+        method: 'POST',
+        body: JSON.stringify({ events }),
+        headers: {
+          Accept: 'application/json',
+          'X-public-key': sdk.pkey,
+        },
+      })
+    }
+  }
+
   const flush = (isUnload = false) => {
     if (buffer.length === 0) return
 
-    try {
-      if (typeof sdk.options.onReport === 'function') sdk.options.onReport(buffer)
+    const events = buffer
+    buffer = []
 
-      if (navigator.sendBeacon && isUnload) {
-        navigator.sendBeacon(endpoint, JSON.stringify({ events: buffer, pkey: sdk.pkey }))
-      } else {
-        const url = ensureOneSlash(endpoint)
-        request(url, {
-          method: 'POST',
-          body: JSON.stringify({ events: buffer }),
-          headers: {
-            Accept: 'application/json',
-            'X-public-key': sdk.pkey,
-          },
-        })
-      }
+    try {
+      if (typeof sdk.options.onReport === 'function') sdk.options.onReport(events)
     } catch (error) {
       console.error(error)
     }
 
-    buffer = []
+    for (let from = 0; from < events.length; from += maxEventsPerRequest) {
+      try {
+        send(events.slice(from, from + maxEventsPerRequest), isUnload)
+      } catch (error) {
+        console.error(error)
+      }
+    }
   }
 
   const addMetric = metric => {

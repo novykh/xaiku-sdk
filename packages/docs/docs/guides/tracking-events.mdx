@@ -257,7 +257,7 @@ function PricingCard({ experimentId, variantId }) {
 
 ## Automatic page measurements
 
-You do not need the three functions above to get time on page, scroll depth and load time. When the SDK sends an experiment's view (the view without a `partId`), it starts measuring that experiment by itself:
+In SDK releases that list automatic page measurements in their changelog, you do not need the three functions above to get time on page, scroll depth and load time. Older releases measure nothing by themselves, and their manual functions send milliseconds. When the SDK sends an experiment's view (the view without a `partId`), it starts measuring that experiment by itself:
 
 | Event | Field | Sent |
 |-------|-------|------|

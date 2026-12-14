@@ -71,6 +71,20 @@ describe('track', () => {
     })
   })
 
+  it('sends a big hide batch in several requests the server accepts', () => {
+    const count = 51
+    for (let i = 0; i < count; i++) sdk.options.variants[`x${i}`] = { selected: { id: 'v1' } }
+    for (let i = 0; i < count; i++) track.events.trackView({ experimentId: `x${i}` })
+    sent.length = 0
+
+    window.dispatchEvent(new Event('pagehide'))
+
+    expect(sent.length).toBeGreaterThan(1)
+    bodies().forEach(events => expect(events.length).toBeLessThanOrEqual(100))
+    expect(names().filter(name => name === 'dwell_time')).toHaveLength(count)
+    expect(names().filter(name => name === 'scroll_depth')).toHaveLength(count)
+  })
+
   it('does not measure an experiment that only had a part view', () => {
     track.events.trackView({ experimentId: 'e1', partId: 'headline' })
     window.dispatchEvent(new Event('pagehide'))

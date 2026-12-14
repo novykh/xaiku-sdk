@@ -49,6 +49,7 @@ describe('page measures', () => {
   afterEach(() => {
     measures.destroy()
     delete performance.getEntriesByType
+    delete document.readyState
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
     jest.useRealTimers()
   })
@@ -62,6 +63,7 @@ describe('page measures', () => {
   })
 
   it('reads the load time after the load event when it was not ready', () => {
+    Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true })
     setNavigation(0)
     measures.start('e1', 'v1')
     expect(reports).toEqual([])
@@ -160,6 +162,86 @@ describe('page measures', () => {
     hide()
     expect(reports).toEqual([])
     expect(flush).not.toHaveBeenCalled()
+  })
+
+  it('counts the scroll depth of each experiment only from its own first view', () => {
+    measures.start('e1', 'v1')
+    scrollTo(800)
+    scrollTo(0)
+    measures.start('e2', 'v2')
+    reports.length = 0
+
+    hide()
+
+    const depth = reports.filter(([name]) => name === 'scroll_depth').map(([, m]) => m)
+    expect(depth).toEqual([
+      { experimentId: 'e1', variantId: 'v1', scrollDepth: 80 },
+      { experimentId: 'e2', variantId: 'v2', scrollDepth: 0 },
+    ])
+  })
+
+  it('does not let a page that is briefly too short set the depth to 100', () => {
+    setLayout({ scrollHeight: 800, innerHeight: 1000 })
+    measures.start('e1', 'v1')
+    setLayout({ scrollHeight: 2000, innerHeight: 1000 })
+    scrollTo(200)
+    reports.length = 0
+
+    hide()
+
+    expect(reports.find(([name]) => name === 'scroll_depth')[1].scrollDepth).toBe(20)
+  })
+
+  it('starts before the body exists and samples the scroll later', () => {
+    const { body } = document
+    body.remove()
+    try {
+      expect(() => measures.start('e1', 'v1')).not.toThrow()
+    } finally {
+      document.documentElement.appendChild(body)
+    }
+    setLayout({ scrollHeight: 2000, innerHeight: 1000 })
+    scrollTo(500)
+    reports.length = 0
+
+    hide()
+
+    expect(reports.map(([name]) => name)).toEqual(['dwell_time', 'scroll_depth'])
+    expect(reports[1][1].scrollDepth).toBe(50)
+  })
+
+  it('reads the load time on the next task when the page already finished loading', () => {
+    setNavigation(0)
+    measures.start('e1', 'v1')
+    expect(reports).toEqual([])
+
+    setNavigation(1800)
+    jest.advanceTimersByTime(0)
+    expect(reports).toEqual([
+      ['performance', { experimentId: 'e1', variantId: 'v1', loadTime: 1.8 }],
+    ])
+  })
+
+  it('cancels the pending load listener on destroy', () => {
+    Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true })
+    setNavigation(0)
+    measures.start('e1', 'v1')
+    measures.destroy()
+
+    setNavigation(2000)
+    window.dispatchEvent(new Event('load'))
+    jest.advanceTimersByTime(0)
+    expect(reports).toEqual([])
+  })
+
+  it('cancels the pending load read on destroy', () => {
+    setNavigation(0)
+    measures.start('e1', 'v1')
+    measures.destroy()
+
+    setNavigation(2000)
+    jest.advanceTimersByTime(10)
+    expect(reports).toEqual([])
   })
 
   it('stops listening after destroy', () => {
