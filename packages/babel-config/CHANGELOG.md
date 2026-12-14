@@ -1,5 +1,11 @@
 # @xaiku/babel-config
 
+## 0.0.5
+
+### Patch Changes
+
+- 8984a92: Update the Babel packages they depend on to the latest 7.29 releases, and `babel-plugin-module-resolver` to 5.0.3.
+
 ## 0.0.4
 
 ### Patch Changes
