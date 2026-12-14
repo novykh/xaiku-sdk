@@ -61,6 +61,7 @@ const sdk = xaiku({
 | `store` | `object` | `{ name: 'localStorage' }` | Storage backend. Options: `localStorage`, `sessionStorage`, `cookie`, `memory`. |
 | `proxyApiUrl` | `string` | — | Custom API URL for proxied setups. |
 | `onReport` | `function` | `null` | Callback called with event buffer on each flush. |
+| `skipPageMeasures` | `boolean` | `false` | Browser SDKs only. Set `true` to stop the SDK measuring time on page, scroll depth and load time per experiment by itself. |
 
 ## 3. Track your first event
 

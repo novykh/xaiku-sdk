@@ -117,12 +117,12 @@ The `events` object provides convenience methods for common tracking scenarios:
 | `trackClick` | `(extraData?) => void` | Track a click on a variant. |
 | `trackConversion` | `(extraData?) => void` | Track a conversion event. |
 | `trackTimeToConversion` | `(impressionTimestamp, extraData?) => void` | Track time from impression to conversion. |
-| `trackDwellTime` | `(extraData?) => { start, stop }` | Returns `start`/`stop` functions for measuring time on page. |
-| `trackScrollDepth` | `(extraData?) => void` | Track maximum scroll depth (reported on `beforeunload`). |
+| `trackDwellTime` | `(extraData?) => { start, stop }` | Returns `start`/`stop` functions for measuring time on page (seconds). |
+| `trackScrollDepth` | `(extraData?) => void` | Track maximum scroll depth in percent (reported on `beforeunload`). |
 | `trackBounce` | `(extraData?) => void` | Detect and report bounces (under 5 seconds). |
 | `trackHover` | `(element, extraData?) => void` | Track hover duration on a DOM element. |
 | `trackFeedback` | `(rating, extraData?) => void` | Track user feedback/sentiment. |
-| `trackPerformanceMetrics` | `(extraData?) => void` | Capture page load timing. |
+| `trackPerformanceMetrics` | `(extraData?) => void` | Capture page load timing (seconds). |
 | `trackError` | `(error, extraData?) => void` | Track a JavaScript error. |
 | `trackNumericMetric` | `(metricName, value, extraData?) => void` | Record an arbitrary numeric value. |
 
