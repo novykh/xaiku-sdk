@@ -1,5 +1,12 @@
 # @xaiku/core
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies [aaed87e]
+  - @xaiku/shared@1.3.0
+
 ## 1.0.3
 
 ### Patch Changes

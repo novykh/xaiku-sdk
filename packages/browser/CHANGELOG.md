@@ -1,5 +1,14 @@
 # @xaiku/browser
 
+## 1.1.3
+
+### Patch Changes
+
+- aaed87e: `sdk.destroy()` no longer throws. It called itself without end, so removing the React provider threw into the app.
+- Updated dependencies [aaed87e]
+  - @xaiku/shared@1.3.0
+  - @xaiku/core@1.0.4
+
 ## 1.1.2
 
 ### Patch Changes

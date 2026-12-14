@@ -1,5 +1,13 @@
 # @xaiku/agent-plugin
 
+## 0.1.1
+
+### Patch Changes
+
+- aaed87e: The SDK measures time on page, scroll depth and load time for each experiment by itself, once the experiment's view is recorded, and sends them when the page is hidden, or when the SDK is shut down first. Events are sent in requests of at most 100 events and within the size a beacon or the server accepts, and tracking calls made after `destroy()` do nothing. Time on page counts only the time the page is on screen: a visitor who switches tabs and comes back adds to the same visit (events marked `continued: true`), time in a background tab is not counted, and is not changed by a correction of the device clock. The SDK listens for `pagehide` and no longer for `unload`, so pages stay in the back/forward cache, and a failed request no longer shows as an unhandled rejection on the site. Time on page and load time are now sent in seconds, as xaiku reads them, and a page that cannot scroll reports a scroll depth of 100. Set `skipPageMeasures: true` to turn it off. A site that already calls `trackDwellTime`, `trackScrollDepth` or `trackPerformanceMetrics` should remove those calls, or set `skipPageMeasures: true`, so the values are not sent twice. `integrating-the-sdk` says what is measured and that it sets no cookie.
+- b196e99: `reading-results` knows that every plan gets the suggested winner, so a Free workspace can promote it too. The chance to be best, the risk and the log of share changes stay on paid plans.
+- 675706d: `reading-results` passes the suggested winner it showed the user as `winnerId` to `xaiku_promote_winner`, and reads the results again when the promote is refused because the winner changed. The skills point to the Integrate page's Traffic split switch (`Automatic | By hand`) for turning automatic traffic on or off.
+
 ## 0.1.0
 
 ### Minor Changes
