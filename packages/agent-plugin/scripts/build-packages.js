@@ -12,9 +12,9 @@ const freshDir = dir => {
   fs.mkdirSync(dir, { recursive: true })
 }
 
-const zip = (cwd, zipPath) => {
+const zip = (cwd, zipPath, entry) => {
   fs.rmSync(zipPath, { force: true })
-  execFileSync('zip', ['-rqX', zipPath, PACKAGE_NAME], { cwd })
+  execFileSync('zip', ['-rqX', zipPath, entry], { cwd })
 }
 
 const buildPackages = ({ outDir }) => {
@@ -55,8 +55,9 @@ const buildPackages = ({ outDir }) => {
   copy(path.join(PKG_ROOT, 'skills'), path.join(chatgptDir, 'skills'))
   copy(path.join(PKG_ROOT, 'LICENSE'), path.join(chatgptDir, 'LICENSE'))
 
-  zip(claudeParent, claudeZip)
-  zip(chatgptParent, chatgptZip)
+  // Claude uploads "a zip of the folder"; OpenAI wants plugin.json "at the ZIP root".
+  zip(claudeParent, claudeZip, PACKAGE_NAME)
+  zip(chatgptDir, chatgptZip, '.')
 
   return { claudeDir, chatgptDir, claudeZip, chatgptZip }
 }

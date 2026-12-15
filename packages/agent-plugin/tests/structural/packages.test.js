@@ -192,9 +192,13 @@ describe('built packages', () => {
       })
   })
 
-  test('each zip has exactly one top-level folder, xaiku', () => {
+  // Claude uploads "a zip of the folder"; OpenAI wants plugin.json "at the ZIP root".
+  test('the claude zip holds the xaiku folder and the chatgpt zip has plugin.json at its root', () => {
     expect(zipTopLevel(result.claudeZip)).toEqual(['xaiku'])
-    expect(zipTopLevel(result.chatgptZip)).toEqual(['xaiku'])
+    expect(zipTopLevel(result.chatgptZip)).toEqual(
+      expect.arrayContaining(['plugin.json', 'mcp.json', 'skills', 'assets'])
+    )
+    expect(zipTopLevel(result.chatgptZip)).not.toContain('xaiku')
   })
 
   test('a rebuild removes stale output', () => {
