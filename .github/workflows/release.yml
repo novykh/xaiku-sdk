@@ -58,3 +58,26 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+
+      - name: Attach the assistant packages to the plugin release
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+        run: |
+          version=$(jq -r '.[] | select(.name == "@xaiku/agent-plugin") | .version' <<< "$PUBLISHED")
+          if [ -z "$version" ]; then
+            echo "No @xaiku/agent-plugin release in this run."
+            exit 0
+          fi
+          pnpm --filter @xaiku/agent-plugin run build:packages
+          cd packages/agent-plugin/dist
+          gh release upload "@xaiku/agent-plugin@$version" xaiku-claude.zip xaiku-chatgpt.zip --clobber
+          # A fixed tag gives the website one download link that always serves the newest packages.
+          if ! gh release view agent-plugin-latest > /dev/null 2>&1; then
+            gh release create agent-plugin-latest --target "$GITHUB_SHA" --latest=false \
+              --title "xaiku assistant packages (latest)" --notes "Newest Claude and ChatGPT packages."
+          fi
+          gh release upload agent-plugin-latest xaiku-claude.zip xaiku-chatgpt.zip --clobber
+          gh release edit agent-plugin-latest --latest=false \
+            --notes "Newest Claude and ChatGPT packages, built from @xaiku/agent-plugin@$version."
