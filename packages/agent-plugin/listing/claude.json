@@ -1,9 +1,12 @@
 {
   "name": "xaiku",
   "slug": "xaiku",
-  "oneLiner": "Test headlines, ads, emails and buttons from a chat: xaiku writes the versions, forecasts them and tells you which one wins.",
-  "description": "xaiku is copy testing for marketers. Tell Claude what you want to test (a landing page headline, a Google Ads headline, an email subject line, a button) and xaiku writes structurally different versions, says how each one should make readers feel, and forecasts which will do better on readability, relevance, urgency, specificity and trust.\n\nWhen you are ready, xaiku helps you launch: on a website it gives your developer one message with what to add, and for ads and emails it gives you the text to paste. Once the test is live, ask how it is doing and xaiku reads the results, shifts traffic toward the copy that is winning, and suggests a winner when one is clearly ahead. You can promote the winner from the chat.\n\nClaude asks one short question at a time, never guesses a score, and shows you copy, not data. Everything stays in your own xaiku workspace, personal or organization.\n\nYou need a xaiku account; sign in once when you connect.",
-  "categories": ["Marketing", "Productivity"],
+  "oneLiner": "Test headlines, ads, emails and buttons from a chat: xaiku writes the versions, forecasts them, and measures the winner on your website or app.",
+  "description": "xaiku is copy testing for marketers. Tell Claude what you want to test (a landing page headline, a Google Ads headline, an email subject line, a button) and xaiku writes structurally different versions and says how each one should make readers feel. Once you approve the versions you like, it forecasts which should do better on readability, relevance, urgency, specificity and trust. Forecasts are estimates, not promises.\n\nWhen you are ready, xaiku helps you launch. On a website or app it gives your developer one message with what to add; once the test is live, ask how it is doing and xaiku reads the measured results, shifts traffic toward the copy that is winning, and suggests a winner when one is clearly ahead. You can promote the winner from the chat. For ads and emails you publish yourself, xaiku gives you the text to paste, and you compare the results in your own ad or email tool.\n\nClaude asks one short question at a time, never guesses a score, and shows you copy, not data. Everything stays in your own xaiku workspace, personal or organization.\n\nYou need a xaiku account; sign in once when you connect.",
+  "categories": [
+    "Marketing",
+    "Productivity"
+  ],
   "iconPath": ".claude-plugin/icon.png",
   "documentationUrl": "https://xaiku.com/assistants",
   "supportUrl": "https://xaiku.com/support",
@@ -19,11 +22,11 @@
   "prompts": [
     {
       "prompt": "Can you use xaiku to compare two subject lines?",
-      "whatHappens": "Connects to the user's workspace and asks for the two lines, then sets up a test and forecasts both."
+      "whatHappens": "Connects to the user's workspace and asks for the two lines, then sets up a test with both, exactly as written, ready to forecast once they are approved."
     },
     {
       "prompt": "I need to test 5 variants of a Google Ads headline for my summer sale. My baseline conversion is around 3%.",
-      "whatHappens": "Proposes a test with the headline as the part that changes, Google's 30-character limit and 5 versions, and keeps the 3% baseline for measuring."
+      "whatHappens": "Proposes a test with the headline as the part that changes, Google's 30-character limit and 5 versions, notes the 3% baseline and asks for weekly traffic before saving the measuring plan."
     },
     {
       "prompt": "My experiment has been running 3 days, how's it doing?",

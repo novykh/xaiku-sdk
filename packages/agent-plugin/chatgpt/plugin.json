@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "xaiku",
   "version": "0.0.0",
-  "description": "Test your marketing copy (headlines, ads, emails) with xaiku. xaiku writes the versions, scores them and tracks which one wins. Results need the xaiku integration on your website or app, and forecasts are estimates.",
+  "description": "Test your marketing copy (headlines, ads, emails) with xaiku. xaiku writes the versions and forecasts them, and measures which one wins for tests on your website or app. For ads and emails you publish yourself, you compare results in your own tool. Forecasts are estimates.",
   "author": {
     "name": "novykh",
     "email": "halo@xaiku.com"
@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "xaiku",
         "shortDescription": "Test your marketing copy",
-        "longDescription": "xaiku helps you test your marketing copy, such as headlines, ads and emails. It writes the versions, scores them and tracks which one wins. Results are shown for tests that xaiku serves through its integration on your website or app. Forecasts are estimates, not promises.",
+        "longDescription": "xaiku helps you test your marketing copy, such as headlines, ads and emails. It writes the versions and, once you approve them, forecasts which should do better. For tests that xaiku serves through its integration on your website or app, it measures the results and suggests a winner. For ads and emails you publish yourself, it gives you the text to paste and you compare results in your own ad or email tool. Forecasts are estimates, not promises.",
         "developerName": "xaiku",
         "category": "Business & Operations",
         "websiteURL": "https://xaiku.com",
@@ -35,14 +35,14 @@
             {
               "description": "Compare two email subject lines the user wrote.",
               "prompt": "Can you use xaiku to compare two subject lines? \"Your cart misses you\" and \"Still thinking it over?\"",
-              "tools_triggered": "xaiku_list_orgs, xaiku_create_experiment, xaiku_create_variant",
-              "expected_behavior": "Picks the workspace, creates an email subject test with both lines as versions exactly as written, and offers a forecast. Writes no versions of its own."
+              "tools_triggered": "xaiku_list_orgs, xaiku_create_experiment, xaiku_create_variant, xaiku_analyze_variant",
+              "expected_behavior": "Picks the workspace, creates an email subject test with both lines as versions exactly as written, analyses each so phrase tools work, and offers to forecast once they are approved. Writes no versions of its own."
             },
             {
               "description": "Generate ad headline versions with a baseline.",
               "prompt": "I need to test 5 variants of a Google Ads headline for my summer sale. My baseline conversion is around 3%.",
               "tools_triggered": "xaiku_list_orgs, xaiku_create_experiment, xaiku_update_experiment, xaiku_generate_variants",
-              "expected_behavior": "Proposes a test with the headline as the changing part and the 30-character limit, confirms it, then has xaiku write 5 versions and shows each with how it should feel."
+              "expected_behavior": "Proposes a test with the headline as the changing part and the 30-character limit, saves the count of 5, has xaiku write the versions and shows each with how it should feel. Notes the 3% baseline and asks for weekly traffic before saving the measuring plan."
             },
             {
               "description": "Check how a live test is doing.",
@@ -53,8 +53,8 @@
             {
               "description": "Iterate after a test with no clear winner.",
               "prompt": "My last ad test had no clear winner. What should I try next?",
-              "tools_triggered": "xaiku_list_orgs, xaiku_list_experiments, xaiku_get_analytics",
-              "expected_behavior": "Reads the last ad test and its results, explains why there is no winner (for example too little traffic), and suggests one next step with numbered options."
+              "tools_triggered": "xaiku_list_orgs, xaiku_list_experiments, xaiku_get_integration, xaiku_get_analytics",
+              "expected_behavior": "Finds the last ad test and checks how it was published. If it ran on the website, reads its results and explains why there is no winner (for example too little traffic); if the ad was published by hand, says xaiku has no results for it and asks what the user saw in their ad tool. Then suggests one next step with numbered options."
             },
             {
               "description": "Promote the suggested winner.",
@@ -80,7 +80,7 @@
         }
       },
       "publication": {
-        "release_notes": "First public version: test headlines, ads, emails and buttons from ChatGPT. xaiku writes and forecasts versions, helps launch them, reads results and promotes the winner."
+        "release_notes": "First public version: test headlines, ads, emails and buttons from ChatGPT. xaiku writes and forecasts versions and helps launch them; for tests on a website or app it reads results and promotes the winner."
       }
     }
   }

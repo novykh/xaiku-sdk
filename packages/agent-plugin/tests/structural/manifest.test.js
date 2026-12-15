@@ -14,10 +14,7 @@ describe('plugin manifests', () => {
   })
 
   test('root marketplace.json points at this package', () => {
-    const raw = fs.readFileSync(
-      path.join(REPO_ROOT, '.claude-plugin', 'marketplace.json'),
-      'utf8'
-    )
+    const raw = fs.readFileSync(path.join(REPO_ROOT, '.claude-plugin', 'marketplace.json'), 'utf8')
     const parsed = JSON.parse(raw)
     const entry = parsed.plugins.find(p => p.name === 'xaiku')
     expect(entry).toBeTruthy()

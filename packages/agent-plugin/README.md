@@ -1,6 +1,6 @@
 # xaiku for AI assistants
 
-Test your copy (headlines, ads, emails) with your AI assistant. xaiku writes the versions, scores them and tracks which wins.
+Test your copy (headlines, ads, emails) with your AI assistant. xaiku writes the versions and forecasts them, and measures the winner for tests on your website or app.
 
 ## Claude Code
 

@@ -70,6 +70,7 @@ describe('review findings', () => {
   test('no guide pushes plans, pricing or a checkout', () => {
     const ALLOWED = [
       'Upgrade to create more.',
+      'Upgrade to keep going.',
       'Never urge an upgrade and never link to a checkout.',
       'suggest upgrading rather than calling the manual functions',
     ]
@@ -123,4 +124,11 @@ test('using-xaiku explains the two failure messages xaiku now returns', () => {
   expect(raw).toContain('xaiku is briefly unavailable')
   expect(raw).toContain('see xaiku.com/support')
   expect(raw).not.toContain('| `Internal error` |')
+})
+
+test('using-xaiku starts for testing copy, not for plain polishing', () => {
+  const { data, raw } = skills.find(s => s.folder === 'using-xaiku')
+  expect(data.description).toMatch(/test or compare/i)
+  expect(data.description).not.toMatch(/improve/i)
+  expect(raw).toMatch(/Plain proofreading or rewording with no test in sight is not xaiku work/)
 })

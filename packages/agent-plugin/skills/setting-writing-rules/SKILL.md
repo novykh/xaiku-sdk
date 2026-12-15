@@ -59,7 +59,7 @@ Rules only shape versions written afterwards. Existing versions keep their text.
 
 1. Find the experiment's voice with `xaiku_get_experiment`.
 2. Ask at most one question, and only for what the user has not already said: *"Should it read like the company ('we') or like a person ('I'), and in sentence case or Title Case?"* Add words to avoid or exact spellings only when the user mentions them.
-3. **No voice yet:** ask the user what to call the voice (never invent a name). Create it with `xaiku_create_voice`, then attach it with `xaiku_update_experiment` and `voiceId`.
+3. **No voice yet:** ask the user what to call the voice (never invent a name). Create it with `xaiku_create_voice`, then attach it with `xaiku_update_experiment` and `voiceId`. If creating it fails with `Voice profiles start on Starter.`, the plan has no voices: save the rules on this experiment instead. Read its `toolkit` with `xaiku_get_experiment`, merge the user's changes, and send the whole object with `xaiku_update_experiment` and `patch.toolkit`. Say they apply to this experiment only.
 4. **Before changing an existing voice**, say other experiments may use it: *"This changes the writing for every experiment that uses 'Brand voice'. OK, or should I make a separate voice for this one?"* A separate voice is a new voice the user names, starting from the current voice's `toolkit`. Do not quote a count: no tool reports one reliably yet.
 5. Read, merge, write: read the current `toolkit` with `xaiku_get_voice`, merge only the user's changes into it, and send the whole object with `xaiku_update_voice`.
 6. Confirm in plain words: *"Saved to 'Brand voice': sentence case, speaks as 'we', never says 'free trial'."*

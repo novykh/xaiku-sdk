@@ -48,7 +48,7 @@ All are first-party cookies on the user's own site.
 - `xaiku_create_public_key(orgId)` — creates the workspace public key when there is none and returns `{ publicKey, created }`. When a key already exists it returns that key unchanged, so it is safe to call again.
 - `xaiku_get_sdk_snippet(orgId, experimentId, framework)` — returns `{ install, provider, usage }` canonical strings for `react` | `nextjs` | `browser` | `node`, pre-substituted with the experiment's pkey and field list. **This is the only source of truth for SDK code in the plugin.** Do not invent or hand-write SDK snippets.
 - `xaiku_check_connection(orgId, experimentId)` — returns `connected: true` or `connected: false`. It only reads; it changes nothing.
-- `xaiku_update_integration(orgId, experimentId, integration)` — `integration` is an object with `method` and `status`. Always pass both.
+- `xaiku_update_integration(orgId, experimentId, integration, confirmLive?)` — `integration` is an object with `method` and `status`. Pass both, except on a live experiment (see Flow step 5). Moving a live experiment to `testing` or `pending`, or switching its method, needs `confirmLive: true`.
 - `xaiku_go_live(orgId, experimentId)` — flips integration to `live`.
 
 ## Flow
@@ -60,8 +60,8 @@ All are first-party cookies on the user's own site.
    - Record it with the SDK's conversion call from the table above. On a later page in the same browser, set up the SDK there too (mount `XaikuProvider`, or create the browser SDK); the visitor's version is remembered in that browser.
    - If the win happens on another device or another site (for example a sign-in link opened on a phone), tell the user xaiku cannot credit it to a version yet. Do not build your own tracking for it.
 4. Test mode: tell them to open the page, run `localStorage.setItem('xaiku_test', 'true')` in the browser console, and reload. On Next.js, reload twice: the server reads a cookie that the browser writes on the first reload. Test mode also serves experiments that are not live yet, and marks the events as test traffic.
-5. Call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`.
-6. Ask them to tell you when they've loaded the page, then call `xaiku_check_connection`. If it says `connected: false`, ask them to check test mode and reload, then try again.
+5. Call `xaiku_get_integration` first. If the experiment is already live, do not change its status or its method: setting "testing" takes it offline for visitors, and switching between the SDK and publishing by hand turns xaiku's automatic traffic and suggested winner on or off. If its saved method is already `"sdk"`, leave it as it is. If the user wants it back in testing, or wants to switch the method, say what changes in plain words, ask, and only then retry with `confirmLive: true`. Otherwise call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`.
+6. With `node` alone, `xaiku_check_connection` never reports a connection, because `@xaiku/node` sends no views. Do not loop on it. Tell the user xaiku cannot measure this test unless the page also shows the copy with the browser, React or Next.js SDK, and offer to switch; never say it is connected. For the other SDKs: ask them to tell you when they've loaded the page, then call `xaiku_check_connection`. If it says `connected: false`, ask them to check test mode and reload, then try again.
 7. When it says `connected: true`, flip to `live` with `xaiku_go_live`.
 8. Confirm: *"Live. xaiku is now serving variants. Come back to `reading-results` in a few days."* Add one line on automatic traffic: every version starts with an equal share, then xaiku sends more visitors to the copy that is doing better. It is on by default. The user can turn it off on the Integrate page's Traffic split card (`Automatic | By hand`); `reading-results` covers the rest.
 
@@ -81,7 +81,7 @@ Use this when you cannot open or edit the site's code (a chat app), or the user 
    - The test-mode steps (from Flow step 4).
    - "Tell me when it is on a page."
 5. Say to the user, outside the forwardable block and in plain words, that the block is for their developer and they do not need to read it.
-6. Call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`, then wait.
+6. Call `xaiku_get_integration` first. If the experiment is already live, do not change its status or its method: setting "testing" takes it offline for visitors, and switching between the SDK and publishing by hand turns xaiku's automatic traffic and suggested winner on or off. If its saved method is already `"sdk"`, leave it as it is. If the user wants it back in testing, or wants to switch the method, say what changes in plain words, ask, and only then retry with `confirmLive: true`. Otherwise call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`, then wait. If you included only `node`, skip step 7: tell the user xaiku cannot measure it (see Flow step 6).
 7. When the user says the developer is done, call `xaiku_check_connection`.
    - `connected: true`: ask the user whether to go live, then follow Flow steps 7 and 8.
    - `connected: false`: write a short follow-up message for the developer, asking them to turn test mode on, reload the page and confirm the snippet is on it. Give it to the user to forward, and check again when they say it is done.

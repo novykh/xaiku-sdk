@@ -170,6 +170,68 @@ describe('built packages', () => {
     })
   })
 
+  test('the claude package README says where it connects and what it sends', () => {
+    const readme = fs.readFileSync(path.join(result.claudeDir, 'README.md'), 'utf8')
+    expect(readme).toContain('https://mcp.xaiku.com')
+    expect(readme).toContain('https://xaiku.com/privacy-policy')
+    expect(readme).toMatch(/sends/i)
+    expect(readme).toMatch(/gets back|receives/i)
+    expect(readme).toMatch(/nothing else/i)
+    expect(readme).not.toMatch(/tracks which one wins/i)
+  })
+
+  test('chatgpt review cases follow what the guides actually do', () => {
+    const openai = readJson(path.join(result.chatgptDir, 'plugin.json')).extensions['com.openai']
+    const { positive } = openai.review.test_cases
+    const byPrompt = text => positive.find(c => c.prompt.includes(text))
+    const tools = c => c.tools_triggered.split(', ')
+
+    const subjects = byPrompt('compare two subject lines')
+    expect(tools(subjects).indexOf('xaiku_analyze_variant')).toBeGreaterThan(
+      tools(subjects).indexOf('xaiku_create_variant')
+    )
+    expect(byPrompt('Google Ads').expected_behavior).toMatch(/asks for weekly traffic/i)
+    positive
+      .filter(c => /\bad\b|ads|email/i.test(c.prompt) && /no clear winner/i.test(c.prompt))
+      .forEach(c => expect(c.expected_behavior).toMatch(/website/i))
+    expect(openai.interface.longDescription).not.toMatch(/tracks which one wins/i)
+    expect(readJson(path.join(result.chatgptDir, 'plugin.json')).description).not.toMatch(
+      /tracks which one wins/i
+    )
+  })
+
+  test('review cases that depend on how a test was published read the method first', () => {
+    const { positive } = readJson(path.join(result.chatgptDir, 'plugin.json')).extensions[
+      'com.openai'
+    ].review.test_cases
+    const branching = positive.filter(c => /by hand|on the website/i.test(c.expected_behavior))
+    expect(branching.length).toBeGreaterThan(0)
+    branching.forEach(c =>
+      expect({ prompt: c.prompt, tools: c.tools_triggered }).toEqual({
+        prompt: c.prompt,
+        tools: expect.stringMatching(/xaiku_get_integration|xaiku_get_experiment/),
+      })
+    )
+  })
+
+  test('negative review cases expect only what the guides tell the assistant to do', () => {
+    const { negative } = readJson(path.join(result.chatgptDir, 'plugin.json')).extensions[
+      'com.openai'
+    ].review.test_cases
+    const guides = fs
+      .readdirSync(path.join(__dirname, '..', '..', 'skills'))
+      .map(name =>
+        fs.readFileSync(path.join(__dirname, '..', '..', 'skills', name, 'SKILL.md'), 'utf8')
+      )
+      .join('\n')
+    negative
+      .filter(c => /support/i.test(c.description))
+      .forEach(() => expect(guides).toMatch(/xaiku\.com\/support/))
+    const deletion = negative.find(c => /delete my xaiku account/i.test(c.prompt))
+    expect(guides).toMatch(/delete (their|the user's|a) xaiku account/i)
+    expect(deletion.description).toMatch(/cannot/i)
+  })
+
   test('the secret check flags real key shapes and ignores prose', () => {
     expect(looksLikeSecret('SK_LIVE_51Habc123def456ghi789')).toBe(true)
     expect(looksLikeSecret('Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc.def')).toBe(true)
@@ -211,7 +273,7 @@ describe('built packages', () => {
   test('the Claude package README is written for a marketer, with no commands', () => {
     const readme = fs.readFileSync(path.join(result.claudeDir, 'README.md'), 'utf8')
     expect(readme).not.toMatch(/```/)
-    expect(readme).not.toMatch(/terminal|pnpm|claude plugin|\/mcp|npm /i)
+    expect(readme).not.toMatch(/terminal|pnpm|claude plugin|(^|[\s`(])\/mcp\b|npm /i)
     expect(readme.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(40)
   })
   test('both packages name novykh with the project contact address, never a personal one', () => {

@@ -29,7 +29,7 @@ A voice also stores `textStyles`, `acceptedExcerpts` and `avoidedExcerpts` at it
 
 ## Flows
 
-**Picking a voice for an experiment**: call `xaiku_list_voices`. If there is one, offer it. If there are several, ask which by name. If there are none, ask whether to create one now. Set it with `xaiku_update_experiment` and `patch.voiceId`. Without a voice, xaiku writes with its defaults: Title Case and first person ("I").
+**Picking a voice for an experiment**: call `xaiku_list_voices`. If there is one, offer it. If there are several, ask which by name. If there are none, ask whether to create one now. If creating fails with `Voice profiles start on Starter.`, voices are not on the plan: carry on without one, and keep any writing rules on the experiment (`xaiku_update_experiment` with `patch.toolkit`, see `setting-writing-rules`). Set it with `xaiku_update_experiment` and `patch.voiceId`. Without a voice, xaiku writes with its defaults: Title Case and first person ("I").
 
 **Creating a voice**:
 1. Ask the user for a name. Never invent one.

@@ -87,7 +87,7 @@ defaults to manual-primary with the SDK still one click away.
 | "I'll send a `fields` array like the old docs showed" | Rejected by the server. The template shape is `parts`, and every part needs `role`, `kind` and `editable`. |
 | "Everything should be `editable: true`" | Only if variants really should rewrite it. Fixed surrounding copy belongs in the template as `editable: false`. |
 | "The fixed button labels go in `statics`" | No. `statics` forces those words into every version. Fixed labels are `editable: false` parts. |
-| "The plan limit stops me, so I'll archive an old experiment" | Only with the user's go-ahead. The limit counts experiments that have a template and are not archived, so archiving one the user names frees the slot (`xaiku_update_experiment` with `patch.archived: true`). |
+| "The plan limit stops me, so I'll archive an old experiment" | Only with the user's go-ahead. The limit counts experiments that have a template and are not archived, so archiving one the user names frees the slot (`xaiku_update_experiment` with `patch.archived: true`). Archiving a live experiment stops showing it to visitors: offer one that is not live, and archive a live one only if the user confirms, with `confirmLive: true`. |
 | "I'll ask everything up front" | No. One short question at a time, only for what is missing. |
 
 ## Next likely skill
