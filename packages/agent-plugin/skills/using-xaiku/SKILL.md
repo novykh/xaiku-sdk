@@ -105,7 +105,8 @@ digraph routing {
 | `There is no suggested winner for this experiment yet.` | Say there is no clear winner yet. Do not pick one yourself. |
 | `The suggested winner changed with new results. Read the results again before promoting.` | Read the results again (`reading-results`), show the user the new numbers, and ask again before promoting. |
 | `Not found` | The id is wrong. Find it again with `xaiku_list_experiments(orgId)`. |
-| `Internal error` | Say it failed on xaiku's side. Try once more, then stop. |
+| `xaiku is briefly unavailable. Try again in a minute.` | Say xaiku is briefly unavailable. Try once more after a moment, then stop. |
+| `Something went wrong on xaiku's side. Try again; if it keeps happening, see xaiku.com/support.` (older servers say `Internal error`) | Say it failed on xaiku's side. Try once more, then stop and point the user to xaiku.com/support. |
 
 ## How to ask
 

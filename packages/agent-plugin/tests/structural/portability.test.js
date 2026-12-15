@@ -117,3 +117,10 @@ describe('review findings', () => {
       expect(description('selecting-an-organization')).toMatch(new RegExp(`\\b${word}\\b`))
   })
 })
+
+test('using-xaiku explains the two failure messages xaiku now returns', () => {
+  const raw = skills.find(s => s.folder === 'using-xaiku').raw
+  expect(raw).toContain('xaiku is briefly unavailable')
+  expect(raw).toContain('see xaiku.com/support')
+  expect(raw).not.toContain('| `Internal error` |')
+})

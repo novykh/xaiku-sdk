@@ -111,6 +111,40 @@ describe('built packages', () => {
     expect(auth.client).toEqual({ mode: 'cimd' })
   })
 
+  test('chatgpt listing carries support and terms links and starter prompts', () => {
+    const { interface: ui } = readJson(path.join(result.chatgptDir, 'plugin.json')).extensions[
+      'com.openai'
+    ]
+    expect(ui.supportURL).toBe('https://xaiku.com/support')
+    expect(ui.termsOfServiceURL).toBe('https://xaiku.com/terms')
+    expect(Array.isArray(ui.defaultPrompt)).toBe(true)
+    expect(ui.defaultPrompt.length).toBeGreaterThanOrEqual(1)
+    expect(ui.defaultPrompt.length).toBeLessThanOrEqual(3)
+    expect(new Set(ui.defaultPrompt).size).toBe(ui.defaultPrompt.length)
+    ui.defaultPrompt.forEach(prompt => {
+      expect(prompt.length).toBeLessThanOrEqual(128)
+      expect(prompt).not.toContain('@')
+    })
+  })
+
+  test('chatgpt package carries 5 positive and 3 negative review cases and release notes', () => {
+    const openai = readJson(path.join(result.chatgptDir, 'plugin.json')).extensions['com.openai']
+    const { positive, negative } = openai.review.test_cases
+    const knownTools = fs.readFileSync(path.join(__dirname, 'mcp-tools.test.js'), 'utf8')
+    expect(positive).toHaveLength(5)
+    expect(negative).toHaveLength(3)
+    positive.forEach(c => {
+      expect(Object.keys(c).sort()).toEqual(
+        ['description', 'expected_behavior', 'prompt', 'tools_triggered'].sort()
+      )
+      c.tools_triggered.split(', ').forEach(tool => expect(knownTools).toContain(`'${tool}'`))
+    })
+    negative.forEach(c => expect(Object.keys(c).sort()).toEqual(['description', 'prompt']))
+    expect(openai.review).not.toHaveProperty('test_credentials')
+    expect(openai.review).not.toHaveProperty('reviewer_instructions')
+    expect(openai.publication.release_notes.length).toBeGreaterThan(20)
+  })
+
   test('the secret check flags real key shapes and ignores prose', () => {
     expect(looksLikeSecret('SK_LIVE_51Habc123def456ghi789')).toBe(true)
     expect(looksLikeSecret('Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc.def')).toBe(true)
