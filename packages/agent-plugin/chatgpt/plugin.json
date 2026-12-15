@@ -41,25 +41,25 @@
             {
               "description": "Generate ad headline versions with a baseline.",
               "prompt": "I need to test 5 variants of a Google Ads headline for my summer sale. My baseline conversion is around 3%.",
-              "tools_triggered": "xaiku_list_orgs, xaiku_create_experiment, xaiku_generate_variants",
+              "tools_triggered": "xaiku_list_orgs, xaiku_create_experiment, xaiku_update_experiment, xaiku_generate_variants",
               "expected_behavior": "Proposes a test with the headline as the changing part and the 30-character limit, confirms it, then has xaiku write 5 versions and shows each with how it should feel."
             },
             {
               "description": "Check how a live test is doing.",
               "prompt": "My experiment has been running 3 days, how's it doing?",
-              "tools_triggered": "xaiku_list_experiments, xaiku_get_analytics",
+              "tools_triggered": "xaiku_list_orgs, xaiku_list_experiments, xaiku_get_analytics",
               "expected_behavior": "Finds the running experiment and reports each version in plain words, or says there is no data yet and why. Never guesses a winner."
             },
             {
               "description": "Iterate after a test with no clear winner.",
               "prompt": "My last ad test had no clear winner. What should I try next?",
-              "tools_triggered": "xaiku_list_experiments, xaiku_get_analytics",
+              "tools_triggered": "xaiku_list_orgs, xaiku_list_experiments, xaiku_get_analytics",
               "expected_behavior": "Reads the last ad test and its results, explains why there is no winner (for example too little traffic), and suggests one next step with numbered options."
             },
             {
               "description": "Promote the suggested winner.",
               "prompt": "Promote the winner of my homepage headline test.",
-              "tools_triggered": "xaiku_get_analytics, xaiku_promote_winner",
+              "tools_triggered": "xaiku_list_orgs, xaiku_list_experiments, xaiku_get_analytics, xaiku_promote_winner",
               "expected_behavior": "Reads the results, shows the suggested winner with its numbers, asks the user to confirm, then promotes it. If there is no suggested winner, says so and does not pick one."
             }
           ],

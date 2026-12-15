@@ -145,6 +145,31 @@ describe('built packages', () => {
     expect(openai.publication.release_notes.length).toBeGreaterThan(20)
   })
 
+  test('chatgpt review cases list the tools a real run needs first', () => {
+    const { positive } = readJson(path.join(result.chatgptDir, 'plugin.json')).extensions[
+      'com.openai'
+    ].review.test_cases
+    positive.forEach(({ prompt, tools_triggered }) => {
+      const tools = tools_triggered.split(', ')
+      const before = (first, then) =>
+        !tools.includes(then) ||
+        (tools.includes(first) && tools.indexOf(first) < tools.indexOf(then))
+      expect({ prompt, first: tools[0] }).toEqual({ prompt, first: 'xaiku_list_orgs' })
+      expect({ prompt, ok: before('xaiku_update_experiment', 'xaiku_generate_variants') }).toEqual({
+        prompt,
+        ok: true,
+      })
+      expect({ prompt, ok: before('xaiku_list_experiments', 'xaiku_get_analytics') }).toEqual({
+        prompt,
+        ok: true,
+      })
+      expect({ prompt, ok: before('xaiku_list_experiments', 'xaiku_promote_winner') }).toEqual({
+        prompt,
+        ok: true,
+      })
+    })
+  })
+
   test('the secret check flags real key shapes and ignores prose', () => {
     expect(looksLikeSecret('SK_LIVE_51Habc123def456ghi789')).toBe(true)
     expect(looksLikeSecret('Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc.def')).toBe(true)
