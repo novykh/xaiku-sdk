@@ -62,5 +62,6 @@ describe('plugin version', () => {
     })
     writeJson(path.join(repoRoot, '.claude-plugin', 'marketplace.json'), { plugins: [] })
     expect(() => syncVersion({ pkgRoot, repoRoot })).toThrow(/marketplace/)
+    expect(readJson(path.join(pkgRoot, '.claude-plugin', 'plugin.json')).version).toBe('0.1.0')
   })
 })

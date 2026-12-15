@@ -1,0 +1,45 @@
+name: Attach assistant packages
+
+# Recovery for a plugin release whose package upload failed: builds from the released tag.
+# Works for releases that include scripts/attach-release-assets.sh; earlier tags have no packages.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '@xaiku/agent-plugin version, for example 0.2.0'
+        required: true
+        type: string
+
+jobs:
+  attach:
+    name: Attach assistant packages
+    runs-on: ubuntu-latest
+    environment: release
+    # Shared with the Release workflow, so package uploads never overlap.
+    concurrency:
+      group: xaiku-assistant-packages
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+
+      - name: Checkout the released tag
+        uses: actions/checkout@v7
+        with:
+          ref: 'refs/tags/@xaiku/agent-plugin@${{ inputs.version }}'
+          persist-credentials: false
+
+      - name: Setup Node.js 26.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+
+      - name: Attach the packages
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: bash packages/agent-plugin/scripts/attach-release-assets.sh "$VERSION"

@@ -7,25 +7,36 @@ const workflow = fs.readFileSync(
 )
 const attachStep = workflow.split('\n      - name: ').find(step => step.startsWith('Attach'))
 
-test('the release workflow attaches both assistant packages after a plugin release', () => {
+// What the attach script does is tested by running it in attachReleaseAssets.test.js.
+test('the release workflow attaches the packages only after a plugin release', () => {
   expect(attachStep).toBeDefined()
   expect(attachStep).toContain("if: steps.changesets.outputs.published == 'true'")
   expect(attachStep).toContain('PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}')
   expect(attachStep).toContain('select(.name == "@xaiku/agent-plugin")')
-  expect(attachStep).toContain('pnpm --filter @xaiku/agent-plugin run build:packages')
-  expect(attachStep).toContain(
-    'gh release upload "@xaiku/agent-plugin@$version" xaiku-claude.zip xaiku-chatgpt.zip --clobber'
-  )
-})
-
-test('the rolling latest release keeps the stable download link and never becomes the repo latest', () => {
-  expect(attachStep).toContain('gh release create agent-plugin-latest')
-  expect(attachStep).toContain('--latest=false')
-  expect(attachStep).toContain(
-    'gh release upload agent-plugin-latest xaiku-claude.zip xaiku-chatgpt.zip --clobber'
-  )
 })
 
 test('the attach step runs after the changesets step', () => {
   expect(workflow.indexOf('id: changesets')).toBeLessThan(workflow.indexOf('- name: Attach'))
+})
+
+test('the recovery workflow passes the version through the environment and checks its form', () => {
+  const recovery = fs.readFileSync(
+    path.join(
+      __dirname,
+      '..',
+      '..',
+      '..',
+      '..',
+      '.github',
+      'workflows',
+      'attach-assistant-packages.yml'
+    ),
+    'utf8'
+  )
+  const runLines = recovery
+    .split('\n')
+    .filter(line => /^\s+run:/.test(line) || /^\s{10}\S/.test(line))
+  expect(runLines.join('\n')).not.toContain('${{ inputs.version }}"')
+  expect(recovery).toContain('VERSION: ${{ inputs.version }}')
+  expect(recovery).toContain("grep -Eq '^[0-9]+\\.[0-9]+\\.[0-9]+$'")
 })

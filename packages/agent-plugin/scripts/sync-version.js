@@ -11,14 +11,15 @@ const syncVersion = ({
   const { version } = readJson(path.join(pkgRoot, 'package.json'))
 
   const pluginFile = path.join(pkgRoot, '.claude-plugin', 'plugin.json')
-  writeJson(pluginFile, { ...readJson(pluginFile), version })
-
+  const plugin = readJson(pluginFile)
   const marketFile = path.join(repoRoot, '.claude-plugin', 'marketplace.json')
   const market = readJson(marketFile)
-  if (!market.plugins.some(plugin => plugin.name === 'xaiku'))
+  if (!market.plugins.some(entry => entry.name === 'xaiku'))
     throw new Error(`No xaiku plugin entry in the marketplace file ${marketFile}`)
-  const plugins = market.plugins.map(plugin =>
-    plugin.name === 'xaiku' ? { ...plugin, version } : plugin
+
+  writeJson(pluginFile, { ...plugin, version })
+  const plugins = market.plugins.map(entry =>
+    entry.name === 'xaiku' ? { ...entry, version } : entry
   )
   writeJson(marketFile, { ...market, plugins })
 

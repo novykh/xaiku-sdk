@@ -12,6 +12,10 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
+    # Shared with the "Attach assistant packages" workflow, so package uploads never overlap.
+    concurrency:
+      group: xaiku-assistant-packages
+      cancel-in-progress: false
     environment: release
     permissions:
       contents: write
@@ -70,14 +74,5 @@ jobs:
             echo "No @xaiku/agent-plugin release in this run."
             exit 0
           fi
-          pnpm --filter @xaiku/agent-plugin run build:packages
-          cd packages/agent-plugin/dist
-          gh release upload "@xaiku/agent-plugin@$version" xaiku-claude.zip xaiku-chatgpt.zip --clobber
-          # A fixed tag gives the website one download link that always serves the newest packages.
-          if ! gh release view agent-plugin-latest > /dev/null 2>&1; then
-            gh release create agent-plugin-latest --target "$GITHUB_SHA" --latest=false \
-              --title "xaiku assistant packages (latest)" --notes "Newest Claude and ChatGPT packages."
-          fi
-          gh release upload agent-plugin-latest xaiku-claude.zip xaiku-chatgpt.zip --clobber
-          gh release edit agent-plugin-latest --latest=false \
-            --notes "Newest Claude and ChatGPT packages, built from @xaiku/agent-plugin@$version."
+          # If this step fails, rerun it for this version with the "Attach assistant packages" workflow.
+          bash packages/agent-plugin/scripts/attach-release-assets.sh "$version"
