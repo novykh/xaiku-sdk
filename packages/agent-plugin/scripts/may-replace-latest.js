@@ -1,6 +1,6 @@
-// Decides whether a release may replace the packages on the rolling agent-plugin-latest release.
-// Only a stable version at or above the one the latest release records may, so a stale or
-// prerelease run never overwrites newer packages, and a failed run can be repeated.
+// Decides what a release does to the rolling agent-plugin-latest release. Only a stable version
+// at or above the one the latest release records replaces it, so a stale or prerelease run never
+// overwrites newer packages, and a failed run can be repeated for the same version.
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?$/
 const RECORDED = /built from @xaiku\/agent-plugin@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.$/m
 
@@ -19,20 +19,39 @@ const recordedVersion = notes => RECORDED.exec(notes)?.[1] ?? ''
 
 const mayReplaceLatest = (recorded, candidate) => {
   const next = parse(candidate)
-  if (!next || next.prerelease) return false
-  if (!recorded) return true
   const current = parse(recorded)
-  return Boolean(current) && compare(next, current) >= 0
+  return Boolean(next && !next.prerelease && current) && compare(next, current) >= 0
 }
 
-module.exports = { mayReplaceLatest, recordedVersion }
+// notes is null when the latest release does not exist yet.
+// replace: update it; skip: leave it, nothing is wrong; refuse: a person has to look.
+const latestDecision = (notes, candidate) => {
+  const next = parse(candidate)
+  if (!next) return 'refuse'
+  if (next.prerelease) return 'skip'
+  if (notes === null) return 'replace'
+  const recorded = recordedVersion(notes)
+  if (!recorded) return 'refuse'
+  return mayReplaceLatest(recorded, candidate) ? 'replace' : 'skip'
+}
+
+module.exports = { latestDecision, mayReplaceLatest, recordedVersion }
+
+const exitCodes = { replace: 0, skip: 10, refuse: 1 }
+const reasons = {
+  skip: (candidate, notes) =>
+    `${candidate} does not replace agent-plugin-latest (${notes === null ? 'prerelease' : recordedVersion(notes) || 'unknown'}).`,
+  refuse: candidate =>
+    `agent-plugin-latest cannot tell which version it holds, or ${candidate} is not a version; fix its notes before replacing it.`,
+}
 
 if (require.main === module) {
-  const [notes, candidate] = process.argv.slice(2)
-  const recorded = recordedVersion(notes)
-  if (mayReplaceLatest(recorded, candidate)) process.exit(0)
-  console.log(
-    `agent-plugin-latest has ${recorded || 'an unknown version'}; ${candidate} does not replace it.`
-  )
-  process.exit(1)
+  const [flag, value, candidate] = process.argv.slice(2)
+  const notes = flag === '--missing' ? null : value
+  const decision = latestDecision(notes, flag === '--missing' ? value : candidate)
+  if (decision !== 'replace') {
+    const target = flag === '--missing' ? value : candidate
+    console.log(reasons[decision](target, notes))
+  }
+  process.exit(exitCodes[decision])
 }

@@ -14,7 +14,7 @@ description: 'Use when the user says how copy must be written (casing, "we" or "
 
 Writing rules live on a **voice**, in its `toolkit`. Every experiment that uses that voice is written with them. When xaiku writes variants, it starts from its own defaults and applies the voice's `toolkit` on top.
 
-An experiment may also carry its own `toolkit` (the dashboard's variants sidebar still writes one), and today it overrides the voice. If `xaiku_get_experiment` returns a `toolkit`, tell the user that the experiment has its own settings that win over the voice, and ask them to reset those settings in the dashboard sidebar.
+An experiment may also carry its own `toolkit`, and it overrides the voice's. On a plan with voices, keep rules on the voice: if an experiment that uses a voice has its own `toolkit`, tell the user it wins over the voice, and offer to clear it (`xaiku_update_experiment` with `patch.toolkit` set to `{}`) or reset it in the dashboard sidebar. On a plan with no voices (`Voice profiles start on Starter.`), the experiment's `toolkit` is where its rules live.
 
 Rules only shape versions written afterwards. Existing versions keep their text.
 
@@ -59,7 +59,7 @@ Rules only shape versions written afterwards. Existing versions keep their text.
 
 1. Find the experiment's voice with `xaiku_get_experiment`.
 2. Ask at most one question, and only for what the user has not already said: *"Should it read like the company ('we') or like a person ('I'), and in sentence case or Title Case?"* Add words to avoid or exact spellings only when the user mentions them.
-3. **No voice yet:** ask the user what to call the voice (never invent a name). Create it with `xaiku_create_voice`, then attach it with `xaiku_update_experiment` and `voiceId`. If creating it fails with `Voice profiles start on Starter.`, the plan has no voices: save the rules on this experiment instead. Read its `toolkit` with `xaiku_get_experiment`, merge the user's changes, and send the whole object with `xaiku_update_experiment` and `patch.toolkit`. Say they apply to this experiment only.
+3. **No voice yet:** ask the user what to call the voice (never invent a name). Create it with `xaiku_create_voice`, then attach it with `xaiku_update_experiment` and `voiceId`. If creating it fails with `Voice profiles start on Starter.`, the plan has no voices: save the rules on this experiment instead. Read its `toolkit` with `xaiku_get_experiment`, merge the user's changes, and send the whole object with `xaiku_update_experiment` and `patch.toolkit`. Say they apply to this experiment only, and skip steps 4 to 6, which are about voices. To change these rules later, read, merge and send the experiment's `toolkit` the same way.
 4. **Before changing an existing voice**, say other experiments may use it: *"This changes the writing for every experiment that uses 'Brand voice'. OK, or should I make a separate voice for this one?"* A separate voice is a new voice the user names, starting from the current voice's `toolkit`. Do not quote a count: no tool reports one reliably yet.
 5. Read, merge, write: read the current `toolkit` with `xaiku_get_voice`, merge only the user's changes into it, and send the whole object with `xaiku_update_voice`.
 6. Confirm in plain words: *"Saved to 'Brand voice': sentence case, speaks as 'we', never says 'free trial'."*
@@ -72,7 +72,7 @@ Rules only shape versions written afterwards. Existing versions keep their text.
 | "I'll send just the setting that changed" | No. `xaiku_update_voice` replaces the whole `toolkit`. Read, merge, then send it all. |
 | "I'll put the fixed button words in `statics`" | No. `statics` means words every version **must include**. Fixed text is a template part with `editable: false`. |
 | "I'll set `textStyles` at the top level of the voice" | It is stored but not used for writing. Use `toolkit.textStyles`. |
-| "I'll set a `toolkit` on the experiment" | No. Writing rules live on the voice. The experiment's own toolkit is being removed. |
+| "I'll set a `toolkit` on the experiment" | Only on a plan with no voices. When the plan has voices, writing rules live on the voice. |
 | "I'll name the voice 'Default'" | No. Ask the user for the name. |
 | "The defaults are fine" | They write in Title Case and as "I". Check with the user before the first generation. |
 

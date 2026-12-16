@@ -132,13 +132,6 @@ describe('a live experiment keeps its publishing method unless the user agrees',
   })
 })
 
-test('a create is retried only when a newest-first list proves it missing', () => {
-  const row = failureRows().find(line => line.includes('the change may already be saved'))
-  expect(row).toMatch(/newest first/)
-  expect(row).toMatch(/100/)
-  expect(row).toMatch(/xaiku dashboard/)
-})
-
 describe('Free plans continue without a voice', () => {
   const freeRow = () =>
     failureRows().find(line => line.includes('`Voice profiles start on Starter.`'))
@@ -163,4 +156,90 @@ describe('Free plans continue without a voice', () => {
       expect(guide(name)).toMatch(/patch\.toolkit/)
     }
   )
+})
+
+describe('after a change that may be saved, only proof of absence allows a retry', () => {
+  const row = () => failureRows().find(line => line.includes('the change may already be saved'))
+
+  test('a new experiment is retried only when the list says it is complete', () => {
+    expect(row()).toMatch(/without `limit`/)
+    expect(row()).toMatch(/`more` is false/)
+    expect(row()).not.toMatch(/returns 100/)
+  })
+
+  test('each kind of change gets its own way to check', () => {
+    expect(row()).toMatch(/xaiku_list_variants/)
+    expect(row()).toMatch(/xaiku_list_voices/)
+    expect(row()).toMatch(/settings change/i)
+    expect(row()).toMatch(/AI run/)
+  })
+
+  test('an older server error never leads to repeating a change', () => {
+    const old = failureRows().find(line => line.includes('`Internal error`'))
+    expect(old).toMatch(/never repeat a change/i)
+    expect(old).not.toMatch(/check before retrying/)
+  })
+})
+
+describe('plans without voices keep their writing rules on the experiment', () => {
+  const rules = () => guide('setting-writing-rules')
+
+  test('no line forbids or resets the experiment toolkit without naming the voice case', () => {
+    rules()
+      .split('\n')
+      .filter(line => /toolkit/.test(line) && /experiment/.test(line))
+      .filter(line =>
+        /being removed|reset those settings|^\| "I'll set a `toolkit` on the experiment"/.test(line)
+      )
+      .forEach(line =>
+        expect({ line }).toEqual({
+          line: expect.stringMatching(/no voices|has a voice|uses a voice/),
+        })
+      )
+  })
+
+  test('the experiment path skips the voice-only steps and edits by read, merge, write', () => {
+    const flow = section(rules(), 'Flow')
+    expect(flow).toMatch(/skip steps 4 to 6/i)
+    expect(flow).toMatch(/xaiku_get_experiment/)
+    expect(flow).toMatch(/patch\.toolkit/)
+  })
+})
+
+describe('a new install is confirmed only by fresh views it can be told apart by', () => {
+  const sdk = () => guide('integrating-the-sdk')
+
+  test.each(['Flow', 'Developer handoff'])(
+    '%s notes the view count before, then compares',
+    heading => {
+      const text = section(sdk(), heading)
+      expect(text).toMatch(/note its `views`/)
+      expect(text).toMatch(/went up/)
+    }
+  )
+
+  test('a rise in views counts only while the experiment is not live', () => {
+    const text = sdk()
+    expect(text).toMatch(/not live, only test-mode visits get a version/)
+    expect(text).toMatch(/inconclusive/)
+    expect(text).toMatch(/never say the new install is verified/i)
+  })
+
+  test('connected alone never leads to going live', () => {
+    expect(sdk()).not.toMatch(/When it says `connected: true`, flip to `live`/)
+    expect(sdk()).not.toMatch(/`connected: true`: ask the user whether to go live/)
+  })
+
+  test('an experiment that is already live is never sent to go live again', () => {
+    expect(section(sdk(), 'Flow')).toMatch(/already live, do not call `xaiku_go_live`/)
+  })
+
+  test('the tool line says connected includes earlier installs, with the contract unchanged', () => {
+    const line = sdk()
+      .split('\n')
+      .find(l => l.startsWith('- `xaiku_check_connection'))
+    expect(line).toMatch(/^- `xaiku_check_connection\(orgId, experimentId\)`/)
+    expect(line).toMatch(/earlier install/)
+    expect(line).not.toMatch(/since|checkedAt/)
+  })
 })

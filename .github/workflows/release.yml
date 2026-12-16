@@ -12,10 +12,12 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
-    # Shared with the "Attach assistant packages" workflow, so package uploads never overlap.
+    # Shared with the "Attach assistant packages" workflow, so package uploads never overlap. queue: max keeps every
+    # waiting run; the default queue would cancel a waiting release when another run joins.
     concurrency:
       group: xaiku-assistant-packages
       cancel-in-progress: false
+      queue: max
     environment: release
     permissions:
       contents: write
