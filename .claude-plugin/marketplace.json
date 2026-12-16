@@ -3,17 +3,17 @@
   "description": "A/B testing and experimentation for AI agents and apps",
   "owner": {
     "name": "novykh",
-    "email": "ioannis.klironomos@gmail.com"
+    "email": "halo@xaiku.com"
   },
   "plugins": [
     {
       "name": "xaiku",
-      "description": "Drive xaiku experiments from any Claude Code agent.",
-      "version": "0.1.0",
+      "description": "Drive xaiku experiments from your AI assistant.",
+      "version": "0.1.1",
       "source": "./packages/agent-plugin",
       "author": {
         "name": "novykh",
-        "email": "ioannis.klironomos@gmail.com"
+        "email": "halo@xaiku.com"
       }
     }
   ]

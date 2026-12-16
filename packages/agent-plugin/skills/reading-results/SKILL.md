@@ -1,6 +1,6 @@
 ---
 name: reading-results
-description: Use when an experiment is live and the user asks "how's my test doing" / "any results yet" / "who's winning" / "promote the winner". Pulls aggregated analytics, renders a summary table, the automatic traffic shares or significance, and a trend chart, and promotes the suggested winner when the user agrees.
+description: 'Use when an experiment is live and the user asks "how''s my test doing", "who''s winning", "is it significant", about traffic shares or the trend, or says "promote the winner".'
 ---
 
 # reading-results
@@ -45,7 +45,8 @@ The details inside `automaticTraffic` (`chanceToBeBest`, `riskIfPicked`, `log`) 
 `xaiku_list_events` follows the same rule as `daily`: its `events` rows are absent on Free and present on every paid plan.
 
 - A field listed in `notIncluded` is left out by the plan. It is not missing data and not an error. Do not say "no data yet" for it.
-- Work with what is there, then add one line naming what the plan in `availableFrom` adds, with `https://xaiku.com/pricing`. Say it once, not after every answer.
+- Work with what is there, and say once, plainly, that the left-out detail is not part of the current plan. Do not bring up plans unprompted beyond that.
+- When the user asks for something a field in `notIncluded` would answer, say it is not in their plan, name the plan in `availableFrom` that includes it, and say plans are shown in the xaiku dashboard. Say it once for each thing they ask for. No link, no urging.
 - Never compute, estimate or guess a left-out value (a p-value, an interval, "significant", a trend) from `perVariant` or from raw events.
 
 ## Flow

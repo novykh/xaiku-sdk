@@ -1,0 +1,2 @@
+# expect: using-xaiku
+Can you use xaiku to compare two subject lines?

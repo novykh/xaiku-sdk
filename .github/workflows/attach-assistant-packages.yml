@@ -1,0 +1,54 @@
+name: Attach assistant packages
+
+# Recovery for a plugin release whose package upload failed: builds from the released tag.
+# Works for releases that include scripts/attach-release-assets.sh; earlier tags have no packages.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '@xaiku/agent-plugin version, for example 0.2.0 or 0.2.0-beta.1'
+        required: true
+        type: string
+
+jobs:
+  attach:
+    name: Attach assistant packages
+    runs-on: ubuntu-latest
+    environment: release
+    # Shared with the Release workflow, so package uploads never overlap. queue: max keeps every
+    # waiting run; the default queue would cancel a waiting release when another run joins.
+    concurrency:
+      group: xaiku-assistant-packages
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: write
+    steps:
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        # Same rule as scripts/may-replace-latest.js: a stable or prerelease version, nothing else.
+        # The whole value must match, so a second line or a path can never reach the checkout.
+        run: |
+          semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if [[ ! "$VERSION" =~ $semver ]]; then
+            echo "Not a version: use the form 0.2.0 or 0.2.0-beta.1." >&2
+            exit 1
+          fi
+
+      - name: Checkout the released tag
+        uses: actions/checkout@v7
+        with:
+          ref: 'refs/tags/@xaiku/agent-plugin@${{ inputs.version }}'
+          persist-credentials: false
+
+      - name: Setup Node.js 26.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+
+      - name: Attach the packages
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: bash packages/agent-plugin/scripts/attach-release-assets.sh "$VERSION"

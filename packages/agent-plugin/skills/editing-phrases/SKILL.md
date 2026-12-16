@@ -1,6 +1,6 @@
 ---
 name: editing-phrases
-description: Use when the user wants to refine one specific phrase inside one specific variant — three modes — revise (3 alternatives), shift emotion (same gene, new feeling), or rewrite via another gene type (e.g., make a descriptive phrase functional).
+description: 'Use when the user wants to refine one phrase in one variant: revise (3 alternatives), shift its emotion, or rewrite it as another gene type (e.g., descriptive to functional).'
 ---
 
 # editing-phrases

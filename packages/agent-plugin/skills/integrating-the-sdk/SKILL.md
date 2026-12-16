@@ -1,6 +1,6 @@
 ---
 name: integrating-the-sdk
-description: Use when the user is on the SDK delivery path — website, app, landing page. Walks them through installing the right xaiku SDK, wiring the provider, pulling the public key, and running a connection check before flipping live.
+description: 'Use when the copy runs on a website, app or landing page. Covers the xaiku SDK snippet, public key, test mode, connection check, and a developer handoff when the user has no code access.'
 ---
 
 # integrating-the-sdk
@@ -9,6 +9,7 @@ description: Use when the user is on the SDK delivery path — website, app, lan
 
 - `going-live` gate passed.
 - User is (or has access to) a developer.
+- If you cannot open or edit the site's code (for example in a chat app), or the user says a developer will do it, follow "Developer handoff" instead of "Flow".
 
 ## Pick the SDK
 
@@ -46,8 +47,8 @@ All are first-party cookies on the user's own site.
 - `xaiku_get_integration(orgId, experimentId)` — returns current integration status and the public key.
 - `xaiku_create_public_key(orgId)` — creates the workspace public key when there is none and returns `{ publicKey, created }`. When a key already exists it returns that key unchanged, so it is safe to call again.
 - `xaiku_get_sdk_snippet(orgId, experimentId, framework)` — returns `{ install, provider, usage }` canonical strings for `react` | `nextjs` | `browser` | `node`, pre-substituted with the experiment's pkey and field list. **This is the only source of truth for SDK code in the plugin.** Do not invent or hand-write SDK snippets.
-- `xaiku_check_connection(orgId, experimentId)` — returns `connected: true` or `connected: false`. It only reads; it changes nothing.
-- `xaiku_update_integration(orgId, experimentId, integration)` — `integration` is an object with `method` and `status`. Always pass both.
+- `xaiku_check_connection(orgId, experimentId)` — `views` counts every view with a version the experiment has had, and `connected` is true once there is one, even from an earlier install. So `connected` alone never proves a new install works. It only reads; it changes nothing.
+- `xaiku_update_integration(orgId, experimentId, integration, confirmLive?)` — `integration` is an object with `method` and `status`. Pass both, except on a live experiment (see Flow step 4 (already live)). Moving a live experiment to `testing` or `pending`, or switching its method, needs `confirmLive: true`.
 - `xaiku_go_live(orgId, experimentId)` — flips integration to `live`.
 
 ## Flow
@@ -58,11 +59,44 @@ All are first-party cookies on the user's own site.
 3. Ask where a **win** happens, in plain words: a click on this same page, or a later page (for example a sign-up confirmation) in the same browser.
    - Record it with the SDK's conversion call from the table above. On a later page in the same browser, set up the SDK there too (mount `XaikuProvider`, or create the browser SDK); the visitor's version is remembered in that browser.
    - If the win happens on another device or another site (for example a sign-in link opened on a phone), tell the user xaiku cannot credit it to a version yet. Do not build your own tracking for it.
-4. Test mode: tell them to open the page, run `localStorage.setItem('xaiku_test', 'true')` in the browser console, and reload. On Next.js, reload twice: the server reads a cookie that the browser writes on the first reload. Test mode also serves experiments that are not live yet, and marks the events as test traffic.
-5. Call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`.
-6. Ask them to tell you when they've loaded the page, then call `xaiku_check_connection`. If it says `connected: false`, ask them to check test mode and reload, then try again.
-7. When it says `connected: true`, flip to `live` with `xaiku_go_live`.
-8. Confirm: *"Live. xaiku is now serving variants. Come back to `reading-results` in a few days."* Add one line on automatic traffic: every version starts with an equal share, then xaiku sends more visitors to the copy that is doing better. It is on by default. The user can turn it off on the Integrate page's Traffic split card (`Automatic | By hand`); `reading-results` covers the rest.
+4. Call `xaiku_get_integration` first. If the experiment is already live, do not change its status or its method: setting "testing" takes it offline for visitors, and switching between the SDK and publishing by hand turns xaiku's automatic traffic and suggested winner on or off. If its saved method is already `"sdk"`, leave it as it is. If the user wants it back in testing, or wants to switch the method, say what changes in plain words, ask, and only then retry with `confirmLive: true`. Otherwise call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`.
+5. If the site uses only `node`, do not call `xaiku_check_connection` at all: `@xaiku/node` sends no views, so the check can never show this install. Tell the user xaiku cannot measure this test unless the page also shows the copy with the browser, React or Next.js SDK, and offer to switch; never say it is connected, and stop here. For the other SDKs, call `xaiku_check_connection` now, before anyone visits the page, and note its `views`.
+6. Ask for one controlled test visit. They open the page, run `localStorage.setItem('xaiku_test', 'true')` in the browser console, and reload. On Next.js, reload twice: the server reads a cookie that the browser writes on the first reload. Test mode also serves experiments that are not live yet, and marks the events as test traffic. Ask them to tell you when it is done, whether the page showed one of the versions, and whether someone else, or another install of the SDK (an older build, a staging site), has sent test visits to this experiment since you noted `views`.
+7. Call `xaiku_check_connection` again and compare `views` with the number you noted. A rise is supporting evidence, not proof: `views` counts every install and every tester together.
+   - Confirm the install only when all of these hold: `views` went up; the experiment is not live, so only test-mode visits get a version; the developer says the page showed one of the versions in test mode; and no one else, and no other install of the SDK, sent test visits to this experiment since you noted `views`.
+   - `views` did not go up: the install has not sent a view yet, whatever `connected` says. Ask them to check test mode and reload, then check again.
+   - Anything else is inconclusive: someone else or another install sent test visits since you noted `views`, or nobody can say what the page showed. Say plainly that you cannot tell the new install apart, name what is missing, and offer to note `views` again and repeat the controlled test visit. When the experiment is already live, real visitors add views all the time, so the new install cannot be told apart this way at all: say so, and do not repeat the check. Do not recommend going live on an inconclusive check.
+   - Never say the install is verified on `connected: true`, on earlier views, or on a rise alone.
+8. When the install is confirmed, flip the experiment to `live` with `xaiku_go_live`. If it is already live, do not call `xaiku_go_live`. If the check stayed inconclusive and the user still wants to go live, say the install is unverified and let them decide.
+9. Once the experiment is live, confirm: *"Live. xaiku is now serving variants. Come back to `reading-results` in a few days."* Add one line on automatic traffic: every version starts with an equal share, then xaiku sends more visitors to the copy that is doing better. It is on by default. The user can turn it off on the Integrate page's Traffic split card (`Automatic | By hand`); `reading-results` covers the rest.
+
+## Developer handoff
+
+Use this when you cannot open or edit the site's code (a chat app), or the user says a developer will do it. In a code project, the Flow above stays as it is.
+
+1. Ask which framework the site uses: `react`, `nextjs`, `browser` or `node`. Offer "I don't know, my developer will choose". If they pick that, include `react`, `nextjs` and `browser`. Include `node` only if the user asks for it, and say first that xaiku cannot count views or results from it.
+2. Ask where a **win** happens, in plain words: a click on this same page, or a later page (for example a sign-up confirmation) in the same browser. If the win happens on another device or another site, tell the user xaiku cannot credit it to a version yet.
+3. Call `xaiku_create_public_key`, then `xaiku_get_sdk_snippet` for each framework you include.
+4. Call `xaiku_get_integration` first. If the experiment is already live, do not change its status or its method: setting "testing" takes it offline for visitors, and switching between the SDK and publishing by hand turns xaiku's automatic traffic and suggested winner on or off. If its saved method is already `"sdk"`, leave it as it is. If the user wants it back in testing, or wants to switch the method, say what changes in plain words, ask, and only then retry with `confirmLive: true`. Otherwise call `xaiku_update_integration` with `method: "sdk"` and `status: "testing"`.
+5. If you included only `node`, do not call `xaiku_check_connection`, now or later: tell the user xaiku cannot measure it (see Flow step 5 (node)), leave the test visit and the report out of the message, and skip step 8. Otherwise call `xaiku_check_connection` now, before the user forwards anything, and note its `views`.
+6. Write one message the user can forward, in this order:
+   - What the test is, in one sentence.
+   - The install line.
+   - The provider and usage strings, exactly as returned.
+   - What counts as a win, in the user's words, and the call that records it (from "What each SDK records"). For a win on a later page, say the SDK must be set up there too.
+   - On Next.js, the one line about the `xaiku_variants` cookie (from Flow step 2 (cookie)).
+   - One controlled test visit, with the test-mode steps (from Flow step 6 (controlled test visit)).
+   - What to report back: whether the page showed one of the versions, and whether someone else, or another install of the SDK (an older build, a staging site), has sent test visits to this experiment since the message was written.
+   - "Tell me when it is on a page."
+7. Say to the user, outside the forwardable block and in plain words, that the block is for their developer and they do not need to read it.
+8. When the user says the developer is done, call `xaiku_check_connection` again and compare `views` with the number you noted. A rise is supporting evidence, not proof: `views` counts every install and every tester together.
+   - Confirm the install only when all of these hold: `views` went up; the experiment is not live, so only test-mode visits get a version; the developer says the page showed one of the versions in test mode; and no one else, and no other install of the SDK, sent test visits to this experiment since you noted `views`.
+   - `views` did not go up: the install has not sent a view yet, whatever `connected` says. Write a short follow-up message for the developer, asking them to turn test mode on, reload the page and confirm the snippet is on it. Give it to the user to forward, and check again when they say it is done.
+   - Anything else is inconclusive: someone else or another install sent test visits since you noted `views`, or nobody can say what the page showed. Say plainly that you cannot tell the new install apart, name what is missing, and offer to note `views` again and repeat the controlled test visit. When the experiment is already live, real visitors add views all the time, so the new install cannot be told apart this way at all: say so, and do not repeat the check. Do not recommend going live on an inconclusive check.
+   - Never say the install is verified on `connected: true`, on earlier views, or on a rise alone.
+   - When the install is confirmed, ask the user whether to go live, then follow Flow steps 8 and 9 (`xaiku_go_live`, automatic traffic).
+
+Never ask the marketer to run a command or open a browser console.
 
 ## Red flags
 
@@ -72,7 +106,7 @@ All are first-party cookies on the user's own site.
 | "The snippet from the tool looks off, I'll tweak it" | No. Tell the user it looks wrong and stop. Do not ship a different snippet. |
 | "I'm working in the user's repo, so I'll read the SDK's built files to work out how it works" | No. Use the snippet and the calls named in "What each SDK records". If something the user needs isn't covered, tell them instead of building it. |
 | "I'll also call `trackView` for each part" | No. One view per page load is what conversion rates divide by. Part views are only for the per-part charts, and the React `Text` already sends them. |
-| "Skip the connection check" | No — going live without a verified connection burns the experiment. |
+| "`views` went up, so the install works" | No. `views` counts every install and every tester. Confirm only on the full list in Flow step 7 (Confirm the install only when all of these hold); otherwise say it is inconclusive. |
 
 ## Next likely skill
 

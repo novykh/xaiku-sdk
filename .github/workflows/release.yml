@@ -12,6 +12,12 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
+    # Shared with the "Attach assistant packages" workflow, so package uploads never overlap. queue: max keeps every
+    # waiting run; the default queue would cancel a waiting release when another run joins.
+    concurrency:
+      group: xaiku-assistant-packages
+      cancel-in-progress: false
+      queue: max
     environment: release
     permissions:
       contents: write
@@ -58,3 +64,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+
+      - name: Attach the assistant packages to the plugin release
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+        run: |
+          version=$(jq -r '.[] | select(.name == "@xaiku/agent-plugin") | .version' <<< "$PUBLISHED")
+          if [ -z "$version" ]; then
+            echo "No @xaiku/agent-plugin release in this run."
+            exit 0
+          fi
+          # If this step fails, rerun it for this version with the "Attach assistant packages" workflow.
+          bash packages/agent-plugin/scripts/attach-release-assets.sh "$version"
