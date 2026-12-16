@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '@xaiku/agent-plugin version, for example 0.2.0'
+        description: '@xaiku/agent-plugin version, for example 0.2.0 or 0.2.0-beta.1'
         required: true
         type: string
 
@@ -27,7 +27,14 @@ jobs:
       - name: Check the version
         env:
           VERSION: ${{ inputs.version }}
-        run: echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+        # Same rule as scripts/may-replace-latest.js: a stable or prerelease version, nothing else.
+        # The whole value must match, so a second line or a path can never reach the checkout.
+        run: |
+          semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if [[ ! "$VERSION" =~ $semver ]]; then
+            echo "Not a version: use the form 0.2.0 or 0.2.0-beta.1." >&2
+            exit 1
+          fi
 
       - name: Checkout the released tag
         uses: actions/checkout@v7

@@ -1,3 +1,4 @@
+const crypto = require('node:crypto')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
@@ -311,4 +312,17 @@ describe('built packages', () => {
     expect(logo).toBe('./assets/logo.png')
     expect(composerIcon).toBe('./assets/logo.png')
   })
+})
+
+// The release script recognises a package it already uploaded by its sha256, so the same source
+// has to give the same bytes whenever and wherever it is built.
+test('building the same source twice gives byte-identical packages', async () => {
+  const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+  const first = fs.mkdtempSync(path.join(os.tmpdir(), 'xaiku-pkg-a-'))
+  const second = fs.mkdtempSync(path.join(os.tmpdir(), 'xaiku-pkg-b-'))
+  const a = buildPackages({ outDir: first })
+  await new Promise(resolve => setTimeout(resolve, 2100))
+  const b = buildPackages({ outDir: second })
+  expect(sha(b.claudeZip)).toBe(sha(a.claudeZip))
+  expect(sha(b.chatgptZip)).toBe(sha(a.chatgptZip))
 })

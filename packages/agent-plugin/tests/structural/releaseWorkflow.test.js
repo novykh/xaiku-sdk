@@ -38,5 +38,6 @@ test('the recovery workflow passes the version through the environment and check
     .filter(line => /^\s+run:/.test(line) || /^\s{10}\S/.test(line))
   expect(runLines.join('\n')).not.toContain('${{ inputs.version }}"')
   expect(recovery).toContain('VERSION: ${{ inputs.version }}')
-  expect(recovery).toContain("grep -Eq '^[0-9]+\\.[0-9]+\\.[0-9]+$'")
+  // attachReleaseAssets.test.js runs this check against valid and malformed versions.
+  expect(recovery).toContain('[[ ! "$VERSION" =~ $semver ]]')
 })

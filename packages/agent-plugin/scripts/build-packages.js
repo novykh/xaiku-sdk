@@ -12,9 +12,29 @@ const freshDir = dir => {
   fs.mkdirSync(dir, { recursive: true })
 }
 
+// A ZIP records each entry's date and the order entries were added. Both are pinned so the same
+// source always gives the same bytes: the release script tells packages apart by their sha256.
+const PACKED_AT = new Date('2026-01-01T00:00:00Z')
+
+const entriesUnder = (cwd, entry) => {
+  const children = fs.statSync(path.join(cwd, entry)).isDirectory()
+    ? fs
+        .readdirSync(path.join(cwd, entry))
+        .sort()
+        .flatMap(name => entriesUnder(cwd, path.join(entry, name)))
+    : []
+  return [entry, ...children]
+}
+
 const zip = (cwd, zipPath, entry) => {
   fs.rmSync(zipPath, { force: true })
-  execFileSync('zip', ['-rqX', zipPath, entry], { cwd })
+  const entries = entriesUnder(cwd, entry)
+  entries.forEach(name => fs.utimesSync(path.join(cwd, name), PACKED_AT, PACKED_AT))
+  execFileSync('zip', ['-qX', zipPath, '-@'], {
+    cwd,
+    input: entries.join('\n'),
+    env: { ...process.env, TZ: 'UTC' },
+  })
 }
 
 const buildPackages = ({ outDir }) => {

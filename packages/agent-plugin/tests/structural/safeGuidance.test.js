@@ -28,7 +28,7 @@ describe('a live experiment stays live unless the user agrees', () => {
 
 test('node alone is never sent round the connection check', () => {
   const text = guide('integrating-the-sdk')
-  expect(text).toMatch(/With `node` alone, `xaiku_check_connection` never reports a connection/)
+  expect(text).toMatch(/only `node`, do not call `xaiku_check_connection` at all/)
   expect(text).toMatch(/browser|React|Next\.js/)
 })
 
@@ -206,23 +206,91 @@ describe('plans without voices keep their writing rules on the experiment', () =
   })
 })
 
-describe('a new install is confirmed only by fresh views it can be told apart by', () => {
+describe('a new install is confirmed only on enough evidence', () => {
   const sdk = () => guide('integrating-the-sdk')
+  const FLOWS = ['Flow', 'Developer handoff']
+  // The numbered steps of a section, keyed by their number.
+  const steps = heading =>
+    Object.fromEntries(
+      section(sdk(), heading)
+        .split(/\n(?=\d+\. )/)
+        .slice(1)
+        .map(step => [Number(step.match(/^\d+/)[0]), step])
+    )
+  const stepWith = (heading, pattern) =>
+    Number(Object.entries(steps(heading)).find(([, text]) => pattern.test(text))?.[0])
 
-  test.each(['Flow', 'Developer handoff'])(
-    '%s notes the view count before, then compares',
+  test.each(FLOWS)('%s notes the view count before anyone is asked to load the page', heading => {
+    const baseline = stepWith(heading, /note its `views`/)
+    const visit = stepWith(heading, /controlled test visit/)
+    const compare = stepWith(heading, /call `xaiku_check_connection` again/i)
+    expect(baseline).toBeGreaterThan(0)
+    expect(baseline).toBeLessThan(visit)
+    expect(visit).toBeLessThanOrEqual(compare)
+    Object.entries(steps(heading))
+      .filter(([number]) => Number(number) < baseline)
+      .forEach(([, text]) => expect(text).not.toMatch(/reload|open the page|load the page/i))
+  })
+
+  test.each(FLOWS)('%s treats a rise in views as supporting evidence, not proof', heading => {
+    const text = section(sdk(), heading)
+    expect(text).toMatch(/supporting evidence/)
+    expect(text).toMatch(/another install|someone else/)
+    expect(text).toMatch(/inconclusive/)
+    expect(text).not.toMatch(/the new install sent them|the developer's install sent views/)
+  })
+
+  test.each(FLOWS)('%s confirms only when every piece of evidence is there', heading => {
+    const text = section(sdk(), heading)
+    expect(text).toMatch(/Confirm the install only when all of these hold/)
+    expect(text).toMatch(/showed one of the versions/)
+    expect(text).toMatch(/no one else|nobody else/i)
+    expect(text).toMatch(/not live/)
+  })
+
+  test.each(FLOWS)('%s never recommends going live on an inconclusive check', heading => {
+    const text = section(sdk(), heading)
+    expect(text).toMatch(/do not recommend going live/i)
+    expect(text).toMatch(/never say the (new )?install is verified/i)
+  })
+
+  test.each(FLOWS)('%s skips the connection check when only the Node SDK is used', heading => {
+    const text = section(sdk(), heading)
+    expect(text).toMatch(/only `node`[^.]*do not call `xaiku_check_connection`/i)
+    expect(text).not.toMatch(/never reports a connection/)
+  })
+
+  test.each(FLOWS)('%s leaves a live experiment and its method as they are', heading => {
+    const text = section(sdk(), heading)
+    expect(text).toMatch(/already live, do not change its status or its method/)
+  })
+
+  // The baseline can be days older than the visit, so other test traffic counts for the whole span.
+  test.each(FLOWS)(
+    '%s rules out other test traffic since the baseline, not only during the visit',
     heading => {
       const text = section(sdk(), heading)
-      expect(text).toMatch(/note its `views`/)
-      expect(text).toMatch(/went up/)
+      expect(text).toMatch(/since you noted `views`/)
+      expect(text).not.toMatch(/during that visit/)
     }
   )
 
-  test('a rise in views counts only while the experiment is not live', () => {
-    const text = sdk()
-    expect(text).toMatch(/not live, only test-mode visits get a version/)
-    expect(text).toMatch(/inconclusive/)
-    expect(text).toMatch(/never say the new install is verified/i)
+  test.each(FLOWS)('%s says a live experiment cannot be checked this way at all', heading => {
+    expect(section(sdk(), heading)).toMatch(/already live[^.]*cannot be told apart/)
+  })
+
+  test('the "Live." confirmation is given only once the experiment is live', () => {
+    expect(steps('Flow')[9]).toMatch(/^9\. Once the experiment is live, confirm/)
+  })
+
+  test('the red flags do not demand a connection check the flow forbids', () => {
+    const flags = section(sdk(), 'Red flags')
+    expect(flags).not.toMatch(/Skip the connection check/)
+    expect(flags).toMatch(/`views` went up, so the install works/)
+  })
+
+  test('an experiment that is already live is never sent to go live again', () => {
+    expect(section(sdk(), 'Flow')).toMatch(/already live, do not call `xaiku_go_live`/)
   })
 
   test('connected alone never leads to going live', () => {
@@ -230,8 +298,20 @@ describe('a new install is confirmed only by fresh views it can be told apart by
     expect(sdk()).not.toMatch(/`connected: true`: ask the user whether to go live/)
   })
 
-  test('an experiment that is already live is never sent to go live again', () => {
-    expect(section(sdk(), 'Flow')).toMatch(/already live, do not call `xaiku_go_live`/)
+  test('every step another part of the guide points to says what the pointer expects', () => {
+    const flow = steps('Flow')
+    const pointers = [
+      ...sdk().matchAll(/Flow steps? (\d+)(?: (?:and|to) (\d+))?[^.|]*?\(([^)]+)\)/g),
+    ]
+    expect(pointers.length).toBeGreaterThan(3)
+    pointers.forEach(([, from, to, topic]) => {
+      const text = [from, to]
+        .filter(Boolean)
+        .map(n => flow[Number(n)])
+        .join(' ')
+      topic.split(', ').forEach(word => expect(text.toLowerCase()).toContain(word.toLowerCase()))
+    })
+    expect(sdk()).not.toMatch(/Flow steps? \d+(?![^.|]*\()/)
   })
 
   test('the tool line says connected includes earlier installs, with the contract unchanged', () => {

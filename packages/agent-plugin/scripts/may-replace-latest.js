@@ -1,8 +1,10 @@
 // Decides what a release does to the rolling agent-plugin-latest release. Only a stable version
 // at or above the one the latest release records replaces it, so a stale or prerelease run never
 // overwrites newer packages, and a failed run can be repeated for the same version.
-const VERSION = /^(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?$/
-const RECORDED = /built from @xaiku\/agent-plugin@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.$/m
+// Same rule as the "Check the version" step of attach-assistant-packages.yml.
+const VERSION =
+  /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/
+const RECORDED = /built from @xaiku\/agent-plugin@(\S+)\.$/m
 
 const parse = version => {
   const match = VERSION.exec(version)
@@ -15,7 +17,10 @@ const compare = (a, b) => {
   return Number(b.prerelease) - Number(a.prerelease)
 }
 
-const recordedVersion = notes => RECORDED.exec(notes)?.[1] ?? ''
+const recordedVersion = notes => {
+  const version = RECORDED.exec(notes)?.[1] ?? ''
+  return VERSION.test(version) ? version : ''
+}
 
 const mayReplaceLatest = (recorded, candidate) => {
   const next = parse(candidate)
