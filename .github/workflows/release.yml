@@ -11,6 +11,7 @@ concurrency: ${{ github.workflow }}-${{ github.ref }}
 jobs:
   release:
     name: Release
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Shared with the "Attach assistant packages" workflow, so package uploads never overlap. queue: max keeps every
     # waiting run; the default queue would cancel a waiting release when another run joins.
@@ -78,3 +79,42 @@ jobs:
           fi
           # If this step fails, rerun it for this version with the "Attach assistant packages" workflow.
           bash packages/agent-plugin/scripts/attach-release-assets.sh "$version"
+
+  # Run this workflow by hand on a branch to publish its pending changesets as 0.0.0-dev-<timestamp> under the "dev"
+  # npm tag. "latest" never moves, no git tag is made and nothing is committed. It lives in this file because npm
+  # trusted publishing is tied to the workflow that publishes.
+  dev-release:
+    name: Dev release
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 26.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+
+      - name: Upgrade npm for trusted publishing
+        run: npm install -g npm@latest
+
+      - name: Install pnpm
+        run: npm i -g pnpm@latest-10
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Version the pending changesets as a dev snapshot
+        run: pnpm changeset version --snapshot dev
+
+      - name: Publish under the dev tag
+        run: pnpm changeset publish --tag dev --no-git-tag
+        env:
+          NPM_CONFIG_PROVENANCE: true
