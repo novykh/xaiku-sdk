@@ -106,7 +106,7 @@ The core factory creates a client instance that manages attributes attached to e
 - `sessionId` (the GUID)
 - `userId` and `orgId`
 
-In the browser, additional attributes are collected after `DOMContentLoaded`: `domain`, `userAgent`, `windowDimensions`, `screenResolution`, `country`, and `language`.
+In the browser, additional attributes are collected when the SDK is created: `domain`, `userAgent`, `webdriver`, `windowDimensions`, `screenResolution`, `country`, and `language`.
 
 On the server (`@xaiku/node`), the client captures server context: `hostname`, `platform`, `arch`, `cpuCount`, `totalMemory`, `freeMemory`, `uptime`, and `environment`.
 

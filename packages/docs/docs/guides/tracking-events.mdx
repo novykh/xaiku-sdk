@@ -225,7 +225,7 @@ Events are not sent to the API individually. Instead they are buffered and flush
 - **Flush interval:** A timer flushes the buffer every **5 seconds**, even if fewer than 5 events have accumulated.
 - **Page unload:** On `unload`, the remaining buffer is sent via `navigator.sendBeacon` to avoid data loss.
 
-Each flushed event is automatically enriched with client attributes including `sessionId`, `userId`, `pathname`, `referrer`, `userAgent`, `domain`, and any `searchParams` configured on the SDK.
+Each event is automatically enriched, when it is tracked, with client attributes including `sessionId`, `userId`, `pathname`, `referrer`, `userAgent`, `webdriver`, `domain`, and any `searchParams` configured on the SDK.
 
 If [test mode](/docs/guides/test-mode) is active, every event is tagged with `test: true` so it can be filtered in analytics.
 
