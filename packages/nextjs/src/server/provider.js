@@ -1,9 +1,7 @@
 'use server'
 
 import React from 'react'
-import { cookies } from 'next/headers'
 import { XaikuProvider as ClientProvider } from '@xaiku/react'
-import { guidStorageKey, readSelectedVariantIds, selectedVariantsCookieKey } from '@xaiku/shared'
 import makeSdk from './makeSdk'
 
 const Provider = async ({
@@ -13,35 +11,27 @@ const Provider = async ({
   sdk,
   ...rest
 }) => {
-  const cookieStore = await cookies()
-
-  let experiments
   try {
-    sdk =
-      sdk ||
-      (await makeSdk({
-        ...rest,
-        pkey,
-        userId,
-        guid: cookieStore.get(guidStorageKey)?.value || userId,
-        selectedVariantIds: readSelectedVariantIds(
-          cookieStore.get(selectedVariantsCookieKey)?.value
-        ),
-      }))
+    sdk = sdk || (await makeSdk({ ...rest, pkey, userId }))
 
-    experiments = await sdk.getExperiments()
+    await sdk.getExperiments()
   } catch (e) {
     console.log('CANNOT GET EXPERIMENTS', e)
   }
 
+  const variants = sdk?.getVariants()
+  const hasVariants = !!variants && Object.keys(variants).length > 0
+
+  // The browser gets the variants this visitor was given, never the ones they were not.
+  // With them it has nothing to fetch; without them it fetches for itself.
   return (
     <ClientProvider
       {...rest}
       userId={userId}
       pkey={pkey}
       guid={sdk?.guid}
-      experiments={experiments}
-      variants={sdk?.getVariants()}
+      variants={variants}
+      skipExperiments={hasVariants}
       variantsCookie
     >
       {children}

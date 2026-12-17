@@ -5,7 +5,11 @@ import makeSdk from '@xaiku/browser'
 
 export const XaikuContext = createContext(null)
 
+const VariantsContext = createContext(null)
+
 export const useSdk = () => useContext(XaikuContext)
+
+export const useVariants = () => useContext(VariantsContext)
 
 const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
   const [sdk, setSdk] = useState(sdkProp || null)
@@ -24,7 +28,11 @@ const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
     return () => instance?.destroy?.()
   }, [])
 
-  return <XaikuContext.Provider value={sdk}>{children}</XaikuContext.Provider>
+  return (
+    <XaikuContext.Provider value={sdk}>
+      <VariantsContext.Provider value={rest.variants ?? null}>{children}</VariantsContext.Provider>
+    </XaikuContext.Provider>
+  )
 }
 
 export default Provider

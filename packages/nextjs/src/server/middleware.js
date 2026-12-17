@@ -20,9 +20,8 @@ export default async (request, options = {}) => {
 
   const response = NextResponse.next()
 
-  cookieStore.set(guidStorageKey, guid, {
-    path: '/',
-  })
+  // Set on the response, the cookie reaches the browser and the render of this same request
+  if (guid) response.cookies.set(guidStorageKey, guid, { path: '/' })
 
   return response
 }

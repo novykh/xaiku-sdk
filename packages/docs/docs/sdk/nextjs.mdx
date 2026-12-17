@@ -80,7 +80,7 @@ The server entry point (`@xaiku/nextjs/server`) provides utilities for React Ser
 
 ### `XaikuProvider` (Server)
 
-An async React Server Component that initializes the SDK on the server, fetches experiments, and passes them to the client-side provider. This eliminates the loading flash that occurs when experiments are fetched client-side.
+An async React Server Component that initializes the SDK on the server, fetches experiments, selects the visitor's variants and passes that selection to the client-side provider. `<Text>` and `useText` render the selected variant's text on the server, so the HTML holds the assigned copy and the browser does not switch text after hydration.
 
 ```jsx
 // app/layout.js
@@ -111,15 +111,18 @@ export default function RootLayout({ children }) {
 
 **Behavior:**
 
-1. Reads the GUID from cookies (using the `__xaiku__guid__` cookie key).
+1. Reads the GUID from cookies (using the `__xaiku__guid__` cookie key). A `guid` prop wins over the cookie. Without both, `userId` is used.
 2. Reads the variants the visitor already saw from the `xaiku_variants` cookie, which the browser SDK writes.
-3. Creates a server SDK instance (or uses the provided `sdk` prop). A provided `sdk` does not get the cookie's variants.
+3. Creates a server SDK instance with the server `makeSdk`, which does steps 1 and 2 (or uses the provided `sdk` prop). A provided `sdk` does not get the cookie's variants.
 4. Fetches experiments on the server via `sdk.getExperiments()`. A returning visitor keeps their variant while it is still served.
-5. Renders the client-side `XaikuProvider` with `experiments` and `guid` pre-populated, avoiding a client-side fetch. It also passes `variantsCookie`, so the browser writes the `xaiku_variants` cookie that step 2 reads.
+5. Renders the client-side `XaikuProvider` with the selected `variants` and the `guid`, avoiding a client-side fetch. The selected variant and the control of each experiment are sent to the browser. The other variants are not. It also passes `variantsCookie`, so the browser writes the `xaiku_variants` cookie that step 2 reads.
+6. If no variant could be selected on the server, the browser SDK fetches experiments itself.
+
+Every visitor, human or automated, is assigned a variant the same way: by these two cookies. The `xaiku_test` cookie turns on test mode. The provider reads nothing about who the visitor is: no user agent, no bot detection. A client that keeps no cookies gets a new GUID and a newly drawn variant on every request.
 
 ### `xaikuMiddleware`
 
-An async middleware function that ensures a GUID cookie is set for every request. Use it in your Next.js middleware to establish visitor identity before any page renders.
+An async middleware function that ensures a GUID cookie is set for every request. Use it in your Next.js middleware to establish visitor identity before any page renders. The cookie is set on the response, so the browser stores it and the page render of the same request reads it.
 
 ```js
 // middleware.js
@@ -163,9 +166,11 @@ An async factory function for creating a server-side SDK instance. Built on [@xa
 ```js
 import makeSdk from '@xaiku/nextjs/server';
 
-const sdk = await makeSdk({ pkey: 'pk_your_public_key', guid: 'user-guid' });
+const sdk = await makeSdk({ pkey: 'pk_your_public_key' });
 const experiments = await sdk.getExperiments();
 ```
+
+Inside a request it reads the visitor's GUID cookie and `xaiku_variants` cookie, so it selects the variant the server provider rendered for that visitor.
 
 **Signature:**
 
@@ -182,6 +187,9 @@ makeSdk(options?: object): Promise<SDKInstance>
 | `frameworkVersion` | Detected from `next/package.json` | Next.js version. |
 | `skipClient` | `true` | Skips client creation (not needed server-side). |
 | `skipExperiments` | `true` | Skips automatic experiment fetching during init (experiments are fetched explicitly). |
+| `guid` | `__xaiku__guid__` cookie, then `userId` | The visitor's GUID. A `guid` you pass wins. |
+| `selectedVariantIds` | `xaiku_variants` cookie | The variants the visitor already saw. A value you pass wins. |
+| `testMode` | `xaiku_test` cookie | Test mode. A value you pass wins. |
 
 All other options are forwarded to [@xaiku/node](/docs/sdk/node).
 

@@ -1,8 +1,14 @@
-let attributes = {}
+import isBrowser from '~/isBrowser'
+
+const pageAttributes = {}
 
 export const name = Symbol('XAIKU@memory')
 
+// A page belongs to one visitor, so its stores share what they hold.
+// A server answers many visitors from one process, so there every store starts empty.
 export default () => {
+  const attributes = isBrowser() ? pageAttributes : {}
+
   const store = {
     name,
     supported: true,

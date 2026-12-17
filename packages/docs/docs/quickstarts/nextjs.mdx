@@ -105,7 +105,7 @@ export default function Page() {
 | `@xaiku/nextjs` | Client | Re-exports all `@xaiku/react` components + Next.js SDK factory |
 | `@xaiku/nextjs/server` | Server | Server-side provider, middleware, and SDK factory using `@xaiku/node` |
 
-The server provider fetches variants at request time and passes them to the client provider, avoiding a client-side fetch waterfall.
+The server provider selects the visitor's variants at request time and passes them to the client provider. The server HTML holds the variant text, and the browser shows the same text from its first render. Every visitor, human or automated, is assigned a variant the same way.
 
 ## Next steps
 

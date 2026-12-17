@@ -85,6 +85,8 @@ The root provider that initializes the SDK and makes it available to all child c
 
 The SDK is initialized inside a `useEffect` to ensure it only runs in the browser. If an `sdk` prop is provided, it is used directly without creating a new instance.
 
+Until the SDK exists, `<Text>` and `useText` read the `variants` prop, if one was given. That covers a server render and the first render in the browser. The Next.js server provider passes it for you. Without it, both render the fallback.
+
 ### `Experiment`
 
 Scopes child components to a specific experiment ID via context, eliminating the need to pass `experimentId` to every `Text` component or tracking hook.
@@ -133,7 +135,7 @@ Renders variant text for a given experiment and part. Automatically tracks a vie
 |---|---|---|---|
 | `id` | `string` | Yes | Part ID within the experiment variant. |
 | `experimentId` | `string` | No | Experiment ID. Falls back to the nearest `Experiment` context. |
-| `fallback` | `ReactNode` | No | Content to display before variants load or if no variant text is found. |
+| `fallback` | `ReactNode` | No | Content to display before variants load or if no variant text is found. When the provider is given `variants`, as the Next.js server provider does, the variant text is rendered from the first render, on the server too. |
 | `control` | `boolean` | No | When `true`, renders the control variant instead of the selected variant. |
 | `children` | `string \| function \| ReactElement` | No | Determines rendering behavior (see below). |
 
