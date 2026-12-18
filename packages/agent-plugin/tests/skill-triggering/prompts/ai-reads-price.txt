@@ -1,0 +1,2 @@
+# expect: reading-ai-reads
+Before I launch my pricing page test: will ChatGPT get my price right when it describes each version?

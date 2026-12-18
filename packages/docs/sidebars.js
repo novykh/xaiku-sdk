@@ -18,6 +18,7 @@ const sidebars = {
         'guides/architecture',
         'guides/server-side',
         'guides/test-mode',
+        'guides/ai-reads',
       ],
     },
     {

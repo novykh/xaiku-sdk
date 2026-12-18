@@ -41,7 +41,8 @@ If the tool returns `needs_more_variants`, tell the user there are not enough ve
 |---|---|
 | "The top variant will definitely win" | No — forecast is a prediction. Real traffic is truth. |
 | "Let me estimate scores for variants not in the approved set" | No — forecast only scores approved variants. Approve first, then forecast. |
+| "The forecast and AI reads say the same thing" | Keep them apart. The forecast is a prediction of how people respond. AI reads (`reading-ai-reads`) are what AI models said back about the copy. Never fold one into the other, and never turn AI reads into a score. |
 
 ## Next likely skill
 
-`going-live`, or back to `editing-phrases` to refine based on the forecast.
+`going-live`, or back to `editing-phrases` to refine based on the forecast. If the user asks how AI models will describe the copy, use `reading-ai-reads`.

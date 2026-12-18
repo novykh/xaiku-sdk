@@ -36,6 +36,36 @@ xaiku is being submitted to ChatGPT's plugin directory. `xaiku-chatgpt.zip` on t
 
 Nothing else is fetched or sent. See [xaiku's privacy policy](https://xaiku.com/privacy-policy).
 
+## AI reads
+
+AI reads show what AI models take away from your copy before you launch. Ask your assistant "how will AI describe my pricing headline?" and it runs them.
+
+A few AI models each read a version several times and answer one question: "What is this and why would I want it?" Another model checks each answer against each phrase of the copy. A phrase survived, was dropped, or was misstated. You get counts, and the model's own words for every read that got something wrong.
+
+```
+You:       Will AI get my price right on these two versions?
+Assistant: 2 models read each version 5 times, 10 reads each. They saw only the copy.
+           Control: nothing misstated in 10 reads.
+           #1: 2 of 10 reads got "from $9 a month" wrong. One said "$9 a year".
+               9 of 10 reads left out "Cancel anytime".
+           The price misreading was not seen in the control's 10 reads.
+           With 10 reads that may be chance.
+           Want to rewrite that phrase in #1 and run the reads again?
+```
+
+What to know:
+
+- The tool is `xaiku_machine_read_variants`. The guide is `reading-ai-reads`.
+- It reads the control and the approved versions, up to 5 in one run. A run counts as one AI action and replaces the saved AI reads.
+- AI reads come with the Starter plan.
+- The numbers are counts, like "2 of 10 reads". There is no score, no percentage and no rank, and no version "wins" on AI reads.
+- The models see only the copy, not your page. They are API models, not the assistant apps.
+- 10 reads is a small sample. Small gaps mean nothing, and the counts can change if you run it again.
+- The checker and the grouping of misreadings are models too. They can be wrong.
+- It is checked against your copy, not against facts.
+- It is not what people did. Real traffic shows that.
+- xaiku treats every reader the same way. It never shows AI visitors different copy than people.
+
 ## Use it
 
 Tell your assistant what you want to test, for example "help me test a headline for my sale email".

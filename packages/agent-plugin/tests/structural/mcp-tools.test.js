@@ -38,6 +38,7 @@ const EXPECTED_TOOLS = new Set([
   'xaiku_rewrite_gene_type',
   'xaiku_apply_phrase',
   'xaiku_forecast_variants',
+  'xaiku_machine_read_variants',
   'xaiku_get_analytics',
   'xaiku_get_readiness',
   'xaiku_get_sdk_snippet',

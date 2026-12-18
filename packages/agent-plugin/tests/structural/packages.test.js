@@ -53,13 +53,13 @@ describe('built packages', () => {
     ['chatgpt', () => result.chatgptDir],
   ])('%s package holds every guide byte-identical to the source', (_name, getDir) => {
     const dir = getDir()
-    expect(sourceSkills).toHaveLength(15)
+    expect(sourceSkills).toHaveLength(16)
     sourceSkills.forEach(skill => {
       const built = fs.readFileSync(path.join(dir, 'skills', skill, 'SKILL.md'))
       const source = fs.readFileSync(path.join(SKILLS_DIR, skill, 'SKILL.md'))
       expect(built.equals(source)).toBe(true)
     })
-    expect(fs.readdirSync(path.join(dir, 'skills'))).toHaveLength(15)
+    expect(fs.readdirSync(path.join(dir, 'skills'))).toHaveLength(16)
   })
 
   test.each([

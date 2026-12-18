@@ -21,6 +21,7 @@ xaiku runs A/B tests on copy. The user describes what they want to test (a headl
 |---|---|
 | "I can write better variants myself" | No. Call `xaiku_generate_variants`, unless the user explicitly asks to use their own text (then `xaiku_create_variant`). The user loses phrase analysis, emotions, gene types, and forecast if you don't. |
 | "I'll estimate which is stronger" | No. Call `xaiku_forecast_variants`. Never guess a score. |
+| "I'll say how AI will describe this copy" | No. Call `xaiku_machine_read_variants` (`reading-ai-reads`). Never guess what a model would say, and report its counts as counts ("2 of 10 reads"), never as a score. |
 | "Let me help them polish the copy outside xaiku" | Inside a xaiku experiment, no. Every change to an experiment's copy should go through xaiku's editing tools (phrase tools, or `xaiku_set_field_text` then `xaiku_analyze_variant` for a whole field) so emotion/gene-type data stays intact. |
 | "This is a simple headline, I can just write it" | Wrong. Even a single headline should be an experiment with 2+ variants. |
 
@@ -51,6 +52,8 @@ digraph routing {
   "Not configured?" -> "configuring-the-experiment" [label="yes"];
   "Not configured?" -> "reading-the-forecast" [label="no, fine to forecast"];
   "reading-the-forecast" -> "Not live?";
+  "Not configured?" -> "reading-ai-reads" [label="no, user asks what AI models take away from the copy"];
+  "reading-ai-reads" -> "Not live?";
   "Not live?" -> "going-live" [label="yes, user wants to launch"];
   "Not live?" -> "Has results?" [label="no"];
   "Has results?" -> "reading-results" [label="yes"];
@@ -66,6 +69,7 @@ digraph routing {
 | Channel is Google/Meta Ads, email, social, push, SMS | `publishing-manually`. |
 | Channel is website, app, landing page | `integrating-the-sdk`. With no access to the site's code, use its developer handoff. |
 | User pastes an existing draft | `creating-an-experiment` with the draft as seed, then `generating-variants`. |
+| User asks "how will AI describe this?", "will ChatGPT get my price right?" | `reading-ai-reads`. It needs a control or an approved version. |
 | User says "my last test…" or "how is my test doing" | Find it with `xaiku_list_experiments(orgId)` first, then `reading-results` or `iterating-on-an-experiment`. |
 
 ## Entry-point shortcuts
@@ -88,6 +92,7 @@ digraph routing {
 | `editing-phrases` | Revise / shift emotion / rewrite gene type on a specific phrase. |
 | `configuring-the-experiment` | Metric, baseline, MDE, weekly traffic, readiness. |
 | `reading-the-forecast` | 5-dim scoring, leaderboard, compare. |
+| `reading-ai-reads` | AI reads: what AI models said back about each version's copy. Counts, never a score. |
 | `going-live` | Pre-flight gate, then branch SDK or manual. |
 | `integrating-the-sdk` | Dev path: framework snippets, test mode, connection check. |
 | `publishing-manually` | Maya path: per-variant text to paste into ads or email. |
@@ -105,6 +110,8 @@ digraph routing {
 | `The Starter plan includes 1 voice profile. Upgrade to create more.` (a voice limit) | Tell the user plainly. Archived voices don't count, so offer to archive a voice the user names (`managing-voices`), or to use an existing voice. Never archive without asking. Mention once that a bigger plan allows more. |
 | `The Free plan includes 1 API key pair. Upgrade to create more.` (an API key limit) | The workspace has keys, but none is set as its default, so a new one cannot be added. Ask the user to set an existing key as the default in the xaiku dashboard, or delete one they no longer use, then call `xaiku_create_public_key` again. Mention once that a bigger plan allows more. |
 | `The Free plan includes 10 AI actions on variants. Upgrade to keep going.` (an AI action limit) | Phrase suggestions are used up for this workspace, and archiving does not give them back. Offer to keep editing by hand (`xaiku_set_field_text`), and mention once that a bigger plan allows more. |
+| `AI reads come with Starter.` | AI reads are not on this workspace's plan. Say so once, and that plans are shown in the xaiku dashboard. Carry on with what the plan has (`reading-ai-reads`). |
+| JSON with `"machineRead":null` and a `reason` | AI reads did not run. `reading-ai-reads` says what to do for each reason. |
 | JSON with `"error":"not_ready"` and `blockers` | Hand the blockers to `configuring-the-experiment`. |
 | A message about a live, approved or archived version | Follow what the message says. On a live experiment, ask the user first, then retry with `confirmLive: true`. |
 | `This experiment changed while the update was being saved, so nothing was saved.` | Someone else changed it at the same moment. Read it again with `xaiku_get_experiment`, then repeat the change once if it is still needed. Do not pass `confirmLive` for this. |
