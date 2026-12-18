@@ -42,6 +42,8 @@ AI reads show what AI models take away from your copy before you launch. Ask you
 
 A few AI models each read a version several times and answer one question: "What is this and why would I want it?" Another model checks each answer against each phrase of the copy. A phrase survived, was dropped, or was misstated. You get counts, and the model's own words for every read that got something wrong.
 
+An example, from a run where each version got 10 reads:
+
 ```
 You:       Will AI get my price right on these two versions?
 Assistant: 2 models read each version 5 times, 10 reads each. They saw only the copy.
@@ -56,11 +58,12 @@ Assistant: 2 models read each version 5 times, 10 reads each. They saw only the 
 What to know:
 
 - The tool is `xaiku_machine_read_variants`. The guide is `reading-ai-reads`.
-- It reads the control and the approved versions, up to 5 in one run. A run counts as one AI action and replaces the saved AI reads.
+- It reads the control and the approved versions, up to 5 in one run. A run counts as one AI action and replaces the whole saved run, also for versions it did not read this time.
+- A saved run says which versions were edited since. The assistant tells you, and offers to read again before quoting old counts.
 - AI reads come with the Starter plan.
-- The numbers are counts, like "2 of 10 reads". There is no score, no percentage and no rank, and no version "wins" on AI reads.
+- The numbers are counts of reads, like "2 of 10 reads" when a version got 10. There is no score, no percentage and no rank, and no version "wins" on AI reads.
 - The models see only the copy, not your page. They are API models, not the assistant apps.
-- 10 reads is a small sample. Small gaps mean nothing, and the counts can change if you run it again.
+- A run is a small sample: 10 reads per version in the example. Small gaps mean nothing, and the counts can change if you run it again.
 - The checker and the grouping of misreadings are models too. They can be wrong.
 - It is checked against your copy, not against facts.
 - It is not what people did. Real traffic shows that.
