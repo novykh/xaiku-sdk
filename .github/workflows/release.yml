@@ -80,7 +80,7 @@ jobs:
           # If this step fails, rerun it for this version with the "Attach assistant packages" workflow.
           bash packages/agent-plugin/scripts/attach-release-assets.sh "$version"
 
-  # Changesets prerelease mode: a branch that has .changeset/pre.json and versions already bumped by "pnpm run version".
+  # Changesets prerelease mode: a branch that has .changeset/pre.json and versions already bumped by "changeset version".
   # Run this workflow by hand on that branch to publish them. Changesets takes the npm tag from pre.json, so "latest"
   # never moves. It lives in this file because npm trusted publishing is tied to the workflow that publishes.
   prerelease:
