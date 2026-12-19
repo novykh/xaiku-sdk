@@ -7,5 +7,6 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [],
+  "snapshot": { "useCalculatedVersion": true },
   "commit": ["@changesets/cli/commit", { "skipCI": false }]
 }

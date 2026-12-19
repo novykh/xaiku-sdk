@@ -80,7 +80,7 @@ jobs:
           # If this step fails, rerun it for this version with the "Attach assistant packages" workflow.
           bash packages/agent-plugin/scripts/attach-release-assets.sh "$version"
 
-  # Run this workflow by hand on a branch to publish its pending changesets as 0.0.0-dev-<timestamp> under the "dev"
+  # Run this workflow by hand on a branch to publish its pending changesets as <next version>-dev-<timestamp> under the "dev"
   # npm tag. "latest" never moves, no git tag is made and nothing is committed. It lives in this file because npm
   # trusted publishing is tied to the workflow that publishes.
   dev-release:
