@@ -1,0 +1,24 @@
+{
+  "mode": "pre",
+  "tag": "dev",
+  "initialVersions": {
+    "@xaiku/agent-plugin": "0.2.0",
+    "@xaiku/babel-config": "0.0.5",
+    "@xaiku/browser": "1.1.3",
+    "@xaiku/core": "1.0.4",
+    "@xaiku/docs": "1.0.0",
+    "@xaiku/eslint-config": "0.0.5",
+    "@xaiku/mcp": "0.1.1",
+    "@xaiku/nextjs": "1.2.2",
+    "@xaiku/node": "1.0.4",
+    "@xaiku/prettier-config": "0.0.4",
+    "@xaiku/react": "1.2.1",
+    "@xaiku/shared": "1.3.0"
+  },
+  "changesets": [
+    "ai-reads-skill",
+    "browser-attributes-and-webdriver",
+    "server-memory-per-instance",
+    "variant-in-server-html"
+  ]
+}
