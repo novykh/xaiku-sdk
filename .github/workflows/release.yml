@@ -80,11 +80,11 @@ jobs:
           # If this step fails, rerun it for this version with the "Attach assistant packages" workflow.
           bash packages/agent-plugin/scripts/attach-release-assets.sh "$version"
 
-  # Run this workflow by hand on a branch to publish its pending changesets as <next version>-dev-<timestamp> under the "dev"
-  # npm tag. "latest" never moves, no git tag is made and nothing is committed. It lives in this file because npm
-  # trusted publishing is tied to the workflow that publishes.
-  dev-release:
-    name: Dev release
+  # Changesets prerelease mode: a branch that has .changeset/pre.json and versions already bumped by "pnpm run version".
+  # Run this workflow by hand on that branch to publish them. Changesets takes the npm tag from pre.json, so "latest"
+  # never moves. It lives in this file because npm trusted publishing is tied to the workflow that publishes.
+  prerelease:
+    name: Prerelease
     if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: release
@@ -111,10 +111,7 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Version the pending changesets as a dev snapshot
-        run: pnpm changeset version --snapshot dev
-
-      - name: Publish under the dev tag
-        run: pnpm changeset publish --tag dev --no-git-tag
+      - name: Publish the prerelease versions
+        run: pnpm run release
         env:
           NPM_CONFIG_PROVENANCE: true
