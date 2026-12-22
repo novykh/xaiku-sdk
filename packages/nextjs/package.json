@@ -38,7 +38,8 @@
   },
   "dependencies": {
     "@xaiku/node": "workspace:*",
-    "@xaiku/react": "workspace:*"
+    "@xaiku/react": "workspace:*",
+    "@xaiku/shared": "workspace:*"
   },
   "peerDependencies": {
     "next": "catalog:peers",

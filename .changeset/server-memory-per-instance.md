@@ -21,6 +21,7 @@ Now each SDK instance on a server keeps its own data. Each request gets its own 
 What else changes:
 
 - `@xaiku/node`: create one instance per request and pass that visitor's `guid`. An instance no longer picks up the id or the variants of an earlier instance.
+- `@xaiku/node`: `sdk.destroy()` no longer throws, and it removes the process listeners the instance added.
 - When a fetch of experiments fails, a server instance no longer falls back to experiments that another instance fetched.
 - Runtimes with no `document` that are not servers, such as web workers and React Native, now keep memory storage per instance too. Pass `guid`, or use a custom store, to keep one id across instances there.
 - In a browser page nothing changes. Memory storage is still shared within the page, which belongs to one visitor.

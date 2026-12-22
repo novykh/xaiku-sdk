@@ -129,5 +129,7 @@ describe('server XaikuProvider', () => {
 
     expect(html).toContain('Original headline')
     expect(props.skipExperiments).toBe(false)
+    // An empty set would replace the variant the browser already keeps for this visitor.
+    expect(props.variants).toBeUndefined()
   })
 })

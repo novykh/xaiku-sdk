@@ -30,7 +30,7 @@ const Provider = async ({
       userId={userId}
       pkey={pkey}
       guid={sdk?.guid}
-      variants={variants}
+      variants={hasVariants ? variants : undefined}
       skipExperiments={hasVariants}
       variantsCookie
     >

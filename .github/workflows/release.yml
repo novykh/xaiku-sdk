@@ -111,6 +111,10 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
+      # Without prerelease mode "changeset publish" would move "latest".
+      - name: Check that the branch is in prerelease mode
+        run: jq -e '.mode == "pre" and .tag != "latest"' .changeset/pre.json
+
       - name: Publish the prerelease versions
         run: pnpm run release
         env:

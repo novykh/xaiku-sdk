@@ -365,6 +365,9 @@ importers:
       '@xaiku/react':
         specifier: workspace:*
         version: link:../react
+      '@xaiku/shared':
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       '@babel/cli':
         specifier: 'catalog:'
