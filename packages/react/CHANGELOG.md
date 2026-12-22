@@ -1,5 +1,13 @@
 # @xaiku/react
 
+## 1.2.2
+
+### Patch Changes
+
+- 7218889: The assistant guides say what to do when a plan has no forecasts, the plugin README covers Codex, and the package READMEs only show what the packages export.
+- Updated dependencies [7218889]
+  - @xaiku/browser@1.1.4
+
 ## 1.2.1
 
 ### Patch Changes

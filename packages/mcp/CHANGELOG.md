@@ -1,5 +1,11 @@
 # @xaiku/mcp
 
+## 0.1.2
+
+### Patch Changes
+
+- 7218889: The assistant guides say what to do when a plan has no forecasts, the plugin README covers Codex, and the package READMEs only show what the packages export.
+
 ## 0.1.1
 
 ### Patch Changes
