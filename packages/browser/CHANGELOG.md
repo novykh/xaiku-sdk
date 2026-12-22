@@ -1,5 +1,11 @@
 # @xaiku/browser
 
+## 1.1.4
+
+### Patch Changes
+
+- 7218889: The assistant guides say what to do when a plan has no forecasts, the plugin README covers Codex, and the package READMEs only show what the packages export.
+
 ## 1.1.3
 
 ### Patch Changes
