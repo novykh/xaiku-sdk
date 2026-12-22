@@ -8,7 +8,11 @@ import TabItem from '@theme/TabItem'
 
 # Node.js Quickstart
 
-Use Xaiku on the server to fetch variants and track events from backend code.
+Use Xaiku on the server to read the version a visitor should see.
+
+:::note
+`@xaiku/node` only reads versions. It records no views and no conversions. Record them in the browser with `@xaiku/browser`, `@xaiku/react` or `@xaiku/nextjs`.
+:::
 
 ## Prerequisites
 
@@ -62,7 +66,7 @@ const sdk = await xaiku({
 | `pkey` | `string` | — | Your public key (required). |
 | `experimentIds` | `string[]` | `[]` | Experiment IDs to fetch variants for. |
 | `store` | `object` | `{ name: 'memory' }` | Storage backend. Always `memory` on the server. |
-| `onReport` | `function` | `null` | Callback with event buffer on flush. |
+| `guid` | `string` | — | The visitor's ID. Pass the same value for the same visitor so they keep their version. |
 
 ## Next steps
 

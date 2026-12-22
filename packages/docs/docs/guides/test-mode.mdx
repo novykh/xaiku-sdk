@@ -15,7 +15,16 @@ Set the `xaiku_test` flag in `localStorage`:
 localStorage.setItem('xaiku_test', 'true')
 ```
 
-Test mode is now active for all Xaiku SDK instances on this origin.
+Reload the page. Test mode is then on for this browser on this origin.
+
+You can also switch it from code. This sets the flag and the `xaiku_test` cookie that a Next.js server reads:
+
+```js
+import { setTestMode } from '@xaiku/shared'
+
+setTestMode(true)
+setTestMode(false)
+```
 
 ## Disabling test mode
 
@@ -33,7 +42,7 @@ localStorage.setItem('xaiku_test', 'false')
 
 ## What test mode does
 
-When `isTestMode()` returns `true`, two things happen:
+When test mode is on, two things happen:
 
 ### 1. Experiment fetching bypasses the live gate
 
@@ -45,14 +54,14 @@ Every event flushed by the tracking module includes a `test: true` field in its 
 
 ## How detection works
 
-The SDK checks test mode by reading from `localStorage`:
+The browser SDK reads the flag once, when it starts:
 
 ```js
 typeof localStorage !== 'undefined'
   && localStorage.getItem('xaiku_test') === 'true'
 ```
 
-The check is wrapped in a `try/catch` so it returns `false` in environments where `localStorage` is unavailable (server-side, web workers, etc.). The check runs on every experiment fetch and every event flush, so toggling the flag takes effect immediately without reinitializing the SDK.
+Reload the page after you change the flag. When it starts, the SDK also copies the flag into the `xaiku_test` cookie.
 
 ## Browser DevTools workflow
 
@@ -67,9 +76,8 @@ A typical testing workflow:
 
 ## Server-side considerations
 
-Test mode relies on `localStorage`, which is only available in browser environments. On the server (`@xaiku/node`, `@xaiku/nextjs/server`), `isTestMode()` always returns `false`.
-
-To test variants server-side, pass draft experiment data directly through the SDK options rather than relying on the test mode flag.
+- **`@xaiku/nextjs/server`** reads the `xaiku_test` cookie, so the server and the browser agree. The browser SDK writes that cookie when it starts, so the server follows from the next page load. You can also pass `testMode` yourself.
+- **`@xaiku/node`** doesn't read cookies. Pass `testMode: true` in the options.
 
 ## Next steps
 

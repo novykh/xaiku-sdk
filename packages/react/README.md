@@ -18,7 +18,7 @@ import { XaikuProvider, Text } from '@xaiku/react'
 
 function App() {
   return (
-    <XaikuProvider apiUrl="https://api.xaiku.com" pkey="your-public-key">
+    <XaikuProvider pkey="pk_your_public_key">
       <Text experimentId="homepage-hero" id="headline" fallback="Welcome!">
         {(text) => <h1>{text}</h1>}
       </Text>
@@ -34,7 +34,6 @@ Provides SDK context to child components.
 
 ```jsx
 <XaikuProvider 
-  apiUrl="https://api.xaiku.com"
   pkey="your-public-key"
   experimentIds={["experiment-1", "experiment-2"]}
 >
@@ -125,48 +124,40 @@ function CheckoutButton() {
 
 ## Complete Example
 
+The tracking hooks need the provider above them, so call them in a component inside `XaikuProvider`.
+
 ```jsx
-import React from 'react'
 import { XaikuProvider, Experiment, Text, useTrackClick, useTrackConversion } from '@xaiku/react'
 
-function HomePage() {
-  const trackCTAClick = useTrackClick({ experimentId: "homepage", partId: "hero-cta" })
-  const trackSignup = useTrackConversion({ experimentId: "homepage", partId: "signup" })
+const experimentId = 'your_experiment_id'
 
-  const handleSignup = () => {
-    // Handle signup logic...
-    trackSignup() // Track conversion
+const Hero = ({ onSignup }) => {
+  const trackClick = useTrackClick({ experimentId, partId: 'cta' })
+  const trackSignup = useTrackConversion({ experimentId })
+
+  const handleClick = async () => {
+    trackClick()
+    await onSignup()
+    trackSignup()
   }
 
   return (
-    <XaikuProvider pkey="your-public-key">
-      <Experiment id="homepage">
-        {/* Automatic view tracking */}
-        <Text id="headline" fallback="Welcome to our platform">
-          {(text) => <h1>{text}</h1>}
-        </Text>
-        
-        <Text id="subtitle" fallback="Get started today">
-          {(text) => <p>{text}</p>}
-        </Text>
-        
-        {/* Manual click tracking */}
-        <Text id="cta-text" fallback="Sign Up">
-          {(text) => (
-            <button 
-              onClick={() => {
-                trackCTAClick()
-                handleSignup()
-              }}
-            >
-              {text}
-            </button>
-          )}
-        </Text>
-      </Experiment>
-    </XaikuProvider>
+    <Experiment id={experimentId}>
+      <Text id="headline" fallback="Your current headline">
+        {text => <h1>{text}</h1>}
+      </Text>
+      <Text id="cta" fallback="Sign up">
+        {text => <button onClick={handleClick}>{text}</button>}
+      </Text>
+    </Experiment>
   )
 }
+
+const App = ({ onSignup }) => (
+  <XaikuProvider pkey="pk_your_public_key">
+    <Hero onSignup={onSignup} />
+  </XaikuProvider>
+)
 ```
 
 ## Features
@@ -197,21 +188,13 @@ pnpm lint
 
 ### Components
 - `XaikuProvider` - SDK context provider
+- `XaikuContext` - React context that holds the SDK instance
 - `Text` - A/B test variant display with automatic tracking
 - `Experiment` - Experiment context wrapper
 
 ### Hooks
-- `useSdk()` - Access SDK instance
 - `useExperimentId()` - Get current experiment context
 - `useText(experimentId, id, fallback, control)` - Get variant text
 - `useTrackView(options)` - Track impressions
 - `useTrackClick(options)` - Track clicks
 - `useTrackConversion(options)` - Track conversions
-
-## TypeScript Support
-
-Type definitions are included:
-
-```typescript
-import type { XaikuProviderProps, TextProps } from '@xaiku/react'
-```
