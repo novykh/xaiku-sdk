@@ -1,0 +1,47 @@
+---
+title: AI Assistants
+sidebar_label: AI Assistants
+---
+
+# AI Assistants
+
+Run a copy test by asking for it. Your assistant creates the experiment, writes the versions, launches the test and reads the results, all through your Xaiku account.
+
+## Claude Code
+
+```bash
+claude plugin marketplace add novykh/xaiku-sdk
+claude plugin install xaiku@xaiku
+```
+
+Open Claude Code, run `/mcp`, pick xaiku and sign in.
+
+## Claude app
+
+Open Customize, Connectors, add a custom connector with the URL `https://mcp.xaiku.com`, then press Connect and sign in.
+
+## Codex
+
+```bash
+codex plugin marketplace add novykh/xaiku-sdk
+codex plugin add xaiku@xaiku
+codex mcp login xaiku
+```
+
+For the connection without the guides, replace the first two commands with `codex mcp add xaiku --url https://mcp.xaiku.com`.
+
+## Try it
+
+- "Test my homepage headline with xaiku."
+- "Add the snippet to my site."
+- "How is my test doing?"
+- "Promote the winner."
+
+A test on your site needs an SDK snippet in your code. An assistant that can edit your code can add it. See the [quickstarts](/docs/quickstarts/react).
+
+On a live test, Xaiku tells your assistant to ask you before it promotes a winner or changes the copy.
+
+## Good to know
+
+- **Results** come from tests that run on your site through an SDK. Numbers from ads and email can't be imported yet.
+- **Forecasts** start on the Starter plan.

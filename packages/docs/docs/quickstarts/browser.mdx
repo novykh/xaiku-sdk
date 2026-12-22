@@ -63,16 +63,31 @@ const sdk = xaiku({
 | `onReport` | `function` | `null` | Callback called with event buffer on each flush. |
 | `skipPageMeasures` | `boolean` | `false` | Browser SDKs only. Set `true` to stop the SDK measuring time on page, scroll depth and load time per experiment by itself. |
 
-## 3. Track your first event
+## 3. Show the copy and count the view
+
+Versions are ready once the experiments have arrived. `getVariantText` returns `null` when the experiment isn't running, so give your own text with `??`.
 
 ```js
-const { events } = sdk.track
+const experimentId = 'your_experiment_id'
 
-events.trackView()
+sdk.on('experiments:fetched', () => {
+  document.querySelector('h1').textContent =
+    sdk.getVariantText(experimentId, 'headline') ?? 'Your current headline'
 
-events.trackClick({ label: 'signup-button' })
+  sdk.track.events.trackView({ experimentId })
+})
+```
 
-events.trackConversion({ value: 49.99 })
+`trackView` needs the `experimentId`. Without it, nothing is sent.
+
+## 4. Mark the conversion
+
+Call this where the visitor does what you want:
+
+```js
+document.querySelector('#signup').addEventListener('click', () => {
+  sdk.track.events.trackConversion({ experimentId })
+})
 ```
 
 ## Next steps

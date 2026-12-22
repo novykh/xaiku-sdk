@@ -17,7 +17,6 @@ import xaikuBrowser from '@xaiku/browser'
 
 // Initialize SDK
 const sdk = xaikuBrowser({
-  apiUrl: 'https://api.xaiku.com',
   pkey: 'your-public-key'
 })
 
@@ -150,111 +149,6 @@ From `@xaiku/browser` 1.1.3 (`@xaiku/react` 1.2.1, `@xaiku/nextjs` 1.2.2; the ch
 </html>
 ```
 
-### E-commerce Product Page
-
-```javascript
-import xaikuBrowser from '@xaiku/browser'
-
-// Initialize for e-commerce
-const sdk = xaikuBrowser({
-  pkey: 'ecommerce-key'
-})
-
-// Update product page content
-function updateProductPage(productId) {
-  // Get variant content
-  const productTitle = sdk.getVariantText('product', 'title') ?? 'Amazing Product'
-  const addToCartText = sdk.getVariantText('product', 'add-to-cart') ?? 'Add to Cart'
-  const buyNowText = sdk.getVariantText('product', 'buy-now') ?? 'Buy Now'
-
-  // Update DOM
-  document.querySelector('.product-title').textContent = productTitle
-  document.querySelector('.add-to-cart-btn').textContent = addToCartText
-  document.querySelector('.buy-now-btn').textContent = buyNowText
-
-  // Track product view
-  sdk.track.events.trackView({ experimentId: 'product', productId })
-
-  // Track add to cart
-  document.querySelector('.add-to-cart-btn').addEventListener('click', () => {
-    sdk.track.events.trackClick({
-      experimentId: 'product',
-      partId: 'add-to-cart',
-      productId
-    })
-    // Add to cart logic...
-  })
-
-  // Track purchase conversion
-  document.querySelector('.buy-now-btn').addEventListener('click', () => {
-    sdk.track.events.trackConversion({
-      experimentId: 'product',
-      partId: 'purchase',
-      productId,
-      value: getProductPrice(productId)
-    })
-    // Purchase logic...
-  })
-}
-```
-
-### Multi-page Application
-
-```javascript
-import xaikuBrowser from '@xaiku/browser'
-
-const sdk = xaikuBrowser({
-  pkey: 'your-public-key'
-})
-
-// Update page content based on route
-function updatePageContent(route) {
-  switch (route) {
-    case '/':
-      updateHomePage()
-      break
-    case '/products':
-      updateProductsPage()
-      break
-    case '/about':
-      updateAboutPage()
-      break
-  }
-}
-
-function updateHomePage() {
-  // Hero section variants
-  const heroHeadline = sdk.getVariantText('homepage', 'hero-headline') ?? 'Welcome to Our Platform'
-  const heroSubtext = sdk.getVariantText('homepage', 'hero-subtext') ?? 'The best solution for your needs'
-
-  document.querySelector('#hero h1').textContent = heroHeadline
-  document.querySelector('#hero p').textContent = heroSubtext
-
-  // Track page view
-  sdk.track.events.trackView({ experimentId: 'homepage' })
-}
-
-function updateProductsPage() {
-  // Product listing variants
-  const listingTitle = sdk.getVariantText('products', 'listing-title') ?? 'Our Products'
-  const filterText = sdk.getVariantText('products', 'filter-label') ?? 'Filter by category'
-
-  document.querySelector('#products h1').textContent = listingTitle
-  document.querySelector('.filter-label').textContent = filterText
-
-  // Track page view
-  sdk.track.events.trackView({ experimentId: 'products' })
-}
-
-// Handle navigation
-window.addEventListener('popstate', () => {
-  updatePageContent(window.location.pathname)
-})
-
-// Initial page load
-updatePageContent(window.location.pathname)
-```
-
 ## API Reference
 
 ### SDK Initialization
@@ -264,7 +158,7 @@ const sdk = xaikuBrowser(options)
 
 **Options:**
 - `pkey` (string) - Your public API key
-- `apiUrl` (string) - API endpoint URL (optional)
+- `proxyApiUrl` (string) - Your own URL, when you proxy requests to Xaiku (optional)
 - `experimentIds` (array) - Pre-load specific experiments (optional)
 
 ### Variant Text
@@ -305,8 +199,8 @@ const variant = sdk.getVariant('experiment-id')
 // Get specific variant ID
 const variantId = sdk.getVariantId('experiment-id')
 
-// Check if user is in control group
-const isControl = sdk.isControl('experiment-id')
+// Get the control version, whichever version was selected
+const control = sdk.getVariant('experiment-id', { control: true })
 
 // Manually flush tracking events
 sdk.track.flush()
@@ -317,7 +211,7 @@ sdk.destroy()
 
 ## Features
 
-- **Automatic tracking** - Views tracked when getting variant text
+- **Views** - You call `trackView` once the copy is on the page
 - **Fallback handling** - Graceful degradation when variants fail
 - **Lightweight** - Minimal bundle size and performance impact
 - **Framework agnostic** - Works with any JavaScript application

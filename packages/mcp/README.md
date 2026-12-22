@@ -1,24 +1,12 @@
 # @xaiku/mcp
 
-Model Context Protocol stdio bridge for [Xaiku](https://xaiku.com). Proxies stdio ⇄ `https://mcp.xaiku.com` via `mcp-remote`.
+A local bridge to Xaiku's hosted connection for AI assistants, `https://mcp.xaiku.com`. It runs `mcp-remote`.
 
-## Install
+**Signing in through this bridge doesn't work right now.** Xaiku's sign-in doesn't support the client registration that `mcp-remote` asks for, so it stops with `does not support dynamic client registration`.
 
-```bash
-npx -y @xaiku/mcp
-```
+Connect your assistant straight to `https://mcp.xaiku.com` instead:
 
-## Configure in Claude Desktop
+- **Claude app:** open Customize, Connectors, and add a custom connector with that URL.
+- **Claude Code and Codex:** follow the [plugin README](https://github.com/novykh/xaiku-sdk/blob/main/packages/agent-plugin/README.md).
 
-```json
-{
-  "mcpServers": {
-    "xaiku": {
-      "command": "npx",
-      "args": ["-y", "@xaiku/mcp"]
-    }
-  }
-}
-```
-
-First call opens your browser for OAuth; the token is cached locally by `mcp-remote`.
+Help: [xaiku.com/support](https://xaiku.com/support).

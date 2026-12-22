@@ -20,6 +20,23 @@ Then open Claude Code, run `/mcp`, pick xaiku and sign in.
 
 Marketers can follow [xaiku.com/assistants](https://xaiku.com/assistants). Help: [xaiku.com/support](https://xaiku.com/support).
 
+## Codex
+
+Run these three commands in a terminal. The last one signs you in.
+
+```
+codex plugin marketplace add novykh/xaiku-sdk
+codex plugin add xaiku@xaiku
+codex mcp login xaiku
+```
+
+For the connection without the guides:
+
+```
+codex mcp add xaiku --url https://mcp.xaiku.com
+codex mcp login xaiku
+```
+
 ## ChatGPT
 
 xaiku is being submitted to ChatGPT's plugin directory. `xaiku-chatgpt.zip` on the same release is the package being reviewed.
