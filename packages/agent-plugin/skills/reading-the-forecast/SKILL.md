@@ -35,6 +35,10 @@ description: Use when the user wants to know which variant will likely win befor
 
 If the tool returns `needs_more_variants`, tell the user there are not enough versions to compare yet, and offer to add or approve more.
 
+## No forecast on this plan
+
+If the tool says `Forecasts start on Starter.`, say so once and carry on without scores. Never make up scores instead.
+
 ## Red flags
 
 | Thought | Reality |

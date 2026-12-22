@@ -112,12 +112,12 @@ process.on('SIGTERM', () => {
 
 ### Middleware
 
-The middleware reads or creates a GUID cookie and initializes the SDK to validate the key. Place it in your `middleware.js`:
+The middleware reads or creates a GUID cookie and initializes the SDK to validate the key. Place it in your `proxy.js` (`middleware.js` before Next.js 16, with the function named `middleware`):
 
-```js title="middleware.js"
+```js title="proxy.js"
 import { xaikuMiddleware } from '@xaiku/nextjs/server'
 
-export async function middleware(request) {
+export async function proxy(request) {
   return xaikuMiddleware(request)
 }
 ```

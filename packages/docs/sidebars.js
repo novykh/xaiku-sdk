@@ -1,5 +1,6 @@
 const sidebars = {
   docs: [
+    'assistants',
     {
       type: 'category',
       label: 'Quickstarts',

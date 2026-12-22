@@ -125,10 +125,10 @@ Every visitor, human or automated, is assigned a variant the same way: by these 
 An async middleware function that ensures a GUID cookie is set for every request. Use it in your Next.js middleware to establish visitor identity before any page renders. The cookie is set on the response, so the browser stores it and the page render of the same request reads it.
 
 ```js
-// middleware.js
+// proxy.js (middleware.js before Next.js 16)
 import { xaikuMiddleware } from '@xaiku/nextjs/server';
 
-export async function middleware(request) {
+export async function proxy(request) {
   return await xaikuMiddleware(request);
 }
 
@@ -211,10 +211,10 @@ For the best experience with Next.js App Router:
 4. Use `Text`, `Experiment`, and tracking hooks in client components.
 
 ```jsx
-// middleware.js
+// proxy.js (middleware.js before Next.js 16)
 import { xaikuMiddleware } from '@xaiku/nextjs/server';
 
-export async function middleware(request) {
+export async function proxy(request) {
   return await xaikuMiddleware(request);
 }
 

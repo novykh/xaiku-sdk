@@ -48,14 +48,14 @@ yarn add @xaiku/nextjs
 NEXT_PUBLIC_XAIKU_API_KEY=pk_your_public_key
 ```
 
-## 3. Add the middleware
+## 3. Add the proxy
 
-The middleware manages a GUID cookie for consistent variant assignment.
+It manages a GUID cookie for consistent variant assignment. Before Next.js 16, name the file and the function `middleware`.
 
-```js title="middleware.js"
+```js title="proxy.js"
 import { xaikuMiddleware } from '@xaiku/nextjs/server'
 
-export async function middleware(request) {
+export async function proxy(request) {
   return xaikuMiddleware(request)
 }
 ```
@@ -80,9 +80,11 @@ export default async function RootLayout({ children }) {
 
 ## 5. Display variant text
 
-Use the same components as `@xaiku/react` — they're re-exported from `@xaiku/nextjs`:
+Use the same components as `@xaiku/react` — they're re-exported from `@xaiku/nextjs`. A component that passes a function to `Text` must be a client component:
 
 ```jsx title="app/page.js"
+'use client'
+
 import { Experiment, Text } from '@xaiku/nextjs'
 
 export default function Page() {

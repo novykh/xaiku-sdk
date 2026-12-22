@@ -1,16 +1,10 @@
 # @xaiku/browser
 
-## 1.1.4-dev.0
+## 1.1.4
 
 ### Patch Changes
 
-- fae684a: If you use `@xaiku/react` or `@xaiku/nextjs`, your events were missing browser details: `domain`, `userAgent`, `windowDimensions`, `screenResolution`, `country` and `language`. They were set only on `DOMContentLoaded`, and those packages create the SDK later. Now they are set when the SDK is created, so every event carries them.
-
-  Events also carry `webdriver`: what the browser reports in `navigator.webdriver`. It is `true` in browsers driven by Selenium, Playwright, Puppeteer and many test and monitoring tools, your own included. `false` means the browser did not report automation, not that a person is there. Automation that hides itself is not detected. Variants are served the same way to every visitor.
-
-- Updated dependencies [fae684a]
-  - @xaiku/shared@1.3.1-dev.0
-  - @xaiku/core@1.0.5-dev.0
+- 7218889: The assistant guides say what to do when a plan has no forecasts, the plugin README covers Codex, and the package READMEs only show what the packages export.
 
 ## 1.1.3
 
