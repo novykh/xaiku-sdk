@@ -1,5 +1,13 @@
 # @xaiku/node
 
+## 1.0.6
+
+### Patch Changes
+
+- Updated dependencies [6e9b9fd]
+  - @xaiku/shared@1.3.1
+  - @xaiku/core@1.0.5
+
 ## 1.0.5
 
 ### Patch Changes
