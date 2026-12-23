@@ -8,7 +8,7 @@ import TabItem from '@theme/TabItem';
 
 # @xaiku/browser
 
-Browser-specific SDK that extends [@xaiku/core](/docs/sdk/core) with DOM event interception, Web Vitals collection, metric tracking, and automatic browser attribute detection. This is the recommended package for vanilla JavaScript browser applications.
+Browser-specific SDK that extends [@xaiku/core](/docs/sdk/core) with DOM event interception, metric tracking, and automatic browser attribute detection. This is the recommended package for vanilla JavaScript browser applications.
 
 For React applications, use [@xaiku/react](/docs/sdk/react) instead. For Next.js, use [@xaiku/nextjs](/docs/sdk/nextjs).
 
@@ -86,23 +86,13 @@ The browser SDK instance includes everything from the [core instance](/docs/sdk/
 
 The browser SDK automatically intercepts `addEventListener` and `removeEventListener` on `EventTarget` and `Node` prototypes. This allows the SDK to observe DOM events (clicks, keypresses, etc.) without requiring manual instrumentation.
 
-Events are debounced (default 1 second) and reported as `browser.dom.events` metrics with the event type as the name.
+Events are debounced (default 1 second) and emitted as SDK events named `metric:<event type>:report`, for example `metric:click:report`. They stay in the page: nothing is sent to xaiku. To send clicks, views and conversions, use [tracking events](/docs/guides/tracking-events).
 
-## Web Vitals Collection
+## Performance Observer
 
-On initialization, the SDK connects to the browser `PerformanceObserver` API and begins collecting all supported entry types. Performance entries are emitted through the SDK event system for processing.
+On initialization, the SDK connects to the browser `PerformanceObserver` API for all supported entry types. Each entry is emitted as an SDK event named after its entry type. The entries stay in the page: the SDK does not compute or send [Web Vitals](/docs/guides/web-vitals).
 
 The observer is automatically disconnected when the SDK emits a `hide` event (e.g., page visibility change).
-
-**Collected metrics include:**
-
-- **CLS** — Cumulative Layout Shift
-- **FCP** — First Contentful Paint
-- **LCP** — Largest Contentful Paint
-- **FID** — First Input Delay
-- **TTFB** — Time to First Byte
-
-Each metric is rated as `good`, `needs-improvement`, or `poor` based on [Web Vitals thresholds](https://web.dev/vitals/).
 
 ## Automatic Browser Attributes
 
