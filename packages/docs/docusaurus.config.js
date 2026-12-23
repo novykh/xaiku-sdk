@@ -1,4 +1,4 @@
-import { themes as prismThemes } from 'prism-react-renderer'
+import prismXaiku from './src/theme/prismXaiku.js'
 
 const config = {
   title: 'Xaiku SDK',
@@ -47,14 +47,20 @@ const config = {
   ],
 
   themeConfig: {
+    colorMode: { respectPrefersColorScheme: true },
     navbar: {
-      title: 'Xaiku SDK',
+      title: 'Xaiku',
       items: [
         {
           type: 'docSidebar',
           sidebarId: 'docs',
           position: 'left',
           label: 'Docs',
+        },
+        {
+          href: 'https://xaiku.com',
+          label: 'xaiku.com',
+          position: 'right',
         },
         {
           href: 'https://github.com/novykh/xaiku-sdk',
@@ -85,8 +91,8 @@ const config = {
       copyright: `Copyright © ${new Date().getFullYear()} Xaiku.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: prismXaiku,
+      darkTheme: prismXaiku,
     },
   },
 }
