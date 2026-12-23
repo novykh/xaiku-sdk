@@ -16,6 +16,28 @@ describe('makeListeners', () => {
     expect(handler).toHaveBeenCalledTimes(1)
   })
 
+  test('should keep other handlers after a once handler ran', () => {
+    const onceHandler = jest.fn()
+    const handler = jest.fn()
+    listeners.on('testEvent', handler)
+    listeners.once('testEvent', onceHandler)
+    listeners.trigger('testEvent')
+    listeners.trigger('testEvent')
+
+    expect(onceHandler).toHaveBeenCalledTimes(1)
+    expect(handler).toHaveBeenCalledTimes(2)
+  })
+
+  test('should trigger handlers registered after a once handler ran', () => {
+    const handler = jest.fn()
+    listeners.once('testEvent', jest.fn())
+    listeners.trigger('testEvent')
+    listeners.on('testEvent', handler)
+    listeners.trigger('testEvent')
+
+    expect(handler).toHaveBeenCalledTimes(1)
+  })
+
   test('should unregister an once event handler', () => {
     const handler = jest.fn()
     const off = listeners.once('testEvent', handler)
