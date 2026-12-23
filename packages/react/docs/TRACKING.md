@@ -1,242 +1,85 @@
-# Core Tracking Features
+# Tracking
 
-The Xaiku React SDK provides comprehensive tracking capabilities for A/B tests and user analytics.
+What `@xaiku/react` tracks, and the three tracking hooks.
 
-## Basic Tracking
-
-### Automatic Impression Tracking
-
-All `<Text>` components automatically track impressions when rendered:
+The hooks need `XaikuProvider` above them. They do nothing until the provider has created the SDK, or without an `experimentId`.
 
 ```jsx
-// This automatically tracks an impression
-<Text experimentId="homepage-test" id="headline" fallback="Welcome!" />
-```
+import { XaikuProvider, Experiment, Text, useTrackClick, useTrackConversion } from '@xaiku/react'
 
-**Features:**
-- ✅ Deduplication prevents multiple impressions on re-renders
-- ✅ Only tracks once per unique variant combination
-- ✅ Handles React strict mode and component remounting
-- ✅ Tracks actual variant ID served to user
+const experimentId = 'your_experiment_id'
 
-### Manual Impression Tracking
+const Pricing = ({ onBuy }) => {
+  const trackClick = useTrackClick({ experimentId, partId: 'cta' })
+  const trackConversion = useTrackConversion({ experimentId, value: 49.99 })
 
-Use `useTrackView` for custom impression tracking:
+  const handleClick = async () => {
+    trackClick()
+    await onBuy()
+    trackConversion()
+  }
 
-```jsx
-import { useTrackView } from '@xaiku/react'
-
-function CustomComponent() {
-  // Track impression when component mounts
-  useTrackView({ 
-    experimentId: "test-123", 
-    partId: "custom-section",
-    variantId: "variant-a" // optional, auto-detected if not provided
-  })
-  
-  return <div>Custom content</div>
-}
-```
-
-### Click Tracking
-
-Track user interactions with variants:
-
-```jsx
-import { useTrackClick } from '@xaiku/react'
-
-function CTAButton() {
-  const trackClick = useTrackClick({ 
-    experimentId: "cta-test", 
-    partId: "primary-button" 
-  })
-  
   return (
-    <button onClick={trackClick}>
-      Sign Up Now
-    </button>
+    <Experiment id={experimentId}>
+      <Text id="headline" fallback="Simple pricing">
+        {text => <h1>{text}</h1>}
+      </Text>
+      <button onClick={handleClick}>Buy now</button>
+    </Experiment>
   )
 }
+
+export default ({ onBuy }) => (
+  <XaikuProvider pkey="pk_your_public_key">
+    <Pricing onBuy={onBuy} />
+  </XaikuProvider>
+)
 ```
 
-## Tracking Data Structure
+## Views
 
-All tracking events include:
+`Experiment` and `Text` send views for you, so most apps never call `useTrackView`.
 
-```javascript
-{
-  experimentId: "test-123",           // A/B test experiment
-  variantId: "variant-a",          // Specific variant shown
-  partId: "headline",              // Component/element identifier
-  timestamp: 1640995200000,        // Event timestamp
-  sessionId: "user-session-123",   // User session
-  userId: "user-456"               // User identifier (if available)
-}
-```
+| Source | Event sent |
+|--------|------------|
+| `<Experiment id>` | `impression` for the experiment |
+| `<Text id>` | `impression` for the experiment, and one with `partId` for the part |
+| `useTrackView({ experimentId, variantId, partId })` | `impression`, for the part if `partId` is set |
 
-## Event Types
+- A view waits until a variant is selected.
+- Each `experimentId`, `variantId` and `partId` combination is sent once per page load. Remounts do not send it again. A reload does.
+- `useText` does not send views.
 
-### 1. Impression Events (`trackView`)
-- Fired when variant is displayed to user
-- Includes visibility context and timing
-- Deduplicated automatically
+## Clicks and conversions
 
-### 2. Interaction Events (`trackClick`)
-- User clicks, taps, or interactions
-- Includes interaction type and target
-- Can track multiple interactions per variant
+| Hook | Returns | Event |
+|------|---------|-------|
+| `useTrackClick({ experimentId, variantId, partId })` | a function | `click` |
+| `useTrackConversion({ experimentId, variantId, partId, value })` | a function | `conversion` |
 
-### 3. Custom Events (`trackNumericMetric`)
-- Business-specific metrics
-- Custom conversion events
-- Performance measurements
+- Nothing is sent until you call the returned function. Every call sends one event.
+- `variantId` is optional. The selected variant is used.
+- Pass `experimentId` to these hooks. They do not read it from `<Experiment>`. Use `useExperimentId()` for that.
 
-## Deduplication Logic
+## What an event contains
 
-The SDK prevents duplicate tracking using composite keys:
+`eventName`, your `experimentId`, `variantId`, `partId` and `value`, plus `pathname`, `referrer`, `framework`, `frameworkVersion`, `sessionId`, `userId` and `orgId`. The URL parameters named in the `searchParams` option are added. In test mode the event has `test: true`.
 
-```
-Tracking Key Format: "{experimentId}:{variantId}:{partId}"
-Example: "homepage-test:variant-b:headline"
-```
+## Seeing what is sent
 
-**Deduplication Rules:**
-- Same tracking key = No duplicate impression
-- Different variant for same experiment/part = New impression
-- Component remount with same variant = No duplicate
-- Page refresh = New impression (new session)
-
-## Best Practices
-
-### 1. Consistent Part IDs
-Use descriptive, consistent part IDs across variants:
+Pass `onReport`. It gets the array of events just before it is sent. Provider options are read once, on mount.
 
 ```jsx
-// Good
-<Text experimentId="checkout" id="submit-button" />
-<Text experimentId="checkout" id="payment-form" />
-
-// Avoid
-<Text experimentId="checkout" id="btn1" />
-<Text experimentId="checkout" id="form" />
-```
-
-### 2. Experiment Organization
-Group related variants under experiments:
-
-```jsx
-<Experiment id="homepage-redesign">
-  <Text id="hero-headline" fallback="Welcome" />
-  <Text id="hero-subtext" fallback="Get started today" />
-  <Text id="cta-button" fallback="Sign Up" />
-</Experiment>
-```
-
-### 3. Fallback Content
-Always provide meaningful fallbacks:
-
-```jsx
-// Good - descriptive fallback
-<Text id="pricing" fallback="Starting at $9/month" />
-
-// Avoid - generic fallback
-<Text id="pricing" fallback="Loading..." />
-```
-
-## Debugging Tracking
-
-### Enable Debug Mode
-
-```jsx
-<XaikuProvider debug={true} /* other props */>
-  {/* Your app */}
+<XaikuProvider pkey="pk_your_public_key" onReport={events => console.log(events)}>
+  <App />
 </XaikuProvider>
 ```
 
-### Console Logging
-When debug is enabled, you'll see:
+## More
 
-```
-[Xaiku] Impression tracked: homepage-test:variant-a:headline
-[Xaiku] Click tracked: cta-test:variant-b:submit-button
-[Xaiku] Duplicate prevented: homepage-test:variant-a:headline
-```
-
-### Tracking Verification
-
-Check tracking in browser DevTools:
-
-```javascript
-// Access SDK instance
-window.xaikuSDK?.storage?.get('tracked_impressions')
-
-// View tracking history
-window.xaikuSDK?.getTrackingHistory?.()
-```
-
-## Common Issues
-
-### 1. No Impressions Tracked
-- Check `experimentId` is provided
-- Verify SDK is initialized
-- Check console for errors
-
-### 2. Duplicate Impressions
-- Ensure using latest SDK version
-- Check for multiple SDK instances
-- Verify React strict mode compatibility
-
-### 3. Missing Click Events
-- Verify click handler is called
-- Check event bubbling/stopPropagation
-- Ensure SDK context is available
-
-## Performance Impact
-
-The tracking system is optimized for production:
-
-- **Lightweight**: < 2KB added to bundle
-- **Non-blocking**: Uses `requestIdleCallback` when available
-- **Batched**: Groups events for efficient transmission
-- **Cached**: Prevents duplicate processing
-
-## Example Implementation
-
-```jsx
-import React from 'react'
-import { 
-  XaikuProvider, 
-  Experiment,
-  Text, 
-  useTrackClick 
-} from '@xaiku/react'
-
-function ProductPage() {
-  const trackAddToCart = useTrackClick({ 
-    experimentId: "product-cta", 
-    partId: "add-to-cart" 
-  })
-
-  return (
-    <XaikuProvider apiUrl="https://api.xaiku.com" pkey="pk_123">
-      <Experiment id="product-redesign">
-        <Text id="product-title" fallback="Amazing Product">
-          {(title) => <h1>{title}</h1>}
-        </Text>
-        
-        <Text id="product-description" fallback="The best product ever">
-          {(description) => <p>{description}</p>}
-        </Text>
-        
-        <Text id="cta-button" fallback="Add to Cart">
-          {(buttonText) => (
-            <button onClick={trackAddToCart}>
-              {buttonText}
-            </button>
-          )}
-        </Text>
-      </Experiment>
-    </XaikuProvider>
-  )
-}
-```
+- [Advanced tracking](./ADVANCED_TRACKING.md): the other events
+- [Performance](./PERFORMANCE.md): batching and automatic page measurements
+- [Error handling](./ERROR_HANDLING.md)
+- [Tracking events](https://novykh.github.io/xaiku-sdk/docs/guides/tracking-events)
+- [Test mode](https://novykh.github.io/xaiku-sdk/docs/guides/test-mode)
+- [`@xaiku/react` reference](https://novykh.github.io/xaiku-sdk/docs/sdk/react)

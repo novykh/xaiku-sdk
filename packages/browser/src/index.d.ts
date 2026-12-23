@@ -1,4 +1,4 @@
-import { SdkInstance, Options } from "@xaiku/shared"
+import { SdkInstance, Options } from "@xaiku/shared/types"
 
 export * from "@xaiku/shared/types"
 

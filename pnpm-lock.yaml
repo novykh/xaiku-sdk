@@ -336,27 +336,6 @@ importers:
         specifier: catalog:lint
         version: 17.15.0
 
-  packages/mcp:
-    devDependencies:
-      '@babel/cli':
-        specifier: 'catalog:'
-        version: 7.29.17(@babel/core@7.29.19)
-      '@xaiku/babel-config':
-        specifier: workspace:*
-        version: link:../babel-config
-      '@xaiku/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      babel-jest:
-        specifier: catalog:test
-        version: 30.5.2(@babel/core@7.29.19)
-      eslint:
-        specifier: catalog:lint
-        version: 9.39.5(jiti@2.6.1)
-      jest:
-        specifier: catalog:test
-        version: 30.5.2(@types/node@25.2.0)(esbuild-register@3.6.0(esbuild@0.27.2))
-
   packages/nextjs:
     dependencies:
       '@xaiku/node':

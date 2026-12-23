@@ -1,17 +1,16 @@
-import { Context, ReactNode, ReactElement } from 'react';
-import { SdkInstance } from "@xaiku/shared"
+import { Context, FunctionComponent, ReactNode } from 'react'
+import { SdkInstance, Options } from '@xaiku/browser'
 
-export const XaikuContext: Context<string | null>;
+export const XaikuContext: Context<SdkInstance | null>
 
-export const useSdk: () => string | null;
+export const useSdk: () => SdkInstance | null
 
-export interface ProviderProps {
-  id?: string;
-  children?: ReactNode;
-  pkey?: string;
-  sdk?: SdkInstance;
-  userId?: string;
-  [key: string]: any;
+export interface ProviderProps extends Options {
+  children?: ReactNode
+  pkey?: string
+  sdk?: SdkInstance
 }
 
-export declare const ProjectProvider: ({ id, pkey, userId, sdk, children }: ProviderProps) => ReactElement;
+declare const XaikuProvider: FunctionComponent<ProviderProps>
+
+export default XaikuProvider

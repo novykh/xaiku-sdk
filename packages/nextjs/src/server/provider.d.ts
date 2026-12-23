@@ -1,5 +1,5 @@
-import { ReactNode } from 'react'
-import { SdkInstance } from "@xaiku/shared"
+import { ReactElement, ReactNode } from 'react'
+import { SdkInstance } from "@xaiku/react"
 
 export interface ProviderProps {
   children: ReactNode;
@@ -9,6 +9,6 @@ export interface ProviderProps {
   [key: string]: any;
 }
 
-declare const Provider: (props: ProviderProps) => Promise<JSX.Element>
+declare const Provider: (props: ProviderProps) => Promise<ReactElement>
 
 export default Provider

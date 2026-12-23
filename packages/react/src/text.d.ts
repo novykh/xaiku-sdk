@@ -1,12 +1,18 @@
-import { ReactNode, ReactElement } from 'react';
+import { FunctionComponent, ReactNode } from 'react'
 
-export const useText: (experimentId: string | null, id: string, fallback: ReactNode) => ReactNode;
+export const useText: <Fallback = undefined>(
+  experimentId: string | null | undefined,
+  id: string,
+  fallback?: Fallback,
+  control?: boolean
+) => string | Fallback
 
 export interface TextProps {
-  id: string;
-  experimentId?: string | null;
-  children: ReactNode | ((text: string) => ReactNode);
-  fallback: ReactNode;
+  id: string
+  experimentId?: string | null
+  children?: ReactNode | ((text: string) => ReactNode)
+  fallback?: ReactNode
+  control?: boolean
 }
 
-export declare const Text: ({ id, experimentId, children, fallback }: TextProps) => ReactElement | null;
+export const Text: FunctionComponent<TextProps>
