@@ -70,3 +70,6 @@ catalogs:
     '@mdx-js/react': 3.1.1
     prism-react-renderer: 2.4.1
     '@easyops-cn/docusaurus-search-local': 0.55.3
+    '@fontsource-variable/fraunces': 5.3.2
+    '@fontsource-variable/inter-tight': 5.3.1
+    '@fontsource-variable/jetbrains-mono': 5.3.1
