@@ -12,10 +12,11 @@ description: 'Use when an experiment is live and the user asks "how''s my test d
 
 ## Tools
 
-- `xaiku_get_analytics(orgId, experimentId)` — returns `{ perVariant, automaticTraffic, winner, significance, daily, notIncluded }`. `winner` and `significance` are present only while automatic traffic is off. `significance`, `daily` and the details inside `automaticTraffic` depend on the workspace plan (see Plan-dependent fields):
+- `xaiku_get_analytics(orgId, experimentId)` — returns `{ perVariant, automaticTraffic, leading, winner, significance, daily, notIncluded }`. `leading`, `winner` and `significance` are present only while automatic traffic is off. `winner`, `significance`, `daily` and the details inside `automaticTraffic` depend on the workspace plan (see Plan-dependent fields):
   - `perVariant[i]`: `{ variantId, control, approved, impressions, conversions, conversionRate, deltaVsControl }`.
   - `automaticTraffic`: `{ on, variants }`, on every plan. `variants[i]` is `{ variantId, share }`, where `share` is that version's percent of traffic, plus `suggestedWinnerId` (a variant id or `null`). Paid plans add `chanceToBeBest` (0 to 1) and `riskIfPicked` (the conversion rate you would expect to give up by picking it, as a fraction) to each row, and `log`. A `log` entry is `{ at, changes: [{ variantId, from, to }] }` with shares in percent, or `{ at, promoted }` with the promoted variant id.
-  - `winner`: `{ variantId, conversionRate, relativeLift }` or `null`. It is a lead signal (enough impressions and enough lift), not a significance test.
+  - `leading`: `{ variantId, conversionRate, relativeLift }` or `null`. The version ahead of control so far, with enough impressions and enough lift to mention. It is not a winner.
+  - `winner`: the same shape or `null`. Set only when the experiment's sample plan is met and the lead over control is statistically significant, the same rule as the dashboard. Without a sample plan it is always `null`.
   - `significance[i]`: one row per approved variant compared with control — `{ variantId, pValue, adjustedPValue, effectSize, conversionRateCI: { lowerBound, upperBound }, significant }`. `adjustedPValue` is Bonferroni-corrected, `significant` is `adjustedPValue <= 0.05`, `conversionRateCI` is the 95% interval of that variant's own conversion rate (not of the lift). Empty when there is no control or no data to compare. On some plans a row is only `{ variantId, significant }`.
   - `daily[i]`: `{ date, variantId, impressions, conversions }`, one row per UTC day and variant, ordered by day.
   - `notIncluded[i]`: `{ fields, availableFrom }` — fields the workspace plan leaves out and the name of the plan that adds them. Empty when nothing is left out.
@@ -34,11 +35,13 @@ description: 'Use when an experiment is live and the user asks "how''s my test d
 
 The payload mirrors what the workspace sees in the dashboard:
 
-| Plan | `daily` | `significance` |
-|---|---|---|
-| Free | absent | absent |
-| Starter, Team | present | `{ variantId, significant }` only |
-| Pro, Team Pro | present | full rows |
+| Plan | `daily` | `winner` | `significance` |
+|---|---|---|---|
+| Free | absent | absent | absent |
+| Starter, Team | present | present | `{ variantId, significant }` only |
+| Pro, Team Pro | present | present | full rows |
+
+`leading` is present on every plan.
 
 The details inside `automaticTraffic` (`chanceToBeBest`, `riskIfPicked`, `log`) are absent on Free and present on every paid plan. `on`, each version's `share` and `suggestedWinnerId` are present on every plan, so a Free workspace can also promote its suggested winner.
 
@@ -61,16 +64,16 @@ The details inside `automaticTraffic` (`chanceToBeBest`, `riskIfPicked`, `log`) 
 | v1 | 1,198 | 72 | 6.0% | +25% | 0.21 | no |
 ```
 
-4. If `winner` is non-null and its `significance` row has `significant: true`, add a single-line card: *"🏆 v1 beats control — +25% on 1,198 impressions, statistically significant (adjusted p = 0.01)."* Leave the p-value out when the row has none.
-5. If `winner` is non-null but its row is not significant (or missing), say it is leading and not yet significant: *"v1 is leading — +25% vs control, not yet statistically significant (adjusted p = 0.21)."* Never call it a winner.
+4. If `winner` is non-null, add a single-line card: *"🏆 v1 beats control — +25% on 1,198 impressions, statistically significant (adjusted p = 0.01)."* Leave the p-value out when the row has none.
+5. If `winner` is `null` or absent and `leading` is non-null, say that version is leading, never that it won. When its `significance` row says `significant: false`, add that: *"v1 is leading — +25% vs control, not yet statistically significant (adjusted p = 0.21)."* When the row says `significant: true`, say the lead is significant but the planned sample is not in yet, or that there is no sample plan to call it by (`xaiku_get_readiness` tells which).
    If `significance` is absent (see `notIncluded`), say only that it is leading: *"v1 is leading — +25% vs control on 1,198 impressions."* Do not say whether it is significant.
-6. If `winner` is null, say so in plain language. Optionally call `xaiku_get_readiness` to get `stats.requiredSamplePerVariant` and compare to current impressions — then tell the user *"You're at 1,198 of ~4,000 impressions needed. Give it another week."* If readiness data is missing, just say *"Not enough data yet — keep it running."* Do not invent an ETA from weekly traffic alone without the readiness sample plan.
+6. If `leading` is `null` too, say no version is clearly ahead yet. Optionally call `xaiku_get_readiness` to get `stats.requiredSamplePerVariant` and compare to current impressions — then tell the user *"You're at 1,198 of ~4,000 impressions needed. Give it another week."* If readiness data is missing, just say *"Not enough data yet — keep it running."* Do not invent an ETA from weekly traffic alone without the readiness sample plan.
 7. Show the trend from `daily` (see Charts). Skip this step when `daily` is absent.
 8. Link to the xaiku dashboard for the remaining charts (Sankey, heatmap, radar): `https://xaiku.com/dashboard/{org}/experiments/{experimentId}/analysis`.
 
 ## When automatic traffic is on
 
-Automatic traffic is on by default for every experiment. xaiku moves each version's share of traffic toward the copy that is doing better, at most once an hour. Because traffic follows the results, the fixed-sample `winner` and `significance` do not hold and are absent. That is not a plan limit and not missing data.
+Automatic traffic is on by default for every experiment. xaiku moves each version's share of traffic toward the copy that is doing better, at most once an hour. Because traffic follows the results, the fixed-sample `leading`, `winner` and `significance` do not hold and are absent. That is not a plan limit and not missing data.
 
 1. Render the table with the share and, when the rows carry it, the chance to be best. Drop the last two columns when the rows carry no `chanceToBeBest`:
 
@@ -99,7 +102,7 @@ It is also refused when new results changed the suggested winner since you read 
 
 ### Setting shares by hand
 
-`xaiku_set_variant_weight` is refused while automatic traffic is on. If the user wants fixed shares, ask first, then call `xaiku_set_automatic_traffic` with `enabled: false`. With it off, `winner` and `significance` come back and steps 3 to 6 apply again. The user can also switch it themselves on the experiment's Integrate page: the Traffic split card has an `Automatic | By hand` switch. It asks first, and switching to By hand keeps every version's current share. A Manual publish experiment is always set by hand: it has no switch, and `xaiku_set_automatic_traffic` leaves it off.
+`xaiku_set_variant_weight` is refused while automatic traffic is on. If the user wants fixed shares, ask first, then call `xaiku_set_automatic_traffic` with `enabled: false`. With it off, `leading`, `winner` and `significance` come back and steps 3 to 6 apply again. The user can also switch it themselves on the experiment's Integrate page: the Traffic split card has an `Automatic | By hand` switch. It asks first, and switching to By hand keeps every version's current share. A Manual publish experiment is always set by hand: it has no switch, and `xaiku_set_automatic_traffic` leaves it off.
 
 ## Charts
 
@@ -110,10 +113,10 @@ When the host can render charts, draw a line chart from `daily`: one line per va
 | Thought | Reality |
 |---|---|
 | "I'll compute significance myself from the raw numbers" | No — call `xaiku_get_analytics`. The server handles it. |
-| "The current leader is the winner" | Not if `winner` is null. Say so. |
+| "The version in `leading` is the winner" | Only `winner` says so. |
 | "`daily` is missing, so there is no data yet" | Check `notIncluded`. The plan leaves it out. |
 | "I'll work out the p-value the plan leaves out" | No. Name the plan that adds it and stop. |
-| "`winner` is missing, so nobody is ahead" | Check `automaticTraffic.on`. When it is on, read `automaticTraffic` instead. |
+| "`winner` is missing, so nobody is ahead" | Check `automaticTraffic.on`. When it is on, read `automaticTraffic`. When it is off, the plan leaves `winner` out: read `leading`. |
 | "The version with the biggest share is the winner" | Only `suggestedWinnerId` says so. |
 | "The user obviously wants the winner, I'll promote it" | Ask first. It archives every other version. |
 
