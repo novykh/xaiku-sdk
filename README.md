@@ -74,7 +74,6 @@ Always set `fallback`. Visitors see it while the experiment loads, or when it is
 | `@xaiku/nextjs`, `@xaiku/react`, `@xaiku/browser`, `@xaiku/node` | The SDKs above |
 | `@xaiku/core`, `@xaiku/shared` | What the SDKs are built on |
 | [`@xaiku/agent-plugin`](./packages/agent-plugin/README.md) | The plugin for AI assistants |
-| [`@xaiku/mcp`](./packages/mcp/README.md) | Local bridge to Xaiku's hosted connection |
 
 ## Development
 
