@@ -18,7 +18,7 @@ A voice holds writing rules that several experiments share. Every experiment tha
 | `toolkit` | The writing rules: casing, punctuation, the 7 style switches (`personalize`, `storytelling`, `active`, `person`, `factual`, `simple`, `concise`), banned words, exact spellings and formats. `setting-writing-rules` explains every key. |
 | `acceptedExcerpts` | Real examples of copy the user likes. The AI writes like them. |
 | `avoidedExcerpts` | Examples of copy they don't want. The AI stays away from them. |
-| `textStyles` | The same 7 switches, saved outside the toolkit. Used too, but a switch in `toolkit.textStyles` wins, so set them there. |
+| `textStyles` | Where a voice keeps the 7 switches, also when you send them in `toolkit.textStyles`. Sending `textStyles` replaces them all; `toolkit.textStyles` changes only the switches you send. |
 
 ## Tools
 

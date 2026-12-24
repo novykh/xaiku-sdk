@@ -97,7 +97,7 @@ A list set on an experiment no longer follows later changes to the same list on 
 | "I'll put the fixed button words in `statics`" | No. `statics` means words every version **must include**. Fixed text is a template part with `editable: false`. |
 | "I'll send only the new banned word" | No. The list replaces the one in effect. Send the full list from `writingSettings` plus the new word. |
 | "I'll copy all of `writingSettings` into `toolkit`" | No. Send what is already saved there plus the user's change. Anything else stops following the voice and the defaults. |
-| "I'll set `textStyles` at the top level of the voice" | It works, but the same switch in `toolkit.textStyles` wins. Use `toolkit.textStyles`. |
+| "I'll set `textStyles` at the top level of the voice" | That replaces all 7 switches. Send only the changed ones in `toolkit.textStyles`; the voice keeps the rest. |
 | "The rule is saved, so the new copy follows it" | Check the copy. A forbidden word can remain, and formats and style switches are only instructions. |
 | "I'll name the voice 'Default'" | No. Ask the user for the name. |
 | "The defaults are fine" | They write as "I". Check with the user before the first generation. |
