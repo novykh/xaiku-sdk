@@ -23,7 +23,7 @@ description: Use when the user wants variants for an existing experiment — fir
 An approved version is read-only. To change its text, offer to unapprove it, edit it, then approve it again.
 
 **The control** is shown to visitors even when it is not approved. Say what will change before you do it, and pass on any `warnings` in the result:
-- Setting a new control: the old one stays in the experiment, but visitors stop seeing it unless it is approved. The same goes for `xaiku_remove_variant_control`, which also leaves the results without a baseline.
+- Setting a new control: the old one stays in the experiment, but visitors stop seeing it unless it is approved. The same goes for `xaiku_remove_variant_control`, which also leaves the results without a baseline. On a live experiment, removing the control is refused when it is the only version visitors see and it is not approved, even with `confirmLive: true`. Approve another version first, or set another control instead.
 - Archiving the control is allowed. Visitors stop seeing it. Results keep comparing with its past numbers until another control is set.
 - Unapproving the control is allowed. Visitors still see it while the experiment is live.
 
