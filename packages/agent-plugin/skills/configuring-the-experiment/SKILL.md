@@ -31,9 +31,9 @@ experiment.samplePlan = {
 
 ## Tools
 
-- `xaiku_get_readiness(orgId, experimentId)` — returns `{ blockers, warnings, readiness, isBlocked, stats: { requiredSamplePerVariant, totalSampleNeeded, estimatedDays, estimatedWeeks } }`.
+- `xaiku_get_readiness(orgId, experimentId)` — returns `{ blockers, warnings, readiness, isBlocked, stats: { requiredSamplePerVariant, totalSampleNeeded, estimatedDays, estimatedWeeks }, traffic }`. When `traffic.state` is `paused`, say that visitors see the original copy until `traffic.resumesAt`, even on a live test.
 - `xaiku_get_experiment(orgId, id)` — reads the experiment. It takes `id`; the readiness tool takes `experimentId`.
-- `xaiku_update_experiment(orgId, id, patch)` — `id` is the experiment id. Nest the four fields inside `samplePlan` in the patch. Partial updates to `samplePlan` replace the subdoc; to preserve existing values, merge them client-side first from `xaiku_get_experiment`.
+- `xaiku_update_experiment(orgId, id, patch)` — `id` is the experiment id. Nest the four fields inside `samplePlan` in the patch. `samplePlan` replaces the whole saved plan, so read it with `xaiku_get_experiment`, merge, and send every field. A `baselineRate` of 1 or more is not saved and comes back `null`.
 
 ## What readiness codes mean
 
@@ -46,7 +46,7 @@ experiment.samplePlan = {
 | `no_baseline` | warning | No current rate, so no time estimate. |
 | `too_many_variants` | warning | More than 4 versions with under 10,000 weekly visitors: the test will be slow. |
 | `underpowered` | warning | At this traffic the test needs more than 90 days. |
-| `variants_similar` | warning | Two of the versions in the test read almost the same, so telling them apart takes longer. Show the user where they overlap. |
+| `variants_similar` | warning | Two of the versions in the test read almost the same, so telling them apart takes longer. Show the user where they overlap. How alike is too alike is a writing rule (`uniqueness.threshold`, see `setting-writing-rules`). |
 
 ## Flow
 

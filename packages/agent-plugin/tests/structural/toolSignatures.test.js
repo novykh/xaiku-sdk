@@ -48,6 +48,7 @@ const SERVER_PARAMS = {
     'phraseIndex',
     'phrase',
     'emotions',
+    'geneType',
     'normalize',
     'confirmLive',
   ],
@@ -66,7 +67,14 @@ const SERVER_PARAMS = {
   xaiku_analyze_variant: [...org, 'variantId', 'changedField'],
   xaiku_list_voices: [...org],
   xaiku_get_voice: [...org, 'id'],
-  xaiku_create_voice: [...org, 'name', 'textStyles', 'acceptedExcerpts', 'avoidedExcerpts'],
+  xaiku_create_voice: [
+    ...org,
+    'name',
+    'textStyles',
+    'acceptedExcerpts',
+    'avoidedExcerpts',
+    'toolkit',
+  ],
   xaiku_update_voice: [...org, 'id', 'patch'],
   xaiku_archive_voice: [...org, 'id'],
 }

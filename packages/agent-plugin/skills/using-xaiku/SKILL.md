@@ -82,7 +82,7 @@ digraph routing {
 | `connecting-to-xaiku` | First-run OAuth handshake. |
 | `selecting-an-organization` | Resolve orgId for the session. |
 | `managing-voices` | Create, edit, or pick a brand voice. |
-| `setting-writing-rules` | Casing, "we" or "I", banned words, exact spellings and formats, saved on the voice. |
+| `setting-writing-rules` | Casing, "we" or "I", banned words, exact spellings and formats, for one experiment or on a voice. |
 | `creating-an-experiment` | Turn a user description into an experiment (with template). |
 | `generating-variants` | Produce N variants for an experiment. |
 | `editing-phrases` | Revise / shift emotion / rewrite gene type on a specific phrase. |
@@ -98,16 +98,18 @@ digraph routing {
 
 | What the tool says | What to do |
 |---|---|
-| `Org not found or not a member` | Run `selecting-an-organization` again. |
+| `This workspace does not exist or you are not a member of it. xaiku_list_orgs lists the workspaces you can use.` | Run `selecting-an-organization` again. |
+| `You are not signed in to xaiku. Sign in again, then retry.` | Run `connecting-to-xaiku`, then repeat the call. |
 | `Rate limit exceeded. Try again shortly.` | Wait a moment, then retry once. |
 | `The Free plan includes 1 experiment. Upgrade to create more.` (an experiment limit) | Tell the user plainly what the limit is. Archived experiments don't count, so offer to archive an experiment the user names and is not running live (`xaiku_update_experiment` with `patch.archived: true`); a live one goes offline, so archive it only if the user confirms, with `confirmLive: true`. Never archive without asking. Then say that a bigger plan allows more, and that plans are shown in the xaiku dashboard. Say it once. Never urge an upgrade and never link to a checkout. |
 | `Voice profiles start on Starter.` (the plan has no voices) | Voices are not on this plan, so there is nothing to archive or reuse. Carry on without a voice: save the writing rules on the experiment itself (`xaiku_update_experiment` with `patch.toolkit`, see `setting-writing-rules`). Mention once that voices come with a bigger plan. |
 | `Forecasts start on Starter.` (the plan has no forecasts) | Say once that forecasts come with a bigger plan. Carry on without scores: approve the versions the user picks and let the test decide. Never estimate scores yourself. |
 | `The Starter plan includes 1 voice profile. Upgrade to create more.` (a voice limit) | Tell the user plainly. Archived voices don't count, so offer to archive a voice the user names (`managing-voices`), or to use an existing voice. Never archive without asking. Mention once that a bigger plan allows more. |
-| `The Free plan includes 1 API key pair. Upgrade to create more.` (an API key limit) | The workspace has keys, but none is set as its default, so a new one cannot be added. Ask the user to set an existing key as the default in the xaiku dashboard, or delete one they no longer use, then call `xaiku_create_public_key` again. Mention once that a bigger plan allows more. |
+| `Only admins can create or change keys.` | The team workspace has no default key yet, and this user is not an admin. Ask them to have a workspace admin create one, in the xaiku dashboard or from their own chat. Do not retry. |
+| `1 API key pair on Free. Upgrade to Team for 5.` or `10 API key pairs on Team Pro.` (an API key limit) | The workspace has keys, but none is set as its default, so a new one cannot be added. Ask the user to set an existing key as the default in the xaiku dashboard, or delete one they no longer use, then call `xaiku_create_public_key` again. In a team workspace only an admin can do that. Mention once that a bigger plan allows more. |
 | `The Free plan includes 10 AI actions on variants. Upgrade to keep going.` (an AI action limit) | Phrase suggestions are used up for this workspace, and archiving does not give them back. Offer to keep editing by hand (`xaiku_set_field_text`), and mention once that a bigger plan allows more. |
 | JSON with `"error":"not_ready"` and `blockers` | Hand the blockers to `configuring-the-experiment`. |
-| A message about a live, approved or archived version | Follow what the message says. On a live experiment, ask the user first, then retry with `confirmLive: true`. |
+| A message about a live, approved or archived version | Follow what the message says. An approved version is read-only: offer to unapprove it, make the edit, then approve it again. On a live experiment, ask the user first, then retry with `confirmLive: true`. |
 | `This experiment changed while the update was being saved, so nothing was saved.` | Someone else changed it at the same moment. Read it again with `xaiku_get_experiment`, then repeat the change once if it is still needed. Do not pass `confirmLive` for this. |
 | `Traffic shares for this experiment are set automatically.` | Automatic traffic is on. Explain it, and turn it off only if the user wants fixed shares (`reading-results`, "Setting shares by hand"). The user can also switch it on the Integrate page's Traffic split card (`Automatic \| By hand`). |
 | `There is no suggested winner for this experiment yet.` | Say there is no clear winner yet. Do not pick one yourself. |

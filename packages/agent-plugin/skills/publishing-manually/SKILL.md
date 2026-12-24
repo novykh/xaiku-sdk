@@ -12,13 +12,13 @@ description: Use when the user is on the manual delivery path — ads, email, so
 
 ## Tools
 
-- `xaiku_list_variants(orgId, experimentId)` — filter client-side to `approved: true`.
+- `xaiku_list_variants(orgId, experimentId)` — keep the control and those with `approved: true`, and leave out archived ones.
 - `xaiku_update_integration(orgId, experimentId, integration, confirmLive?)` — `integration` is an object with `method` and `status`. Fields left out keep their saved value. On a live experiment, leaving live or switching the method needs `confirmLive: true`.
 - `xaiku_go_live(orgId, experimentId)`
 
 ## Flow
 
-1. Fetch approved variants.
+1. Fetch the control and the approved versions.
 2. Present them in a clean format appropriate for the channel:
    - **Ads**: one block per variant, each field labeled, character count shown.
    - **Email subjects**: a bulleted list of subjects.

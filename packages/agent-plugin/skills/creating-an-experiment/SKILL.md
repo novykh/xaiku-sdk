@@ -53,7 +53,7 @@ fixed copy `editable: false` so the model can see it without changing it.
 | `variants` | How many versions the experiment holds. |
 | `description` | Stored for the dashboard only. The writer does not read it, so put anything the writer needs in `notes`. |
 
-Writing rules (casing, "we" or "I", banned words, exact spellings) are not experiment fields. They live on the voice: see `setting-writing-rules`.
+Writing rules (casing, "we" or "I", banned words, exact spellings) go in `toolkit`, for this experiment only, or on a voice that several experiments share. Settle them after the structure: see `setting-writing-rules`.
 
 ## Optional but recommended: classify the channel
 
@@ -64,7 +64,7 @@ defaults to manual-primary with the SDK still one click away.
 
 ## Tools
 
-- `xaiku_create_experiment(orgId, name, template, channel?, notes?, intent?, tone?, audience?, brandVoice?, keywords?, statics?, variants?, voiceId?, description?)` — returns the new experiment. See Fields.
+- `xaiku_create_experiment(orgId, name, template, channel?, notes?, intent?, tone?, audience?, brandVoice?, keywords?, statics?, variants?, voiceId?, toolkit?, samplePlan?, description?)` — returns the new experiment. See Fields.
 - `xaiku_update_experiment(orgId, id, patch)` — changes any field later, or archives an experiment with `patch.archived: true`.
 
 ## Flow
@@ -75,7 +75,7 @@ defaults to manual-primary with the SDK still one click away.
 4. Propose the name and template in one message, with fixed parts marked as fixed: *"I'll create 'Summer sale Google Ads' with one part that gets rewritten, the headline (30 characters max). OK?"*
 5. On approval, call `xaiku_create_experiment`.
 6. If the user rejects the proposal, propose again with their correction applied. Don't only apologise, and don't ask which parts to keep.
-7. Hand off to `setting-writing-rules` (picks or creates the voice, settles casing and "we" or "I"), then `generating-variants`.
+7. Hand off to `setting-writing-rules` (settles "we" or "I" and other rules, for this experiment or on a voice), then `generating-variants`.
 
 ## Red flags
 

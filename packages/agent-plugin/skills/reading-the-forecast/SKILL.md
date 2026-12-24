@@ -7,11 +7,11 @@ description: Use when the user wants to know which variant will likely win befor
 
 ## Preconditions
 
-- Experiment has a control variant and at least 2 approved variants.
+- At least 2 versions, counting only the control and the approved ones. A control and one approved version is enough; so are two approved versions with no control.
 
 ## Tool
 
-- `xaiku_forecast_variants(orgId, experimentId)` — returns 5-dim scores per variant, a ranking and a top insight. Each item carries a `label`.
+- `xaiku_forecast_variants(orgId, experimentId)` — scores the control and the approved versions: returns 5-dim scores per variant, a ranking and a top insight. Each item carries a `label`.
 
 ## The 5 dimensions
 
@@ -29,11 +29,11 @@ description: Use when the user wants to know which variant will likely win befor
 2. Show the leaderboard as a markdown table: rank, the variant `label` as the tool returns it, and the scores the tool returns. Show only what the tool returned.
    Every score and every `vsControl.delta` ("+18% vs control") is xaiku's estimate from reading the copy, not a measurement. Say "xaiku estimates". `vsControl` is only present when the experiment has a control.
 3. Highlight the top insight — the forecast's one-line summary of what separates the leader.
-4. Offer follow-ups: "Edit a phrase on the runner-up? Launch the leader? Generate more variants?"
+4. Offer follow-ups: "Edit a phrase on the runner-up? Launch? Generate more variants?" An approved version is read-only, so editing the runner-up means unapproving it, editing, approving it again and running a new forecast. Offer all of that as one step.
 
 ## Not enough variants
 
-If the tool returns `needs_more_variants`, tell the user there are not enough versions to compare yet, and offer to add or approve more.
+If the tool returns `needs_more_variants`, tell the user it takes 2 versions, counting the control and the approved ones, and offer to approve one or add more.
 
 ## No forecast on this plan
 
@@ -44,7 +44,7 @@ If the tool says `Forecasts start on Starter.`, say so once and carry on without
 | Thought | Reality |
 |---|---|
 | "The top variant will definitely win" | No — forecast is a prediction. Real traffic is truth. |
-| "Let me estimate scores for variants not in the approved set" | No — forecast only scores approved variants. Approve first, then forecast. |
+| "Let me estimate scores for variants not in the approved set" | No — forecast only scores the control and approved variants. Approve first, then forecast. |
 
 ## Next likely skill
 
