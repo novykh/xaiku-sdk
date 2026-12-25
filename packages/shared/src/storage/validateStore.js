@@ -30,7 +30,7 @@ export default store => {
     }
     // eslint-disable-next-line no-unused-vars
   } catch (e) {
-    console.warn('Store not supported', store.name, val, store.get(key))
+    console.warn('Store not supported', store.name, val)
     store.supported = false
   }
   return false

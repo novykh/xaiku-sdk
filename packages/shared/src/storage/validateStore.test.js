@@ -92,7 +92,7 @@ describe('storeValidator (default export)', () => {
       name: 'testStore',
     }
     const result = storeValidator(store)
-    expect(warnSpy).toHaveBeenCalledWith('Store not supported', store.name, val, store.get(key))
+    expect(warnSpy).toHaveBeenCalledWith('Store not supported', store.name, val)
     expect(result).toBe(false)
     expect(store.supported).toBe(false)
     warnSpy.mockRestore()

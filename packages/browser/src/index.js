@@ -4,6 +4,7 @@ import {
   makeExperiments,
   makePerformanceObserver,
   isBrowser,
+  isTestMode,
   syncTestModeCookie,
   syncSelectedVariantsCookie,
 } from '@xaiku/shared'
@@ -28,7 +29,7 @@ export default (options = {}) => {
   }
 
   syncTestModeCookie()
-  instance.options.testMode = localStorage.getItem('xaiku_test') === 'true'
+  instance.options.testMode = isTestMode()
 
   instance.pos = makePerformanceObserver(instance.trigger)
   instance.pos.connect()

@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server'
 import { guidStorageKey } from '@xaiku/shared'
 import makeSdk from './makeSdk'
 
+const oneYearInSeconds = 365 * 24 * 60 * 60
+
 export default async (request, options = {}) => {
   const cookieStore = await cookies()
   let guid = cookieStore.get(guidStorageKey)?.value
@@ -21,7 +23,7 @@ export default async (request, options = {}) => {
   const response = NextResponse.next()
 
   // Set on the response, the cookie reaches the browser and the render of this same request
-  if (guid) response.cookies.set(guidStorageKey, guid, { path: '/' })
+  if (guid) response.cookies.set(guidStorageKey, guid, { path: '/', maxAge: oneYearInSeconds })
 
   return response
 }

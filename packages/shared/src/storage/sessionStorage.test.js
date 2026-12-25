@@ -1,7 +1,10 @@
 import makeSessionStorageStore, { name } from './sessionStorage'
 import { serialize } from '~/json'
 
-describe.skip('sessionStorage store module', () => {
+const replaceStorage = value =>
+  Object.defineProperty(window, 'sessionStorage', { value, configurable: true })
+
+describe('sessionStorage store module', () => {
   let originalSessionStorage
 
   let fakeStorage
@@ -22,11 +25,11 @@ describe.skip('sessionStorage store module', () => {
       }),
     }
 
-    window.sessionStorage = fakeStorage
+    replaceStorage(fakeStorage)
   })
 
   afterEach(() => {
-    window.sessionStorage = originalSessionStorage
+    replaceStorage(originalSessionStorage)
   })
 
   test('should create a store with correct properties and mark supported true when sessionStorage exists', () => {
@@ -64,7 +67,7 @@ describe.skip('sessionStorage store module', () => {
   })
 
   test('should mark supported false if window.sessionStorage is undefined', () => {
-    window.sessionStorage = undefined
+    replaceStorage(undefined)
     const store = makeSessionStorageStore()
     expect(store.supported).toBe(false)
   })

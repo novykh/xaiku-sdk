@@ -57,7 +57,9 @@ export default (trigger, options) => {
       return
     }
 
-    PerformanceObserver.supportedEntryTypes.forEach(
+    if (typeof PerformanceObserver === 'undefined') return
+
+    PerformanceObserver.supportedEntryTypes?.forEach(
       entryType => (all[entryType] = makePerformanceObserver(entryType, trigger, options))
     )
   }
@@ -68,7 +70,7 @@ export default (trigger, options) => {
       return
     }
 
-    Object.keys(all).forEach(key => all[key].disconnect())
+    Object.keys(all).forEach(key => all[key]?.disconnect())
   }
 
   const get = key => all[key]

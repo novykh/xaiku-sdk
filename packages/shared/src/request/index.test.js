@@ -132,3 +132,33 @@ it('throws on 100 statuses', async () => {
     expect(typeof asyncHandler.handle).toBe('function')
   }
 })
+
+describe('request timeout', () => {
+  beforeEach(() => jest.useFakeTimers())
+  afterEach(() => jest.useRealTimers())
+
+  const hang = () =>
+    fetch.mockImplementationOnce(
+      (url, { signal }) =>
+        new Promise((resolve, reject) =>
+          signal?.addEventListener('abort', () => reject(new Error('aborted')))
+        )
+    )
+
+  it('gives up when the server does not answer in time', async () => {
+    hang()
+    const result = request('https://api.example.com', { timeout: 5000 }).catch(e => e)
+    jest.advanceTimersByTime(5000)
+
+    expect(await result).toBeInstanceOf(Error)
+  })
+
+  it('leaves no timer behind once the server answered', async () => {
+    fetch.mockResponseOnce(JSON.stringify({ ok: true }))
+
+    await expect(request('https://api.example.com', { timeout: 5000 })).resolves.toEqual({
+      ok: true,
+    })
+    expect(jest.getTimerCount()).toBe(0)
+  })
+})
