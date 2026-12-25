@@ -59,6 +59,83 @@ describe('init in browser', () => {
     })
   })
 
+  describe('browser attributes', () => {
+    const stub = (target, key, value) => {
+      Object.defineProperty(target, key, { value, configurable: true })
+      return () => delete target[key]
+    }
+
+    const trackedEvent = options => {
+      let reported
+      const sdk = init({
+        pkey: 'pk_test_123',
+        skipExperiments: true,
+        skipPageMeasures: true,
+        onReport: events => (reported = events),
+        ...options,
+      })
+      sdk.trigger('metric:report', 'click', {})
+      sdk.track.flush()
+      sdk.destroy()
+      return reported[0]
+    }
+
+    let restore
+
+    beforeEach(() => {
+      restore = []
+    })
+
+    afterEach(() => {
+      restore.forEach(undo => undo())
+      localStorage.clear()
+    })
+
+    it('are sent with events when the SDK is created after the document loaded', () => {
+      expect(document.readyState).toBe('complete')
+
+      expect(trackedEvent()).toMatchObject({
+        eventName: 'click',
+        domain: 'xaiku.com',
+        userAgent: navigator.userAgent,
+        windowDimensions: [window.innerWidth, window.innerHeight],
+        screenResolution: `${window.screen.width}x${window.screen.height}`,
+        country: 'US',
+        language: 'en',
+      })
+    })
+
+    it('are sent with an event tracked while the document still loads', () => {
+      restore.push(stub(document, 'readyState', 'loading'))
+      restore.push(stub(navigator, 'webdriver', true))
+
+      expect(trackedEvent()).toMatchObject({
+        eventName: 'click',
+        domain: 'xaiku.com',
+        userAgent: navigator.userAgent,
+        webdriver: true,
+      })
+    })
+
+    it('send webdriver true from a browser driven by automation', () => {
+      restore.push(stub(navigator, 'webdriver', true))
+
+      expect(trackedEvent().webdriver).toBe(true)
+    })
+
+    it('send webdriver false from a browser a person drives', () => {
+      restore.push(stub(navigator, 'webdriver', false))
+
+      expect(trackedEvent().webdriver).toBe(false)
+    })
+
+    it('leave webdriver out when the browser does not say', () => {
+      expect(navigator.webdriver).toBeUndefined()
+
+      expect(JSON.parse(JSON.stringify(trackedEvent()))).not.toHaveProperty('webdriver')
+    })
+  })
+
   describe('testMode', () => {
     afterEach(() => {
       localStorage.clear()

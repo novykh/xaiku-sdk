@@ -6,6 +6,7 @@ import { useExperimentId } from './experiment'
 
 jest.mock('./provider', () => ({
   useSdk: jest.fn(),
+  useVariants: jest.fn(),
 }))
 
 jest.mock('./experiment', () => ({

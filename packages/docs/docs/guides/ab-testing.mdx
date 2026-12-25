@@ -146,7 +146,8 @@ function Hero() {
 The `<Text>` component:
 
 - Looks up the variant text for the given `id` (part) within the current experiment.
-- Falls back to the `fallback` prop if variants are not yet loaded.
+- Falls back to the `fallback` prop if variants are not yet loaded. Under the Next.js server provider the variants are there from the server render on, so the server HTML holds the variant text.
+- Serves every visitor, human or automated, the same way. Nothing about the visitor other than their GUID and the variant they already saw decides the text.
 - Automatically tracks a view impression when it renders.
 - Accepts children as a render function, a React element, or plain text.
 
@@ -196,7 +197,7 @@ Variant assignment is stable as long as the GUID persists:
 | `localStorage` | Survives page reloads and new tabs. Cleared only by explicit user action. |
 | `sessionStorage` | Survives page reloads within the same tab. Lost when the tab closes. |
 | `cookie` | Survives across subdomains. Expires after the configured number of days (default 7). |
-| `memory` | Lost on every page reload. Suitable for server-side usage where GUIDs are managed externally. |
+| `memory` | Lost on every page reload. Suitable for server-side usage where GUIDs are managed externally. On a server, each SDK instance has its own memory. |
 
 For server-side rendering (Next.js), the middleware persists the GUID in a cookie so that variant assignment is consistent between server and client. Under the Next.js provider, the browser also writes the selected variant of each experiment to the `xaiku_variants` cookie, so the next server render keeps a returning visitor on that variant when weights change. The React and Browser SDKs do not set this cookie on their own.
 

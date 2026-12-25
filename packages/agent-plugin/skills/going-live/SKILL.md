@@ -20,6 +20,10 @@ description: Use when the user says "launch" / "go live" / "ship it" — checks 
    If the persona/channel hints from the orchestrator already answered this, don't re-ask.
 5. Hand off to `integrating-the-sdk` or `publishing-manually`. Those skills call `xaiku_go_live` when their prep is complete.
 
+## Before launch
+
+If the user asks how AI models will describe the copy, run AI reads first (`reading-ai-reads`). It is optional and never blocks a launch.
+
 ## Red flags
 
 | Thought | Reality |

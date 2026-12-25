@@ -63,6 +63,7 @@ export default sdk => {
   process.on('unhandledRejection', handleUnhandledRejection)
 
   client.destroy = () => {
+    if (!client) return
     process.off('uncaughtException', handleUncaughtException)
     process.off('unhandledRejection', handleUnhandledRejection)
     parentDestroy()

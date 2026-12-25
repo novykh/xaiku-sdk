@@ -30,17 +30,16 @@ export default sdk => {
   // lcp(sdk, options)
   // ttfb(sdk, options)
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const locale = getDataFromLocale()
+  const locale = getDataFromLocale()
 
-    client.setAttributes({
-      domain: window.location.hostname,
-      userAgent: navigator.userAgent,
-      windowDimensions: [self.innerWidth, self.innerHeight],
-      screenResolution: `${window.screen.width}x${window.screen.height}`,
-      country: sdk.options.country || locale.country,
-      language: sdk.options.language || locale.language,
-    })
+  client.setAttributes({
+    domain: window.location.hostname,
+    userAgent: navigator.userAgent,
+    webdriver: navigator.webdriver,
+    windowDimensions: [self.innerWidth, self.innerHeight],
+    screenResolution: `${window.screen.width}x${window.screen.height}`,
+    country: sdk.options.country || locale.country,
+    language: sdk.options.language || locale.language,
   })
 
   const stopMetricObserver = metricObserver(sdk)

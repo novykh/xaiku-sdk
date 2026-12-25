@@ -96,12 +96,13 @@ The observer is automatically disconnected when the SDK emits a `hide` event (e.
 
 ## Automatic Browser Attributes
 
-On `DOMContentLoaded`, the browser client automatically sets these attributes:
+When the SDK is created, the browser client automatically sets these attributes:
 
 | Attribute | Source |
 |---|---|
 | `domain` | `window.location.hostname` |
 | `userAgent` | `navigator.userAgent` |
+| `webdriver` | `navigator.webdriver`: `true` when the browser reports it is automated (Selenium, Playwright, Puppeteer, many test and monitoring tools). `false` means the browser did not say so, not that a person is there |
 | `windowDimensions` | `[innerWidth, innerHeight]` |
 | `screenResolution` | `screen.width x screen.height` |
 | `country` | `options.country` or detected from locale |

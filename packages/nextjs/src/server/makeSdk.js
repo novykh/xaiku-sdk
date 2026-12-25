@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 import makeSdk from '@xaiku/node'
+import { guidStorageKey, readSelectedVariantIds, selectedVariantsCookieKey } from '@xaiku/shared'
 import nextjsLib from 'next/package.json'
 
 export default async (options = {}) => {
@@ -13,6 +14,10 @@ export default async (options = {}) => {
     frameworkVersion: nextjsLib?.version || 'N/A',
     skipClient: true,
     skipExperiments: true,
+    guid: options.guid || cookieStore.get(guidStorageKey)?.value || options.userId,
+    selectedVariantIds:
+      options.selectedVariantIds ??
+      readSelectedVariantIds(cookieStore.get(selectedVariantsCookieKey)?.value),
     testMode: options.testMode ?? testMode,
   })
 }
