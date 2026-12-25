@@ -28,7 +28,7 @@ They apply to everything the AI writes from then on: new versions, and phrase su
 - **xaiku applies these itself:** casing, punctuation, replace rules, and the spelling of the product name, brand names and acronyms.
 - **Forbidden words** are checked, and a text that has one is rewritten once. One can still remain, so read the new copy for them.
 - **Price format, date format and the style switches** are instructions to the AI. Check the new copy for them too.
-- Text the user gives (`xaiku_create_variant`, `xaiku_set_field_text`) is saved as typed, apart from the cleanup they agree to.
+- Text the user gives (`xaiku_create_variant`, `xaiku_set_field_text`) is saved as typed, apart from the cleanup they agree to. A forbidden word in it is still saved and comes back in `warnings`: tell the user.
 
 Saved versions keep their text until they are generated again.
 

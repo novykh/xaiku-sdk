@@ -37,7 +37,7 @@ An approved version is read-only. To change its text, offer to unapprove it, edi
    - **Every version breaks the same rule** ("I" instead of "we", a price format): fix the rule (`setting-writing-rules`), then offer either (a) archive those versions with `xaiku_archive_variant` and generate again, or (b) rewrite each affected field with `xaiku_set_field_text` and re-analyse with `xaiku_analyze_variant`. Never fix a whole-version problem phrase by phrase.
    - **A banned word is left in one version**: xaiku rewrites such a text only once. Offer other wording for that phrase (`editing-phrases`).
    - `xaiku_generate_variants` only adds versions; it never replaces them, and after the first batch it needs `force: true`. Archive the old ones if the user wants fresh ones instead.
-6. If a tool returns a warning that a text is over a field's limit, the text is still saved. Tell the user and offer a shorter version.
+6. If a tool returns a warning that a text is over a field's limit or has a forbidden word, the text is still saved. Tell the user and offer a shorter version or other wording.
 7. Offer next moves: "Change a line in one version? See which one is likely to win? Approve them and launch?"
 
 ## Red flags

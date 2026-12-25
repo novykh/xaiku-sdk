@@ -40,10 +40,10 @@ These three tools only *propose* alternatives — they do not mutate the variant
 
 If the user wants their own text for a whole field, call `xaiku_set_field_text(orgId, variantId, field, text, normalize, confirmLive?)`, then `xaiku_analyze_variant(orgId, variantId)` so phrase tools work again. Their text is saved as typed; writing rules are not applied to it.
 
-## Live experiments and long text
+## Live experiments and warnings
 
 - On a live experiment, ask the user before changing anything, and pass `confirmLive: true` only after they agree.
-- Text longer than a field's limit is still saved and the tool returns a warning. Tell the user and offer a shorter version.
+- Text over a field's limit or with a forbidden word is still saved, and the tool returns a warning. Tell the user and offer a shorter version or other wording.
 - Refer to versions by their dashboard label (Control, #1, #2…).
 
 ## Flow
