@@ -3,7 +3,10 @@ import { serialize } from '~/json'
 
 jest.mock('~/isBrowser', () => jest.fn(() => true))
 
-describe.skip('localStorage store module', () => {
+const replaceStorage = value =>
+  Object.defineProperty(window, 'localStorage', { value, configurable: true })
+
+describe('localStorage store module', () => {
   let originalLocalStorage
   let fakeStorage
   let storageData
@@ -23,11 +26,11 @@ describe.skip('localStorage store module', () => {
       }),
     }
 
-    window.localStorage = fakeStorage
+    replaceStorage(fakeStorage)
   })
 
   afterEach(() => {
-    window.localStorage = originalLocalStorage
+    replaceStorage(originalLocalStorage)
   })
 
   test('should create a store with correct properties and mark supported true when localStorage exists', () => {
@@ -65,7 +68,7 @@ describe.skip('localStorage store module', () => {
   })
 
   test('should mark supported false if window.localStorage is undefined', () => {
-    window.localStorage = undefined
+    replaceStorage(undefined)
     const store = makeLocalStorageStore()
     expect(store.supported).toBe(false)
   })

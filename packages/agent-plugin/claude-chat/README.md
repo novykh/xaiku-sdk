@@ -4,7 +4,7 @@ Test your marketing copy, such as headlines, ads and emails, without leaving you
 
 ## What is inside
 
-This package holds 15 guides that teach your assistant how to work with xaiku, and the connection to your xaiku account.
+This package holds 16 guides that teach your assistant how to work with xaiku, and the connection to your xaiku account.
 
 ## Getting started
 
@@ -21,5 +21,7 @@ Nothing else is sent or fetched. See xaiku's privacy policy: https://xaiku.com/p
 ## Good to know
 
 xaiku measures results for tests that run on a website or app through its integration, which a developer sets up once. For ads and emails you publish yourself, xaiku writes and forecasts the versions, and you compare the results in your own ad or email tool. Forecasts are estimates, not promises.
+
+On the Starter plan and above, xaiku can also show what AI models take away from your copy before you launch (AI reads). It gives counts from a small number of reads, such as "2 of 10 reads got the price wrong". It is not a score, and it is not what people did.
 
 Help: https://xaiku.com/support

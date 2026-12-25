@@ -8,7 +8,7 @@ import {
   useEffect,
   useState,
 } from 'react'
-import { useSdk } from './provider'
+import { useSdk, useVariants } from './provider'
 import { useExperimentId } from './experiment'
 import { useTrackView } from './useTrack'
 
@@ -17,9 +17,21 @@ const useForceUpdate = () => {
   return useCallback(() => set(i => i + 1), [])
 }
 
+// The SDK is created after the first render. Until then the text comes from the variants
+// the provider was given, so a server render and the hydration that follows show the variant.
+const getGivenText = (variants, experimentId, id, control) => {
+  const variant = variants?.[experimentId]?.[control ? 'control' : 'selected']
+
+  if (!variant) return null
+  if (!variant.parts || typeof variant.parts !== 'object') return variant
+
+  return variant.parts[id] || null
+}
+
 export const useText = (experimentId, id, fallback, control) => {
   const rerender = useForceUpdate()
   const sdk = useSdk()
+  const variants = useVariants()
 
   useEffect(() => {
     if (!sdk) return
@@ -27,7 +39,7 @@ export const useText = (experimentId, id, fallback, control) => {
     return sdk.on('variants:select', rerender)
   }, [sdk])
 
-  if (!sdk) return fallback
+  if (!sdk) return getGivenText(variants, experimentId, id, control) ?? fallback
 
   return sdk.getVariantText(experimentId, id, { control }) ?? fallback
 }

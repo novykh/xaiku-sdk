@@ -69,12 +69,30 @@ describe('GUID module default export', () => {
     expect(storageSetSpy).toHaveBeenCalledWith(key, '00000000-0000-4000-8000-0000395fc360')
   })
 
-  test('sanitizes sdk.options.guid if not a string and storage is empty', () => {
+  test('creates a guid if sdk.options.guid is not an id and storage is empty', () => {
     storageGetSpy.mockReturnValue(null)
-    // Provide a non-string (e.g., a number)
-    sdk.options.guid = 12345
+    sdk.options.guid = {}
     const result = getGuid(sdk)
     expect(result).toMatch(validGuidRegex)
     expect(storageSetSpy).toHaveBeenCalledWith(key, '88888888-8888-4888-8888-888888888888')
+  })
+
+  test.each(['user10', 'visitor@example.com'])(
+    'turns %s into a valid guid that stays the same when it is read back',
+    id => {
+      storageGetSpy.mockReturnValue(null)
+      const first = getGuid({ ...sdk, options: { guid: id } })
+
+      expect(first).toMatch(validGuidRegex)
+      expect(getGuid({ ...sdk, options: { guid: first } })).toBe(first)
+    }
+  )
+
+  test('gives a numeric id the same guid as its string', () => {
+    storageGetSpy.mockReturnValue(null)
+
+    expect(getGuid({ ...sdk, options: { guid: 12345 } })).toBe(
+      getGuid({ ...sdk, options: { guid: '12345' } })
+    )
   })
 })

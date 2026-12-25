@@ -1,3 +1,5 @@
+import getCookieDomain from './cookieDomain'
+
 export const testModeStorageKey = 'xaiku_test'
 
 export const expiresInDays = days => {
@@ -6,10 +8,30 @@ export const expiresInDays = days => {
   return date.toUTCString()
 }
 
-const getDomain = () => window.location.hostname.split('.').slice(-2).join('.')
+export const buildCookie = (name, value, expires) => {
+  const domain = getCookieDomain()
 
-export const buildCookie = (name, value, expires) =>
-  `${name}=${value}; path=/; domain=.${getDomain()}; expires=${expires}; secure; SameSite=Lax`
+  return [
+    `${name}=${value}`,
+    'path=/',
+    domain && `domain=.${domain}`,
+    `expires=${expires}`,
+    // A page on http, such as localhost, cannot store a secure cookie
+    window.location.protocol === 'https:' && 'secure',
+    'SameSite=Lax',
+  ]
+    .filter(Boolean)
+    .join('; ')
+}
+
+// Touching document.cookie throws in a sandboxed iframe
+export const writeCookie = build => {
+  try {
+    document.cookie = build()
+  } catch {
+    // The page works without the cookie
+  }
+}
 
 export const buildTestModeCookie = enabled =>
   enabled
@@ -17,13 +39,17 @@ export const buildTestModeCookie = enabled =>
     : buildCookie(testModeStorageKey, '', 'Thu, 01 Jan 1970 00:00:00 GMT')
 
 export default (enabled = true) => {
-  if (typeof localStorage === 'undefined' || typeof document === 'undefined') return
+  if (typeof document === 'undefined') return
 
-  if (enabled) {
-    localStorage.setItem(testModeStorageKey, 'true')
-  } else {
-    localStorage.removeItem(testModeStorageKey)
+  try {
+    if (enabled) {
+      localStorage.setItem(testModeStorageKey, 'true')
+    } else {
+      localStorage.removeItem(testModeStorageKey)
+    }
+  } catch {
+    // Blocked storage: the cookie alone still reaches server renders
   }
 
-  document.cookie = buildTestModeCookie(enabled)
+  writeCookie(() => buildTestModeCookie(enabled))
 }

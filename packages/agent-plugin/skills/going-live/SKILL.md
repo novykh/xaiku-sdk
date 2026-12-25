@@ -21,6 +21,10 @@ description: Use when the user says "launch" / "go live" / "ship it" — checks 
 5. With the SDK, automatic traffic is on by default: once live, xaiku starts sending more visitors to the copy that does better. Tell the user and ask if that is OK. If they want fixed shares, call `xaiku_set_automatic_traffic` with `enabled: false` before going live. With manual, xaiku moves no traffic.
 6. Hand off to `integrating-the-sdk` or `publishing-manually`. Those skills save the method and call `xaiku_go_live` when their prep is complete. With no method saved, going live saves one from the channel: `sdk` for web and app, `manual` for everything else. So when the SDK shows the copy on another channel, method `sdk` must be saved first.
 
+## Before launch
+
+If the user asks how AI models will describe the copy, run AI reads first (`reading-ai-reads`). It is optional and never blocks a launch.
+
 ## Red flags
 
 | Thought | Reality |

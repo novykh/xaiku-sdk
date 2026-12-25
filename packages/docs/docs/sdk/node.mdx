@@ -88,6 +88,7 @@ In addition to all [@xaiku/core options](/docs/sdk/core#options), the following 
 | `userId` | `string` | — | User identifier passed to client attributes. |
 | `skipClient` | `boolean` | `false` | Skip client creation. |
 | `skipExperiments` | `boolean` | `false` | Skip automatic experiment fetching during initialization. |
+| `requestTimeout` | `number` | `5000` | Milliseconds to wait for xaiku. After that your page renders with its original copy. |
 | `experimentIds` | `string \| string[]` | `[]` | Experiment IDs to fetch on init. |
 
 ## Instance Properties
@@ -137,4 +138,4 @@ Cleans up the SDK instance, destroys the client, and releases resources.
 sdk.destroy();
 ```
 
-Since the Node SDK uses in-memory storage, destroying the instance also discards all cached experiments and variants. Create a new instance for each request or manage instance lifecycle carefully in long-running processes.
+Since the Node SDK uses in-memory storage, destroying the instance also discards all cached experiments and variants. Each instance has its own memory: two instances in one process do not share a GUID, experiments or variants. Create a new instance for each request, with that visitor's `guid`, or manage instance lifecycle carefully in long-running processes.

@@ -1,5 +1,42 @@
 # @xaiku/browser
 
+## 1.1.6
+
+### Patch Changes
+
+- bcd0d00: If you use `@xaiku/react` or `@xaiku/nextjs`, your events were missing browser details: `domain`, `userAgent`, `windowDimensions`, `screenResolution`, `country` and `language`. They were set only on `DOMContentLoaded`, and those packages create the SDK later. Now they are set when the SDK is created, so every event carries them.
+
+  Events also carry `webdriver`: what the browser reports in `navigator.webdriver`. It is `true` in browsers driven by Selenium, Playwright, Puppeteer and many test and monitoring tools, your own included. `false` means the browser did not report automation, not that a person is there. Automation that hides itself is not detected. Variants are served the same way to every visitor.
+
+- 3aeb23d: Fixed: the SDK could break the page or server it runs on, and some visitors could lose their id.
+
+  Two changes to check before you upgrade:
+
+  - `@xaiku/node` no longer listens for uncaught errors. Before, it logged them and kept your server running. Now Node's default applies again: an uncaught error stops the process, unless your own code handles it.
+  - If you pass your own `guid`, the `sessionId` on your events changes. Before, events carried the raw value, which could be an email. Now they carry `sdk.guid`, the id that also picks the variant. A visitor active before and after the upgrade can count as two.
+
+  In the browser:
+
+  - The SDK starts when the browser blocks site data or has no `PerformanceObserver`. Before, it threw, and a React app could go blank.
+  - Full storage no longer throws an error on your page.
+  - Cookies work on domains such as `example.co.uk`, and on localhost.
+  - The cookie store works next to a cookie it cannot decode, and keeps values that hold a semicolon.
+
+  On a server:
+
+  - A request for experiments stops after 5 seconds, and your page renders with its original copy. Set `requestTimeout` to change it. Before, there was no limit.
+  - Removed `sdk.client.captureRequestData` from `@xaiku/node`. It was not documented, and it printed every request header to your log, cookies and login tokens included.
+
+  For your own visitor ids:
+
+  - Every id you pass as `guid` now becomes a valid id. Before, ids such as `user10` became one that changed when it was read back. Visitors with such an id, and no variant stored yet, can get a different variant once after the upgrade.
+  - A number works like the same digits in a string. Before, a number was ignored and the visitor got a random id.
+
+- Updated dependencies [3aeb23d]
+- Updated dependencies [bcd0d00]
+  - @xaiku/shared@1.3.2
+  - @xaiku/core@1.0.6
+
 ## 1.1.5
 
 ### Patch Changes

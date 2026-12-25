@@ -76,4 +76,4 @@ If the user wants their own text for a whole field, call `xaiku_set_field_text(o
 
 ## Next likely skill
 
-Back to orchestrator routing — often `reading-the-forecast` or another `editing-phrases` call.
+Back to orchestrator routing — often `reading-the-forecast` or another `editing-phrases` call. If the edit was made to fix a phrase AI models misread, run AI reads again (`reading-ai-reads`): the saved reads are about the old copy.

@@ -1,0 +1,87 @@
+---
+title: AI Reads
+sidebar_label: AI Reads
+---
+
+# AI Reads
+
+AI reads show what AI models take away from a variant's copy before you launch it. You run them from the Xaiku dashboard, or from your AI assistant through the Xaiku MCP server (`https://mcp.xaiku.com`) and the [assistant plugin](https://github.com/novykh/xaiku-sdk/tree/main/packages/agent-plugin).
+
+It is a measurement, not a prediction. It is not what people did either: the SDK measures that.
+
+## How it works
+
+1. A few AI models each read the copy of a variant several times. The reads a variant gets are the number of models times the reads per model, returned as `reads`.
+2. Each read answers one question: "What is this and why would I want it?"
+3. Another model checks each answer against each phrase of the copy. A phrase **survived** (the answer carries it), was **dropped** (the answer leaves it out) or was **misstated** (the answer says something different).
+4. The misstated reads are grouped into misreadings: the same wrong idea, counted per variant, with whether the control has it too.
+
+## The MCP tool
+
+`xaiku_machine_read_variants` runs AI reads. The tool keeps the name "machine read"; the feature is called AI reads.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `orgId` | `string` | Organization id, or `"personal"`. |
+| `experimentId` | `string` | The experiment to read. |
+| `variantIds` | `string[]` (optional) | Which variants to read: the control or approved variants, up to 5. Omit to read all of them. |
+
+It reads the control and the approved variants. Each variant must be split into phrases first, which generated variants are.
+
+A run counts as one AI action and needs the Starter plan. It replaces the experiment's whole saved run, including the variants it did not read this time. `xaiku_get_experiment` returns the last saved run as `machineRead`, in the same shape.
+
+### What it returns
+
+| Field | Description |
+|-------|-------------|
+| `readers`, `readsPerReader` | Which models read, and how many times each. |
+| `question`, `judge`, `createdAt` | What the models were asked, which model checked the answers, and when. |
+| `stale` | `null` when the run describes the variants as they are now. Otherwise the variants that `changed` since the run, the ones it left `unread`, and the ones it read that were `removed`. |
+| `variants[]` | Per variant: its `label`, the `copy` that was read, and `reads`, the number of reads it got. `misstatedReads` is how many of those reads got something wrong. `lostPhrases[]` lists the phrases most reads dropped, each with its `field`, `phraseIndex`, `phrase` and `dropped`. A variant archived or removed since the run has no `label`. |
+| `variants[].parts` | Each key is a field. Its `phrases` are in the order of the copy, so a phrase's position, counted from 0, is the `phraseIndex` the phrase tools take. Each phrase has the counts `survived`, `dropped` and `misstated`, in total and per model. Each misstated read comes with the model's own words (`quote`) and one sentence on what is wrong (`reason`). |
+| `misreadings[]` | Each wrong idea with its `name`, the reads per variant that carry it, `inControl`, and `control`, the control's count. Both are `null` when the control was not read. The list is `null` when the wrong ideas could not be grouped. |
+
+### When it does not run
+
+The tool then returns `machineRead: null` with a `reason` and a `message`. Nothing was read.
+
+| `reason` | Meaning |
+|----------|---------|
+| `needs_variants` | No control and no approved variant, so there is nothing to read. |
+| `too_many_variants` | More variants than one run reads. Pass up to 5 as `variantIds`. |
+| `needs_analysis` | A variant is not split into phrases yet. Analyze it, then run again. |
+
+A run that fails part way saves nothing. The tool answers "The run didn't finish. Nothing was saved." and the earlier saved run stays as it was.
+
+## The plugin skill
+
+The assistant plugin ships a guide, `reading-ai-reads`. It tells the assistant when to run AI reads, how to report them, and what it must never claim. The assistant reports counts as counts, and nothing else.
+
+An example, from a run where each variant got 10 reads:
+
+```
+You:       Will AI get my price right on these two versions?
+Assistant: 2 models read each version 5 times, 10 reads each. They saw only the copy.
+           Control: nothing misstated in 10 reads.
+           #1: 2 of 10 reads got "from $9 a month" wrong. One said "$9 a year".
+               9 of 10 reads left out "Cancel anytime".
+           The price misreading was not seen in the control's 10 reads.
+           With 10 reads that may be chance.
+           Want to rewrite that phrase in #1 and run the reads again?
+```
+
+## What AI reads can't tell you
+
+- The models saw only the copy, not your page.
+- They are API models, not the assistant apps.
+- A run is a small sample: 10 reads per variant in the example above. Small gaps mean nothing.
+- Run it again and the counts can change.
+- The checker is a model too. It can be wrong.
+- It is checked against your copy, not against facts.
+- A model grouped the misreadings. It can group wrongly.
+
+There is no score, no percentage and no rank, and no variant "wins" on AI reads. A misreading that was not seen in the control's reads may be chance at this size.
+
+## One copy for every reader
+
+Use AI reads to fix the copy itself. The SDK assigns a variant the same way to every visitor, human or automated, and does not look at who is asking. See [Server-side Usage](/docs/guides/server-side).
