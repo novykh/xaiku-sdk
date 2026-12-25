@@ -107,7 +107,7 @@ Scopes child components to a specific experiment ID via context, eliminating the
 
 ### `Text`
 
-Renders variant text for a given experiment and part. Automatically tracks a view impression when rendered.
+Renders variant text for a given experiment and part. Tracks a view impression for you, once per page load, when the visitor's variant is known.
 
 ```jsx
 {/* Basic usage with fallback */}
@@ -150,7 +150,7 @@ Renders variant text for a given experiment and part. Automatically tracks a vie
 
 ### `useText(experimentId, id, fallback, control)`
 
-Resolves variant text for a experiment and part. Re-renders the component when variants are selected.
+Resolves variant text for a experiment and part. Re-renders the component when variants are selected. It does not track a view: `Experiment`, `Text` and `useTrackView` do.
 
 ```jsx
 function Headline() {
@@ -182,7 +182,7 @@ function ChildComponent() {
 
 ### `useTrackView({ experimentId, variantId, partId })`
 
-Tracks a view impression when the component mounts. Each unique combination of `experimentId`, `variantId`, and `partId` is tracked only once per session.
+Tracks a view impression once the component has mounted and the visitor's variant is known. Each unique combination of `experimentId`, `variantId`, and `partId` is tracked once per page load. Remounting does not track it again, a reload does.
 
 ```jsx
 function Hero({ experimentId }) {

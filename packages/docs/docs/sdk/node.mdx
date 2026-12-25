@@ -73,7 +73,7 @@ All other options are inherited from [@xaiku/core](/docs/sdk/core#options).
 | **Factory** | Synchronous | Async (`await makeSdk(...)`) |
 | **Environment** | Browser only | Server only |
 | **Storage** | `localStorage` by default | `memory` by default |
-| **Experiments** | Fetched on demand | Pre-fetched during initialization |
+| **Experiments** | Fetched when the SDK is created, ready on `experiments:fetched` | Fetched before `await makeSdk(...)` resolves |
 | **DOM proxy** | Yes | No |
 | **Performance observers** | Yes | No |
 | **Track system** | Yes | No. Record views and conversions in the browser |
@@ -97,11 +97,11 @@ The node SDK instance includes everything from the [core instance](/docs/sdk/cor
 
 | Method | Signature | Description |
 |---|---|---|
-| `getExperiments` | `(ids?, options?) => Promise<object>` | Fetch experiments from the API or cache. Pass `{ force: true }` to bypass cache. |
+| `getExperiments` | `(ids?, options?) => Promise<object>` | Fetch experiments from the API. If the request fails, returns the saved ones. If you passed an `experiments` option, returns that instead of fetching, unless you pass `{ force: true }`. |
 | `setExperiments` | `(experiments) => void` | Store experiments in memory. |
 | `getVariants` | `() => object \| null` | Get all selected variants. |
 | `setVariants` | `(variants) => void` | Store variant selections. |
-| `selectVariants` | `(experiments, options?) => object` | Run variant selection. Pass `{ force: true }` to re-select. |
+| `selectVariants` | `(experiments, options?) => object` | Run variant selection. Returns the current selection if there is one. Pass `{ force: true }` to run it again: a visitor keeps the variant they had while it is still served. |
 | `getVariant` | `(experimentId, options?) => object \| null` | Get the selected variant. Pass `{ control: true }` for the control variant. |
 | `getVariantId` | `(experimentId) => string \| null` | Get the selected variant ID. |
 | `getVariantText` | `(experimentId, partId, options?) => string \| null` | Get text for a specific variant part. |

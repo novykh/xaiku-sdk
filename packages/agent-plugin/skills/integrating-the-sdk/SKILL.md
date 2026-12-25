@@ -42,11 +42,41 @@ All are first-party cookies on the user's own site.
 | `__xaiku__guid__` | Next.js middleware (`xaikuMiddleware`) | A random visitor id, so the server and the browser pick the same version. | 365 days after the last visit. Before `@xaiku/nextjs` 1.3.0, the browser session |
 | `xaiku_test` | Any browser SDK, only in test mode | Turns test mode on for server renders. | 7 days |
 
+## Next.js proxy
+
+`xaikuMiddleware` sets the `__xaiku__guid__` cookie on the response it returns. If the site calls it and ignores the result, the cookie is lost.
+
+- No proxy yet. In `proxy.js`:
+
+```js
+import { xaikuMiddleware } from '@xaiku/nextjs/server'
+
+export const proxy = request => xaikuMiddleware(request)
+```
+
+- The site already has a proxy. Keep it, and copy the cookies onto the response it returns:
+
+```js
+import { NextResponse } from 'next/server'
+import { xaikuMiddleware } from '@xaiku/nextjs/server'
+
+export const proxy = async request => {
+  const response = NextResponse.next() // your own response
+
+  const { cookies } = await xaikuMiddleware(request)
+  cookies.getAll().forEach(cookie => response.cookies.set(cookie))
+
+  return response
+}
+```
+
+This works for `NextResponse.next()`, `rewrite()` and `redirect()`. Nothing else needs copying, and request headers the site overrides stay as they are. Before Next.js 16, the file is `middleware.js` and the function is `middleware`.
+
 ## Tools
 
 - `xaiku_get_integration(orgId, experimentId)` — returns current integration status and the public key.
 - `xaiku_create_public_key(orgId)` — creates the workspace public key when there is none and returns `{ publicKey, created }`. In a team workspace only admins can create it; anyone else gets `Only admins can create or change keys.` When a key already exists it returns that key unchanged, so it is safe to call again.
-- `xaiku_get_sdk_snippet(orgId, experimentId, framework)` — returns `{ install, provider, usage, records }` for `react` | `nextjs` | `browser` | `node`, pre-substituted with the experiment's pkey and field list. `records` has the code for a `view`, a `conversion` and a `click`. A `null` view means the SDK records it by itself; `records` is `null` for `node`. For `browser`, `usage` already contains the view call, so do not add it twice. **This is the only source of truth for SDK code in the plugin.** Do not invent or hand-write SDK snippets.
+- `xaiku_get_sdk_snippet(orgId, experimentId, framework)` — returns `{ install, provider, usage, records }` for `react` | `nextjs` | `browser` | `node`, pre-substituted with the experiment's pkey and field list. `records` has the code for a `view`, a `conversion` and a `click`. A `null` view means the SDK records it by itself; `records` is `null` for `node`. For `browser`, `usage` already contains the view call, so do not add it twice. **This is the only source of truth for SDK code in the plugin**, with one addition: how the Next.js proxy returns its response (see "Next.js proxy"). Do not invent or hand-write SDK snippets.
 - `xaiku_check_connection(orgId, experimentId)` — `views` counts every view with a version the experiment has had, and `connected` is true once there is one, even from an earlier install. So `connected` alone never proves a new install works. `traffic.state` `paused` means visitors to a live test see the original copy until `traffic.resumesAt`: never call that test healthy. Test mode still works. It only reads; it changes nothing.
 - `xaiku_update_integration(orgId, experimentId, integration, confirmLive?)` — `integration` is an object with `method` and `status`. Pass both, except on a live experiment (see Flow step 4 (already live)). Moving a live experiment to `testing` or `pending`, or switching its method, needs `confirmLive: true`.
 - `xaiku_go_live(orgId, experimentId)` — flips integration to `live`.
@@ -56,6 +86,7 @@ All are first-party cookies on the user's own site.
 1. Ask which framework: `react`, `nextjs`, `browser`, or `node`.
 2. Call `xaiku_create_public_key`, so the snippet carries a real key instead of the `your-public-key` placeholder. Then call `xaiku_get_sdk_snippet` for that framework. If the key is refused with `Only admins can create or change keys.`, stop and ask the user to have a workspace admin create it. Show the returned strings to the user — `install` first, then `provider` (React/Next only), then `usage`. `records` comes in step 3.
    - On Next.js only: tell the user, in one line, that the SDK sets the `xaiku_variants` cookie to keep each visitor on the version they saw. If their site has a cookie notice or consent banner, suggest they list it there (see "Cookies the SDK sets"). Do not decide for them whether it needs consent.
+   - On Next.js only: place the `xaikuMiddleware` call as "Next.js proxy" shows, so its response is not lost.
 3. Ask where a **win** happens, in plain words: a click on this same page, or a later page (for example a sign-up confirmation) in the same browser.
    - Record it with `records.conversion` from the snippet. On a later page in the same browser, set up the SDK there too (mount `XaikuProvider`, or create the browser SDK); the visitor's version is remembered in that browser.
    - If the win happens on another device or another site (for example a sign-in link opened on a phone), tell the user xaiku cannot credit it to a version yet. Do not build your own tracking for it.
@@ -84,7 +115,7 @@ Use this when you cannot open or edit the site's code (a chat app), or the user 
    - The install line.
    - The provider and usage strings, exactly as returned.
    - What counts as a win, in the user's words, and the call that records it (`records.conversion`). For a win on a later page, say the SDK must be set up there too.
-   - On Next.js, the one line about the `xaiku_variants` cookie (from Flow step 2 (cookie)).
+   - On Next.js, the one line about the `xaiku_variants` cookie (from Flow step 2 (cookie)), and the code from "Next.js proxy": both forms, if you do not know whether the site already has a proxy.
    - One controlled test visit, with the test-mode steps (from Flow step 6 (controlled test visit)).
    - What to report back: whether the page showed one of the versions, and whether someone else, or another install of the SDK (an older build, a staging site), has sent test visits to this experiment since the message was written.
    - "Tell me when it is on a page."
@@ -103,7 +134,7 @@ Never ask the marketer to run a command or open a browser console.
 | Thought | Reality |
 |---|---|
 | "I'll generate SDK code from memory" | No. Always call `xaiku_get_sdk_snippet`. It's the single source of truth and includes the right pkey, field list and tracking calls. |
-| "The snippet from the tool looks off, I'll tweak it" | No. Tell the user it looks wrong and stop. Do not ship a different snippet. |
+| "The snippet from the tool looks off, I'll tweak it" | No. Tell the user it looks wrong and stop. Do not ship a different snippet. The one exception is returning the `xaikuMiddleware` response, as "Next.js proxy" shows. |
 | "I'm working in the user's repo, so I'll read the SDK's built files to work out how it works" | No. Use the snippet, with its `records`, and the calls named in "What each SDK records". If something the user needs isn't covered, tell them instead of building it. |
 | "I'll also call `trackView` for each part" | No. One view per page load is what conversion rates divide by. Part views are only for the per-part charts, and the React `Text` already sends them. |
 | "`views` went up, so the install works" | No. `views` counts every install and every tester. Confirm only on the full list in Flow step 7 (Confirm the install only when all of these hold); otherwise say it is inconclusive. |

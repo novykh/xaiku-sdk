@@ -30,6 +30,24 @@ export const config = {
 }
 ```
 
+The cookie is on the response `xaikuMiddleware` returns, so return that response. If you call it and ignore the result, the visitor gets no cookie. If you already have a proxy that returns its own response, copy the cookies onto it:
+
+```js
+import { NextResponse } from 'next/server'
+import { xaikuMiddleware } from '@xaiku/nextjs/server'
+
+export const proxy = async request => {
+  const response = NextResponse.next() // your own response
+
+  const { cookies } = await xaikuMiddleware(request)
+  cookies.getAll().forEach(cookie => response.cookies.set(cookie))
+
+  return response
+}
+```
+
+This works for `NextResponse.next()`, `NextResponse.rewrite()` and `NextResponse.redirect()`. The cookies are all you need to copy: the page render of the same request reads them too, and request headers you override stay as you set them.
+
 **3. Add the server provider**
 
 ```jsx

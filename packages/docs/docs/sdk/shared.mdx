@@ -51,8 +51,8 @@ storage.delete('key');
 
 **Resolution order:**
 
-1. If `store.custom` is a valid store (has `get`, `set`, `delete`), use it.
-2. Create a store from `store.name` — one of `'cookie'`, `'localStorage'`, `'sessionStorage'`, or `'memory'`.
+1. If `store.custom` is a valid store (has `supported: true`, `get`, `set`, `delete`, and `get` returns what `set` was given), use it.
+2. Create a store from `store.name` — one of `'cookie'`, `'localStorage'`, `'sessionStorage'`, or `'memory'`. A missing or unknown name means `'cookie'`.
 3. If the store is not supported in the environment, fall back to `'memory'`.
 
 **Also exported:**
@@ -84,7 +84,7 @@ const listeners = makeListeners();
 
 ### `makeTrack(sdk)`
 
-Creates a tracking system that buffers metrics and flushes them to the API periodically or on page unload.
+Creates a tracking system that buffers metrics and flushes them to the API periodically or when the visitor leaves the page (`pagehide`).
 
 ```js
 import { makeTrack } from '@xaiku/shared';
@@ -105,7 +105,7 @@ const track = makeTrack(sdk);
 
 - Buffers metrics and flushes every 5 seconds or when 5 metrics accumulate.
 - Listens to the SDK `metric:report` event to enrich metrics with client attributes, pathname, referrer, and configured search params.
-- Flushes via `sendBeacon` on page `unload`.
+- Flushes via `sendBeacon` when the visitor leaves the page (`pagehide`).
 
 #### Track Events
 
@@ -143,11 +143,11 @@ const variant = sdk.getVariant('experiment_id');
 
 | Method | Signature | Description |
 |---|---|---|
-| `setExperiments` | `(experiments) => void` | Persist experiments to storage. |
-| `getExperiments` | `(ids?, options?) => Promise<object>` | Fetch experiments from the API or storage. Pass `{ force: true }` to bypass cache. |
+| `setExperiments` | `(experiments) => void` | Save experiments to storage. If they are too large for the store, saves them to `localStorage` (from `cookie`) or `memory` instead. |
+| `getExperiments` | `(ids?, options?) => Promise<object>` | Fetch experiments from the API. If the request fails, returns the saved ones. If you passed an `experiments` option, returns that instead of fetching, unless you pass `{ force: true }`. |
 | `getVariants` | `() => object \| null` | Get all selected variants. |
 | `setVariants` | `(variants) => void` | Persist variant selections. |
-| `selectVariants` | `(experiments, options?) => object` | Run variant selection for each experiment. Pass `{ force: true }` to re-select. |
+| `selectVariants` | `(experiments, options?) => object` | Run variant selection. Returns the current selection if there is one. Pass `{ force: true }` to run it again: a visitor keeps the variant they had while it is still served. |
 | `getVariant` | `(experimentId, options?) => object \| null` | Get the selected (or control) variant for a experiment. Pass `{ control: true }` for the control variant. |
 | `getVariantId` | `(experimentId) => string \| null` | Get the selected variant ID for a experiment. |
 | `getVariantText` | `(experimentId, partId, options?) => string \| null` | Get text content for a specific part of a variant. Pass `{ control: true }` for the control version. |

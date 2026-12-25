@@ -76,11 +76,11 @@ The browser SDK instance includes everything from the [core instance](/docs/sdk/
 |---|---|---|
 | `track` | `object` | Tracking system with buffered metric reporting and event helpers. |
 | `pos` | `object` | Performance observer manager. |
-| `getExperiments` | `(ids?, options?) => Promise` | Fetch experiments from the API or storage. |
+| `getExperiments` | `(ids?, options?) => Promise` | Fetch experiments from the API. If the request fails, returns the saved ones. If you passed an `experiments` option, returns that instead of fetching, unless you pass `{ force: true }`. |
 | `getVariant` | `(experimentId, options?) => object` | Get the selected variant for a experiment. |
 | `getVariantId` | `(experimentId) => string` | Get the selected variant ID. |
 | `getVariantText` | `(experimentId, partId, options?) => string` | Get variant text for a specific part. |
-| `selectVariants` | `(experiments, options?) => object` | Run variant selection. |
+| `selectVariants` | `(experiments, options?) => object` | Run variant selection. Returns the current selection if there is one. Pass `{ force: true }` to run it again: a visitor keeps the variant they had while it is still served. |
 
 ## DOM Proxy
 
@@ -117,7 +117,7 @@ The `sdk.track` property provides metric buffering and event tracking.
 Metrics are buffered in memory and flushed:
 - Every 5 seconds on a timer
 - When the buffer reaches 5 metrics
-- On page `unload` (via `navigator.sendBeacon`)
+- When the visitor leaves the page (`pagehide`), via `navigator.sendBeacon`
 
 If `options.onReport` is set, it is called with the buffer contents before each flush.
 

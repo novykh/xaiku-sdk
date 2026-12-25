@@ -128,14 +128,30 @@ An async middleware function that ensures a GUID cookie is set for every request
 // proxy.js (middleware.js before Next.js 16)
 import { xaikuMiddleware } from '@xaiku/nextjs/server';
 
-export async function proxy(request) {
-  return await xaikuMiddleware(request);
-}
+export const proxy = request => xaikuMiddleware(request);
 
 export const config = {
   matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 };
 ```
+
+The cookie is on the response `xaikuMiddleware` returns, so return that response. If you call it and ignore the result, the visitor gets no cookie. If you already have a proxy that returns its own response, copy the cookies onto it:
+
+```js title="proxy.js"
+import { NextResponse } from 'next/server';
+import { xaikuMiddleware } from '@xaiku/nextjs/server';
+
+export const proxy = async request => {
+  const response = NextResponse.next(); // your own response
+
+  const { cookies } = await xaikuMiddleware(request);
+  cookies.getAll().forEach(cookie => response.cookies.set(cookie));
+
+  return response;
+};
+```
+
+This works for `NextResponse.next()`, `NextResponse.rewrite()` and `NextResponse.redirect()`. The cookies are all you need to copy: the page render of the same request reads them too, and request headers you override stay as you set them.
 
 **Signature:**
 
@@ -155,7 +171,7 @@ xaikuMiddleware(request: NextRequest, options?: object): Promise<NextResponse>
 1. Reads the existing GUID from cookies.
 2. Creates a server SDK instance to validate or generate the GUID.
 3. Sets the GUID cookie on the response (`path: '/'`).
-4. Returns `NextResponse.next()` to continue the request.
+4. Returns that response, a `NextResponse.next()` that continues the request.
 
 The middleware uses `process.env.NEXT_PUBLIC_XAIKU_API_KEY` as the default public key. Override it by passing `pkey` in the options.
 
@@ -215,9 +231,7 @@ For the best experience with Next.js App Router:
 // proxy.js (middleware.js before Next.js 16)
 import { xaikuMiddleware } from '@xaiku/nextjs/server';
 
-export async function proxy(request) {
-  return await xaikuMiddleware(request);
-}
+export const proxy = request => xaikuMiddleware(request);
 
 // app/layout.js
 import { XaikuProvider } from '@xaiku/nextjs/server';

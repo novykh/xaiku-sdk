@@ -17,7 +17,7 @@ const sdk = xaiku({ pkey: 'pk_your_public_key' })
 const { events } = sdk.track
 ```
 
-Every tracking function accepts an optional `extraData` object that is merged into the event payload. Common fields to include are `experimentId`, `variantId`, and `partId` for attribution.
+Every tracking function accepts an optional `extraData` object that is merged into the event payload. Always include `experimentId`: xaiku does not save an event without it. Add `variantId` and `partId` for attribution.
 
 ## Event reference
 
@@ -206,7 +206,7 @@ Records an arbitrary numeric value under a custom metric name. Use this for any 
 
 ```js
 events.trackNumericMetric('checkout_items', 3, { experimentId: 'exp_1' })
-events.trackNumericMetric('load_time_ms', 842, { page: '/dashboard' })
+events.trackNumericMetric('load_time_ms', 842, { experimentId: 'exp_1', page: '/dashboard' })
 ```
 
 | Parameter | Type | Description |
@@ -223,7 +223,7 @@ Events are not sent to the API individually. Instead they are buffered and flush
 
 - **Batch size:** The buffer flushes when it reaches **5 events**.
 - **Flush interval:** A timer flushes the buffer every **5 seconds**, even if fewer than 5 events have accumulated.
-- **Page unload:** On `unload`, the remaining buffer is sent via `navigator.sendBeacon` to avoid data loss.
+- **Leaving the page:** On `pagehide`, the remaining buffer is sent via `navigator.sendBeacon` to avoid data loss.
 
 Each event is automatically enriched, when it is tracked, with client attributes including `sessionId`, `userId`, `pathname`, `referrer`, `userAgent`, `webdriver`, `domain`, and any `searchParams` configured on the SDK.
 
@@ -253,7 +253,7 @@ function PricingCard({ experimentId, variantId }) {
 }
 ```
 
-`useTrackView` fires once per unique combination of `experimentId`, `variantId`, and `partId`. The click and conversion hooks return stable callback functions.
+`useTrackView` fires once per page load for each unique combination of `experimentId`, `variantId`, and `partId`. The click and conversion hooks return stable callback functions.
 
 ## Automatic page measurements
 
@@ -283,7 +283,6 @@ To turn it off, set `skipPageMeasures: true` in the SDK options.
 | `trackHover` | `hover` | `hoverDuration` | Yes (mouseenter/mouseleave) |
 | `trackFeedback` | `feedback` | `rating` | No |
 | `trackPerformanceMetrics` | `performance` | `loadTime` (seconds) | No |
-
 | `trackError` | `error` | `errorMessage`, `stack` | No |
 | `trackNumericMetric` | custom | `value` | No |
 
