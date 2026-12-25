@@ -1,0 +1,2 @@
+# expect: publishing-manually
+My subject line test is done. Here are the delivered and click numbers from my email tool, can you add them to xaiku?

@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "xaiku",
   "version": "0.0.0",
-  "description": "Test your marketing copy (headlines, ads, emails) with xaiku. xaiku writes the versions and forecasts them, and measures which one wins for tests on your website or app. For ads and emails you publish yourself, you compare results in your own tool. Forecasts are estimates.",
+  "description": "Test your marketing copy (headlines, ads, emails) with xaiku. xaiku writes the versions and forecasts them, and measures which one wins for tests on your website or app. For ads and emails you publish yourself, you give it your numbers and it compares the versions. Forecasts are estimates.",
   "author": {
     "name": "novykh",
     "email": "halo@xaiku.com"
@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "xaiku",
         "shortDescription": "Test your marketing copy",
-        "longDescription": "xaiku helps you test your marketing copy, such as headlines, ads and emails. It writes the versions and, once you approve them, forecasts which should do better. For tests that xaiku serves through its integration on your website or app, it measures the results and suggests a winner. For ads and emails you publish yourself, it gives you the text to paste and you compare results in your own ad or email tool. Forecasts are estimates, not promises.",
+        "longDescription": "xaiku helps you test your marketing copy, such as headlines, ads and emails. It writes the versions and, once you approve them, forecasts which should do better. For tests that xaiku serves through its integration on your website or app, it measures the results and suggests a winner. For ads and emails you publish yourself, it gives you the text to paste, then saves the numbers you bring from your own ad or email tool and compares the versions. Forecasts are estimates, not promises.",
         "developerName": "xaiku",
         "category": "Business & Operations",
         "websiteURL": "https://xaiku.com",
@@ -54,7 +54,7 @@
               "description": "Iterate after a test with no clear winner.",
               "prompt": "My last ad test had no clear winner. What should I try next?",
               "tools_triggered": "xaiku_list_orgs, xaiku_list_experiments, xaiku_get_integration, xaiku_get_analytics",
-              "expected_behavior": "Finds the last ad test and checks how it was published. If it ran on the website, reads its results and explains why there is no winner (for example too little traffic); if the ad was published by hand, says xaiku has no results for it and asks what the user saw in their ad tool. Then suggests one next step with numbered options."
+              "expected_behavior": "Finds the last ad test and checks how it was published. If it ran on the website, reads its results and explains why there is no winner (for example too little traffic); if the ad was published by hand, reads the numbers the user added, or asks for impressions and clicks per version when there are none. Then suggests one next step with numbered options."
             },
             {
               "description": "Promote the suggested winner.",
@@ -80,7 +80,7 @@
         }
       },
       "publication": {
-        "release_notes": "First public version: test headlines, ads, emails and buttons from ChatGPT. xaiku writes and forecasts versions and helps launch them; for tests on a website or app it reads results and promotes the winner."
+        "release_notes": "First public version: test headlines, ads, emails and buttons from ChatGPT. xaiku writes and forecasts versions and helps launch them; for tests on a website or app it reads results and promotes the winner; for ads and emails you publish yourself it saves the numbers you bring and compares the versions."
       }
     }
   }

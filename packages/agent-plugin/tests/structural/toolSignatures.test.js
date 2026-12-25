@@ -38,6 +38,7 @@ const SERVER_PARAMS = {
   xaiku_get_readiness: [...org, 'experimentId'],
   xaiku_get_sdk_snippet: [...org, 'experimentId', 'framework'],
   xaiku_get_analytics: [...org, 'experimentId'],
+  xaiku_add_results: [...org, 'experimentId', 'period', 'rows', 'replace'],
   xaiku_list_events: [...org, 'experimentId'],
   xaiku_generate_phrase_alternatives: [...org, 'variantId', 'attr', 'phraseIndex', 'query'],
   xaiku_adjust_emotion: [...org, 'variantId', 'attr', 'phraseIndex', 'emotion'],
@@ -122,10 +123,13 @@ describe('tool call signatures in skills', () => {
     expect(unplaced).toEqual([])
   })
 
-  test('skills do not promise a results import or CSV upload', () => {
+  test('no skill says xaiku fetches results from an ad or email tool, or that they cannot be added', () => {
     const all = readSkills()
       .map(s => s.text)
       .join('\n')
-    expect(all).not.toMatch(/import them|uploaded via CSV|Offer CSV/i)
+    expect(all).not.toMatch(
+      /import them|uploaded via CSV|cannot import numbers|has no results for it/i
+    )
+    expect(all).toMatch(/xaiku does not connect to ad or email tools/)
   })
 })

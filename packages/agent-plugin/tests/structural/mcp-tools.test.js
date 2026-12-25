@@ -40,6 +40,7 @@ const EXPECTED_TOOLS = new Set([
   'xaiku_forecast_variants',
   'xaiku_machine_read_variants',
   'xaiku_get_analytics',
+  'xaiku_add_results',
   'xaiku_get_readiness',
   'xaiku_get_sdk_snippet',
 ])

@@ -13,7 +13,7 @@ Do not substitute your own creativity for xaiku's tools. That is the main failur
 
 ## What xaiku does
 
-xaiku runs A/B tests on copy. The user describes what they want to test (a headline, an ad, an email subject, a CTA); xaiku generates variants and forecasts them. For tests it serves on a website or app, it also measures which wins; for ads and emails published by hand, the user compares results in their own tool. You are the conversational driver.
+xaiku runs A/B tests on copy. The user describes what they want to test (a headline, an ad, an email subject, a CTA); xaiku generates variants and forecasts them. For tests it serves on a website or app, it also measures which wins; for ads and emails published by hand, the user brings the numbers from their own tool, and xaiku saves them and compares the versions. You are the conversational driver.
 
 ## Hard rules
 
@@ -67,6 +67,7 @@ digraph routing {
 |---|---|
 | User says "I don't know code" | `publishing-manually` for ads and email; for a website, `integrating-the-sdk`'s developer handoff. Hide snippets from the user. |
 | Channel is Google/Meta Ads, email, social, push, SMS | `publishing-manually`. |
+| User brings numbers or a CSV from their ad or email tool | `publishing-manually`, "Adding results", then `reading-results`. |
 | Channel is website, app, landing page | `integrating-the-sdk`. With no access to the site's code, use its developer handoff. |
 | User pastes an existing draft | `creating-an-experiment` with the draft as seed, then `generating-variants`. |
 | User asks "how will AI describe this?", "will ChatGPT get my price right?" | `reading-ai-reads`. It needs a control or an approved version. |
@@ -95,7 +96,7 @@ digraph routing {
 | `reading-ai-reads` | AI reads: what AI models said back about each version's copy. Counts, never a score. |
 | `going-live` | Pre-flight gate, then branch SDK or manual. |
 | `integrating-the-sdk` | Dev path: framework snippets, test mode, connection check. |
-| `publishing-manually` | Maya path: per-variant text to paste into ads or email. |
+| `publishing-manually` | Maya path: per-variant text to paste into ads or email, then saving the numbers she brings back. |
 | `reading-results` | Aggregated analytics, automatic traffic shares, winner, promoting the winner. |
 | `iterating-on-an-experiment` | Rerun / refine after results. |
 
@@ -122,6 +123,9 @@ digraph routing {
 | `Traffic shares for this experiment are set automatically.` | Automatic traffic is on. Explain it, and turn it off only if the user wants fixed shares (`reading-results`, "Setting shares by hand"). The user can also switch it on the Integrate page's Traffic split card (`Automatic \| By hand`). |
 | `There is no suggested winner for this experiment yet.` | Say there is no clear winner yet. Do not pick one yourself. |
 | `The suggested winner changed with new results. Read the results again before promoting.` | Read the results again (`reading-results`), show the user the new numbers, and ask again before promoting. |
+| `Results can be added only to an experiment that uses Manual publish. The SDK records the numbers by itself.` | If no method is saved yet, save `manual` and retry. If the SDK serves the test, read its results instead (`reading-results`). Do not switch the method just to add numbers. |
+| `Results can be added only for the control and the approved versions of this experiment…` | Read the versions again with `xaiku_list_variants` and match the names once more. Ask the user if one is unclear. |
+| `This experiment already has results the user added, last saved on…` | Tell the user what is saved and ask if you should replace it. Retry with `replace: true` only after a yes (`publishing-manually`, "Adding results"). |
 | `Not found` | The id is wrong. Find it again with `xaiku_list_experiments(orgId)`. |
 | `xaiku is briefly unavailable. Try again in a minute.` | Say xaiku is briefly unavailable. Try once more after a moment, then stop. |
 | `Something went wrong on xaiku's side. Try again; if it keeps happening, see xaiku.com/support.` | A read failed. Say it failed on xaiku's side. Try once more, then stop and point the user to xaiku.com/support. |
@@ -130,7 +134,7 @@ digraph routing {
 
 ## What xaiku cannot do from chat
 
-It cannot send emails or post ads for the user, and it cannot delete their xaiku account. Say so plainly, offer what xaiku can do instead (for example the text to paste), and for account questions point to xaiku.com/support.
+It cannot send emails or post ads for the user, it cannot fetch numbers from their ad or email tool (they bring them), and it cannot delete their xaiku account. Say so plainly, offer what xaiku can do instead (for example the text to paste), and for account questions point to xaiku.com/support.
 
 ## How to ask
 
