@@ -9,7 +9,7 @@
     {
       "name": "xaiku",
       "description": "Drive xaiku experiments from your AI assistant.",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "source": "./packages/agent-plugin",
       "author": {
         "name": "novykh",

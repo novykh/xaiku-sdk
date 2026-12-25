@@ -1,7 +1,7 @@
 {
   "name": "xaiku",
   "description": "Drive xaiku experiments from your AI assistant — voices, variants, forecasts, launches, results.",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "author": {
     "name": "novykh",
     "email": "halo@xaiku.com"
