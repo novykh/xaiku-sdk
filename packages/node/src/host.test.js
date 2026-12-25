@@ -1,4 +1,3 @@
-import { EventEmitter } from 'events'
 import makeSdk from '.'
 
 const respond = () =>
@@ -41,16 +40,5 @@ describe('the server that hosts the SDK', () => {
     const sdk = await makeSdk({ pkey: 'pk_test_123', skipClient: true })
 
     expect(sdk.options.requestTimeout).toBe(5000)
-  })
-
-  it('does not throw when a response finishes after the SDK was destroyed', async () => {
-    respond()
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    const sdk = await makeSdk({ pkey: 'pk_test_123' })
-    const res = new EventEmitter()
-    sdk.client.captureRequestData({ headers: {} }, res)
-    sdk.destroy()
-
-    expect(() => res.emit('finish')).not.toThrow()
   })
 })

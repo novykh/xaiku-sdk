@@ -126,7 +126,7 @@ The middleware:
 
 1. Reads the `__xaiku__guid__` cookie from the request.
 2. Creates a server SDK instance with the GUID (or generates a new one).
-3. Sets the GUID cookie on the response. The browser stores it, and the page render of the same request reads it too.
+3. Sets the GUID cookie on the response, for 365 days from this request. The browser stores it, and the page render of the same request reads it too.
 
 This ensures every visitor gets a stable GUID before any page renders, which is critical for deterministic variant selection.
 

@@ -122,7 +122,7 @@ Every visitor, human or automated, is assigned a variant the same way: by these 
 
 ### `xaikuMiddleware`
 
-An async middleware function that ensures a GUID cookie is set for every request. Use it in your Next.js middleware to establish visitor identity before any page renders. The cookie is set on the response, so the browser stores it and the page render of the same request reads it.
+An async middleware function that ensures a GUID cookie is set for every request. Use it in your Next.js middleware to establish visitor identity before any page renders. The cookie is set on the response, so the browser stores it and the page render of the same request reads it. It lasts 365 days, and every request that runs the middleware renews it.
 
 ```js
 // proxy.js (middleware.js before Next.js 16)

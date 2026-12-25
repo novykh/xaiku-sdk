@@ -24,6 +24,7 @@ In the browser:
 On a server:
 
 - A request for experiments stops after 5 seconds, and your page renders with its original copy. Set `requestTimeout` to change it. Before, there was no limit.
+- Removed `sdk.client.captureRequestData` from `@xaiku/node`. It was not documented, and it printed every request header to your log, cookies and login tokens included.
 
 For your own visitor ids:
 

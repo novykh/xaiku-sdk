@@ -39,7 +39,7 @@ All are first-party cookies on the user's own site.
 | Cookie | Set by | What it is for | Lasts |
 |---|---|---|---|
 | `xaiku_variants` | Next.js SDK only | Which version this visitor saw, per experiment. It keeps a returning visitor on the same version on server renders when traffic shares change. React and Browser sites remember this in the browser's local storage and set no such cookie. | 365 days |
-| `__xaiku__guid__` | Next.js middleware (`xaikuMiddleware`) | A random visitor id, so the server and the browser pick the same version. | The browser session |
+| `__xaiku__guid__` | Next.js middleware (`xaikuMiddleware`) | A random visitor id, so the server and the browser pick the same version. | 365 days after the last visit. Before `@xaiku/nextjs` 1.3.0, the browser session |
 | `xaiku_test` | Any browser SDK, only in test mode | Turns test mode on for server renders. | 7 days |
 
 ## Tools
