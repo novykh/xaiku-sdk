@@ -5,7 +5,7 @@ sidebar_label: Authentication
 
 # Authentication
 
-All requests to the Xaiku API are authenticated using a **public key**. No secret keys are required for client-side SDK usage.
+All requests to the Xaiku API are authenticated using a **public key**, in the browser and on your server.
 
 ## Public Key Format
 
@@ -29,13 +29,11 @@ The SDK strips the `pk_` prefix internally when constructing the token, but the 
 
 ## Secret Keys
 
-Secret keys (`sk_` prefix) are intended for server-to-server communication outside the SDK and are **never** used in client-side code. Do not embed secret keys in browser bundles.
+You only need the public key. The Xaiku API does not accept secret keys (`sk_` prefix).
 
-## Where to Find Your Keys
+## Where to Find Your Public Key
 
-You can access your public key from the Xaiku dashboard:
-
-**[Dashboard &rarr; Settings &rarr; Keys](https://xaiku.com/dashboard/settings/keys)**
+In the [Xaiku dashboard](https://xaiku.com/dashboard), open the workspace menu, then **Manage**, then **API keys**. In a team, everyone can copy the public key, but only admins can create or change keys.
 
 ## API Base URL
 

@@ -1,5 +1,14 @@
 import { parsePublicKey, errorMissingKeyMessage, errorInvalidKeyMessage } from './keys'
 
+describe('key error messages', () => {
+  test('say where to find the public key in the dashboard', () => {
+    const where = 'Find it in the workspace menu > Manage > API keys at https://xaiku.com/dashboard'
+
+    expect(errorMissingKeyMessage).toBe(`Public key is missing. ${where}`)
+    expect(errorInvalidKeyMessage).toBe(`Public key is not valid. ${where}`)
+  })
+})
+
 describe('parsePublicKey', () => {
   test('throws error if sdk.pkey is missing', () => {
     const sdk = {
