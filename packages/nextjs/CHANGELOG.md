@@ -1,5 +1,83 @@
 # @xaiku/nextjs
 
+## 1.3.0
+
+### Minor Changes
+
+- bcd0d00: Your server now sends each visitor their variant. No flicker. AI assistants that fetch your page read that variant too.
+
+  Before, the HTML from the Next.js server `XaikuProvider` held your original copy, and the browser swapped in the variant after the page loaded. Now `<Text>` and `useText` write the variant into the server HTML, and the browser's first render shows the same text. React no longer finds a difference between the two (a "hydration mismatch"). Tracking works as before: the browser keeps the variant the server chose and reports views, clicks and conversions against it.
+
+  Every visitor, human or automated, is assigned a variant the same way. The SDK does not look at who is asking: no user agent, no bot detection. A reader with no cookies gets a newly drawn variant on each visit. A fetch that runs no JavaScript sends no events, so those reads are not recorded.
+
+  Most apps need no change. Check these:
+
+  - **Caching.** The HTML of these pages now differs between visitors. If a CDN caches these pages, everyone gets one visitor's variant. Check that yours does not cache HTML across visitors.
+  - **When the fetch fails.** If your server cannot fetch experiments, it sends your original copy. The browser then fetches them itself and swaps the text in, as it did before. A returning visitor keeps the variant their browser remembers.
+  - **Page source.** The browser gets the visitor's variant and the control variant of each experiment. Other variants' copy is no longer in the page source. Because of that, `sdk.getExperiments()` in the browser now asks the API instead of returning the server's copy.
+  - **Visitor id (GUID) cookie.** `xaikuMiddleware` now sets the cookie on the response it returns. The browser gets it as before. The page render of the same request can now read it too, so a new visitor's first page uses the id from the cookie. A browser that already holds an id in its own storage keeps that one. The middleware sets no cookie when it has no id to set.
+  - **Server `makeSdk`.** `makeSdk` from `@xaiku/nextjs/server` now reads the visitor's id cookie and their `xaiku_variants` cookie. In a route handler or a server action it selects the variant the provider rendered for that visitor. Before, it drew a new id. A `guid` you pass still wins. A `guid` prop on the server provider now wins over the cookie too.
+  - **React without Next.js.** `<Text>` and `useText` read the provider's `variants` prop until the SDK is ready. If you pass `variants` yourself, the first render now shows the variant. If you do not, nothing changes.
+
+- 3aeb23d: The visitor id cookie that `xaikuMiddleware` sets (`__xaiku__guid__`) now lasts 365 days after the last visit. Before, it ended when the browser closed, so a returning visitor could count as someone new.
+
+  If your cookie notice lists this cookie, update its lifetime. The `integrating-the-sdk` guide lists the new one.
+
+### Patch Changes
+
+- 3aeb23d: Fixed: the SDK could break the page or server it runs on, and some visitors could lose their id.
+
+  Two changes to check before you upgrade:
+
+  - `@xaiku/node` no longer listens for uncaught errors. Before, it logged them and kept your server running. Now Node's default applies again: an uncaught error stops the process, unless your own code handles it.
+  - If you pass your own `guid`, the `sessionId` on your events changes. Before, events carried the raw value, which could be an email. Now they carry `sdk.guid`, the id that also picks the variant. A visitor active before and after the upgrade can count as two.
+
+  In the browser:
+
+  - The SDK starts when the browser blocks site data or has no `PerformanceObserver`. Before, it threw, and a React app could go blank.
+  - Full storage no longer throws an error on your page.
+  - Cookies work on domains such as `example.co.uk`, and on localhost.
+  - The cookie store works next to a cookie it cannot decode, and keeps values that hold a semicolon.
+
+  On a server:
+
+  - A request for experiments stops after 5 seconds, and your page renders with its original copy. Set `requestTimeout` to change it. Before, there was no limit.
+  - Removed `sdk.client.captureRequestData` from `@xaiku/node`. It was not documented, and it printed every request header to your log, cookies and login tokens included.
+
+  For your own visitor ids:
+
+  - Every id you pass as `guid` now becomes a valid id. Before, ids such as `user10` became one that changed when it was read back. Visitors with such an id, and no variant stored yet, can get a different variant once after the upgrade.
+  - A number works like the same digits in a string. Before, a number was ignored and the visitor got a random id.
+
+- bcd0d00: Fixed: visitors handled by the same server process could share one identity and one variant.
+
+  If you ran experiments with the Next.js or Node package before this version, read this. On a server, every SDK instance kept its visitor id (GUID), variants and experiments in one place shared by the whole process. The first visitor's id and variant stayed there. Later visitors handled by that process got them too, whatever cookies or `guid` they came with.
+
+  What that did to your results:
+
+  - Your split may have been uneven. Visitors of one process got the variant of its first visitor.
+  - Your visitor counts may be too low. On Next.js the shared id was passed to the browser, and the browser sent it with every event as `sessionId`. Many visitors could look like one.
+  - A process that handled few requests shared less. A process that ran long and handled many shared more.
+
+  Treat results from before the upgrade with care, and rerun what matters.
+
+  Now each SDK instance on a server keeps its own data. Each request gets its own visitor id and its own variant.
+
+  What else changes:
+
+  - `@xaiku/node`: create one instance per request and pass that visitor's `guid`. An instance no longer picks up the id or the variants of an earlier instance.
+  - `@xaiku/node`: `sdk.destroy()` no longer throws.
+  - When a fetch of experiments fails, a server instance no longer falls back to experiments that another instance fetched.
+  - Runtimes with no `document` that are not servers, such as web workers and React Native, now keep memory storage per instance too. Pass `guid`, or use a custom store, to keep one id across instances there.
+  - In a browser page nothing changes. Memory storage is still shared within the page, which belongs to one visitor.
+
+- Updated dependencies [3aeb23d]
+- Updated dependencies [bcd0d00]
+- Updated dependencies [bcd0d00]
+  - @xaiku/shared@1.3.2
+  - @xaiku/react@1.3.0
+  - @xaiku/node@1.0.7
+
 ## 1.2.4
 
 ### Patch Changes
