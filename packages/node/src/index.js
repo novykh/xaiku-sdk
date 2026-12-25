@@ -4,6 +4,7 @@ import makeClient from './client'
 
 const defaultOptions = {
   framework: 'node',
+  requestTimeout: 5000,
   store: {
     name: 'memory',
     custom: null,

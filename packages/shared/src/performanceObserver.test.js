@@ -93,6 +93,37 @@ describe('PerformanceObserver module', () => {
     expect(observer.disconnect).toHaveBeenCalled()
   })
 
+  test('does nothing in a browser without PerformanceObserver', () => {
+    global.PerformanceObserver = undefined
+    const observers = makePerformanceObserver(triggerSpy, {})
+
+    expect(() => observers.connect()).not.toThrow()
+    expect(() => observers.disconnect()).not.toThrow()
+
+    global.PerformanceObserver = FakePerformanceObserver
+  })
+
+  test('does nothing in a browser that does not list its entry types', () => {
+    global.PerformanceObserver = class {}
+    const observers = makePerformanceObserver(triggerSpy, {})
+
+    expect(() => observers.connect()).not.toThrow()
+
+    global.PerformanceObserver = FakePerformanceObserver
+  })
+
+  test('disconnects the rest when one entry type could not be observed', () => {
+    const observers = makePerformanceObserver(triggerSpy, {
+      get paint() {
+        throw new Error('not observable')
+      },
+    })
+    observers.connect()
+
+    expect(() => observers.disconnect()).not.toThrow()
+    expect(observers.get('event').disconnect).toHaveBeenCalled()
+  })
+
   test('disconnect without a key calls disconnect on all observers', () => {
     const observers = makePerformanceObserver(triggerSpy, {})
 

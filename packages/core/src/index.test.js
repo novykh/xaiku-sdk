@@ -71,4 +71,11 @@ describe('init', () => {
     expect(sdk.storage.name).toBe(storeNames.memory)
     expect(sdk.apiUrl).toBe('http://localhost:3001/api/v1/')
   })
+
+  it('sends the guid as the session id, never the raw id it was made from', () => {
+    const sdk = init({ pkey: 'pk_123', guid: 'visitor@example.com' })
+
+    expect(sdk.client.getAttribute('sessionId')).toBe(sdk.guid)
+    expect(sdk.guid).not.toContain('visitor')
+  })
 })

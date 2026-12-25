@@ -14,7 +14,7 @@ export default async (sdk, ids) => {
       headers['X-xaiku-test'] = 'true'
     }
 
-    const response = await request(url, { headers })
+    const response = await request(url, { headers, timeout: sdk.options?.requestTimeout })
 
     return response.experiments
   } catch (error) {

@@ -19,7 +19,7 @@ export default sdk => {
       const [seconds, nanoseconds] = process.hrtime(start)
       const latency = seconds * 1000 + nanoseconds / 1e6 // in milliseconds
 
-      client.setAttributes({
+      client?.setAttributes({
         requestLatency: latency,
         statusCode: res.statusCode,
         responseTime: latency,
@@ -50,22 +50,8 @@ export default sdk => {
     serverContext: serverContext(),
   })
 
-  const handleUncaughtException = err => {
-    console.error('Uncaught Exception:', err)
-  }
-
-  process.on('uncaughtException', handleUncaughtException)
-
-  const handleUnhandledRejection = reason => {
-    console.error('Unhandled Rejection:', reason)
-  }
-
-  process.on('unhandledRejection', handleUnhandledRejection)
-
   client.destroy = () => {
     if (!client) return
-    process.off('uncaughtException', handleUncaughtException)
-    process.off('unhandledRejection', handleUnhandledRejection)
     parentDestroy()
     client = null
     parentDestroy = null

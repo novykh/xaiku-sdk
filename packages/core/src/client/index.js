@@ -2,7 +2,7 @@ export default sdk => {
   let attributes = {
     framework: sdk.options.framework,
     frameworkVersion: sdk.options.frameworkVersion,
-    sessionId: sdk.options.guid || sdk.guid || '',
+    sessionId: sdk.guid || '',
     userId: sdk.options.userId || '',
     orgId: sdk.options.orgId || '',
   }

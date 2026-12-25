@@ -8,13 +8,15 @@ const createGuid = () =>
   })
 
 const stringToGuid = string => {
+  if (typeof string === 'number') string = String(string)
   if (typeof string !== 'string') return createGuid()
 
   const hash = Array.from(string).reduce((acc, c) => {
     acc = (acc << 5) - acc + c.charCodeAt(0)
     return acc & acc
   }, 0)
-  return `00000000-0000-4000-8000-${hash.toString(16).padStart(12, '0')}`
+  // >>> 0 drops the sign, which would make the guid invalid
+  return `00000000-0000-4000-8000-${(hash >>> 0).toString(16).padStart(12, '0')}`
 }
 
 // validate and sanitize it rigorously to prevent security issues

@@ -55,7 +55,7 @@ The node client automatically captures server information and attaches it to eve
 - `uptime`, `environment` (`NODE_ENV`)
 - `memoryUsage`, `cpuUsage`
 
-It also registers handlers for `uncaughtException` and `unhandledRejection` that log the error. Call `sdk.destroy()` to clean up these handlers when shutting down.
+The SDK does not listen for uncaught errors. Your server handles its own.
 
 ### Express example
 
@@ -91,7 +91,7 @@ One instance has one GUID and one selection. If you create the SDK once at start
 
 ### Cleanup
 
-Always call `sdk.destroy()` when the SDK instance is no longer needed. This removes process event listeners and cleans up internal state:
+Always call `sdk.destroy()` when the SDK instance is no longer needed. This cleans up internal state:
 
 ```js
 process.on('SIGTERM', () => {

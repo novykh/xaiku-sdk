@@ -31,10 +31,11 @@ const nativeFailure = e => {
  * Requests a URL, returning a promise
  * @param  {string} url       The URL we want to request
  * @param  {object} [options] The options we want to pass to "fetch"
+ * @param  {number} [options.timeout] Milliseconds to wait for the whole response; no limit without it
  * @return {object}           An object containing either "data" or "err"
  */
 
-export default (url, { method = 'GET', headers = {}, ...options } = {}) => {
+export default (url, { method = 'GET', headers = {}, timeout, ...options } = {}) => {
   options = {
     method,
     ...options,
@@ -43,6 +44,13 @@ export default (url, { method = 'GET', headers = {}, ...options } = {}) => {
       'Content-Type': 'application/json',
       ...headers,
     },
+  }
+
+  let timer
+  if (timeout) {
+    const controller = new AbortController()
+    timer = setTimeout(() => controller.abort(), timeout)
+    options.signal = controller.signal
   }
 
   const request = fetch(url, options)
@@ -54,5 +62,9 @@ export default (url, { method = 'GET', headers = {}, ...options } = {}) => {
     throw new Error(error)
   }
 
-  return request.catch(nativeFailure).then(checkStatus).then(parseJSON)
+  return request
+    .catch(nativeFailure)
+    .then(checkStatus)
+    .then(parseJSON)
+    .finally(() => clearTimeout(timer))
 }
