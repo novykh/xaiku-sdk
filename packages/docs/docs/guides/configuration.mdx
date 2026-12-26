@@ -160,7 +160,7 @@ The middleware, the provider and the SDK factory from `@xaiku/nextjs/server` use
 | Package | `store.name` default | `framework` | Notes |
 |---------|---------------------|-------------|-------|
 | `@xaiku/core` | `'memory'` | -- | Base factory |
-| `@xaiku/browser` | `'localStorage'` | `'browser'` | Adds performance observers, DOM proxy |
+| `@xaiku/browser` | `'localStorage'` | `'browser'` | Adds performance observers, history proxy |
 | `@xaiku/react` | `'localStorage'` | `'react'` | Wraps browser SDK |
 | `@xaiku/node` | `'memory'` | `'node'` | Async factory, server-only |
 | `@xaiku/nextjs` | `'memory'` (server) | `'nextjs'` | Uses `@xaiku/node` on server, `@xaiku/react` on client |

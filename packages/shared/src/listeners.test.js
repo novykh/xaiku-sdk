@@ -38,6 +38,22 @@ describe('makeListeners', () => {
     expect(handler).toHaveBeenCalledTimes(1)
   })
 
+  test('should run the other handlers when one throws', () => {
+    const error = new Error('handler failed')
+    const report = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const handler = jest.fn()
+    listeners.on('testEvent', () => {
+      throw error
+    })
+    listeners.on('testEvent', handler)
+
+    expect(() => listeners.trigger('testEvent', 'arg1')).not.toThrow()
+
+    expect(handler).toHaveBeenCalledWith('arg1')
+    expect(report).toHaveBeenCalledWith(error)
+    report.mockRestore()
+  })
+
   test('should unregister an once event handler', () => {
     const handler = jest.fn()
     const off = listeners.once('testEvent', handler)
