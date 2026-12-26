@@ -371,3 +371,22 @@ describe('results the user adds for ads and emails', () => {
     )
   })
 })
+
+describe('a blocked launch has a way forward', () => {
+  const configuring = () => guide('configuring-the-experiment')
+
+  test.each([
+    ['no_control', 'xaiku_set_variant_control'],
+    ['no_approved_variants', 'xaiku_approve_variant'],
+  ])('%s says which tool clears it, and asks the user first', (code, tool) => {
+    const step = section(configuring(), 'Flow')
+      .split('\n')
+      .find(line => line.includes(`\`${code}\``))
+    expect(step).toContain(tool)
+    expect(step).toMatch(/ask/i)
+  })
+
+  test('the guide can be entered without an approved version', () => {
+    expect(section(configuring(), 'Preconditions')).not.toMatch(/approved/)
+  })
+})

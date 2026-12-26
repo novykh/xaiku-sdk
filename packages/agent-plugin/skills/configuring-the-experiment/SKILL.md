@@ -7,7 +7,7 @@ description: Use when readiness is below 100%, when going live is blocked, or wh
 
 ## Preconditions
 
-- Experiment exists, has at least one approved non-control variant.
+- Experiment exists. A missing control or approval is handled in the flow below.
 
 ## The four config fields
 
@@ -33,7 +33,7 @@ experiment.samplePlan = {
 
 - `xaiku_get_readiness(orgId, experimentId)` — returns `{ blockers, warnings, readiness, isBlocked, stats: { requiredSamplePerVariant, totalSampleNeeded, estimatedDays, estimatedWeeks }, traffic }`. When `traffic.state` is `paused`, say that visitors see the original copy until `traffic.resumesAt`, even on a live test.
 - `xaiku_get_experiment(orgId, id)` — reads the experiment. It takes `id`; the readiness tool takes `experimentId`.
-- `xaiku_update_experiment(orgId, id, patch)` — `id` is the experiment id. Nest the four fields inside `samplePlan` in the patch. `samplePlan` replaces the whole saved plan, so read it with `xaiku_get_experiment`, merge, and send every field. A `baselineRate` of 1 or more is not saved and comes back `null`.
+- `xaiku_update_experiment(orgId, id, patch)` — `id` is the experiment id. Nest the four fields inside `samplePlan` in the patch. `samplePlan` replaces the whole saved plan, so read it with `xaiku_get_experiment`, merge, and send every field. A `baselineRate` of 1 or more is not saved and comes back `null`, and so does an `mde` that would lift the rate to 100% or more. A new experiment may have no `samplePlan` yet: start from an empty one, and never send `samplePlan: null`.
 
 ## What readiness codes mean
 
@@ -54,9 +54,12 @@ experiment.samplePlan = {
 1. Call `xaiku_get_readiness`.
    If an analytics tool is connected (for example PostHog or Google Analytics), offer to read weekly traffic and the current rate from it. Tell the user how you measured them. Never guess a baseline.
 2. If readiness < 1, walk through the missing fields one by one (or batch them in one question if the user is impatient).
-3. Call `xaiku_get_experiment` to read the current `samplePlan`, merge the new values, then call `xaiku_update_experiment` with `patch.samplePlan` set to the merged values.
-4. Re-call `xaiku_get_readiness` to confirm. Report the sample plan in plain English, reading from `stats.estimatedWeeks`: *"With 10k weekly visitors at a 5% baseline, detecting a 10% lift needs ~2 weeks."*
-5. Flag any warnings (e.g., `underpowered` → ask if they want to lower MDE or extend timeline).
+3. Clear the blockers about versions. Read them with `xaiku_list_variants` and show them to the user first:
+   - `no_control`: ask which version is their current copy, then call `xaiku_set_variant_control`. If it is not there, ask for the text and add it with `xaiku_create_variant` and `control: true`.
+   - `no_approved_variants`: ask which new versions they want in the test, then call `xaiku_approve_variant` for each one they name. The control does not count. With no new version yet, go to `generating-variants`.
+4. Call `xaiku_get_experiment` to read the current `samplePlan`, merge the new values, then call `xaiku_update_experiment` with `patch.samplePlan` set to the merged values.
+5. Re-call `xaiku_get_readiness` to confirm. Report the sample plan in plain English, reading from `stats.estimatedWeeks`: *"With 10k weekly visitors at a 5% baseline, detecting a 10% lift needs ~2 weeks."*
+6. Flag any warnings (e.g., `underpowered` → ask if they want to lower MDE or extend timeline).
 
 ## Red flags
 
