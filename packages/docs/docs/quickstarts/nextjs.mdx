@@ -55,10 +55,10 @@ It manages a GUID cookie for consistent variant assignment. Before Next.js 16, n
 ```js title="proxy.js"
 import { xaikuMiddleware } from '@xaiku/nextjs/server'
 
-export async function proxy(request) {
-  return xaikuMiddleware(request)
-}
+export const proxy = request => xaikuMiddleware(request)
 ```
+
+The cookie is on the response `xaikuMiddleware` returns, so return that response. If you call it and ignore the result, the visitor gets no cookie. If you already have a proxy, [copy the cookies onto your own response](/docs/guides/server-side#middleware).
 
 ## 4. Add the Provider
 

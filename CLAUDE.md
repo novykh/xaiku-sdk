@@ -62,6 +62,10 @@ Build process: `babel src -d dist` + TypeScript compilation for type definitions
 4. **Proxy Pattern**: Heavy use of proxy functions for event handling and DOM interception
 5. **Storage Abstraction**: Pluggable storage system (memory, localStorage, sessionStorage, cookie)
 
+## Plugin Guides
+
+Update the guides in `packages/agent-plugin` with every xaiku app or MCP change, and release them together with the app deploy.
+
 ## TypeScript Configuration
 
 Each package has its own `tsconfig.json`. TypeScript is primarily used for type definitions (`*.d.ts` files) rather than source compilation.

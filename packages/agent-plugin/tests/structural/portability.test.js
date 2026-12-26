@@ -71,6 +71,7 @@ describe('review findings', () => {
     const ALLOWED = [
       'Upgrade to create more.',
       'Upgrade to keep going.',
+      'Upgrade to Team for 5.',
       'Never urge an upgrade and never link to a checkout.',
       'suggest upgrading rather than calling the manual functions',
     ]

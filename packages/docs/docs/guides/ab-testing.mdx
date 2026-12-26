@@ -5,7 +5,7 @@ sidebar_label: A/B Testing
 
 # A/B Testing & Variants
 
-Xaiku uses deterministic variant selection so that the same user always sees the same variant, without requiring a server round-trip on every page load.
+Xaiku uses deterministic variant selection so that the same user keeps seeing the same variant. The SDK makes the choice itself, from the experiments it fetched.
 
 ## How variant selection works
 
@@ -27,7 +27,7 @@ position = hash % totalWeight
 selected = first variant where cumulativeWeight > position
 ```
 
-Because the hash is deterministic, the same GUID and experiment ID always produce the same variant. This means:
+Because the hash is deterministic, the same GUID, experiment ID and weights always produce the same variant. When weights change, a visitor keeps the variant already saved for them while it is still served. This means:
 
 - A user sees the same variant across page reloads and sessions (as long as the GUID persists in storage).
 - No server-side session state is required for variant assignment.
@@ -51,7 +51,7 @@ With uneven weights:
 | A | 8 | 80% |
 | B | 2 | 20% |
 
-You can use any positive numbers. The SDK normalizes them by dividing each weight by the total.
+Weights are whole numbers. They do not have to add up to 100.
 
 ## Control variants
 
@@ -78,7 +78,7 @@ Returns the selected variant object for the given experiment. Pass `{ control: t
 
 ```js
 const variant = sdk.getVariant('experiment_id')
-// { id: 'var_abc', weight: 5, control: false, parts: { ... } }
+// { id: 'var_abc', weight: 5, parts: { ... } }, plus control: true on the control variant
 ```
 
 ### `sdk.getVariantId(experimentId)`
@@ -148,7 +148,7 @@ The `<Text>` component:
 - Looks up the variant text for the given `id` (part) within the current experiment.
 - Falls back to the `fallback` prop if variants are not yet loaded. Under the Next.js server provider the variants are there from the server render on, so the server HTML holds the variant text.
 - Serves every visitor, human or automated, the same way. Nothing about the visitor other than their GUID and the variant they already saw decides the text.
-- Automatically tracks a view impression when it renders.
+- Tracks a view impression for you, once per page load, when the visitor's variant is known.
 - Accepts children as a render function, a React element, or plain text.
 
 ### Using the `useText` hook
@@ -165,7 +165,7 @@ function Headline({ experimentId }) {
 }
 ```
 
-`useText(experimentId, partId, fallback, control)` returns the variant text string or the fallback if variants are unavailable. It re-renders automatically when variants are selected.
+`useText(experimentId, partId, fallback, control)` returns the variant text string or the fallback if variants are unavailable. It re-renders automatically when variants are selected. It does not track a view: `<Experiment>`, `<Text>` and `useTrackView` do.
 
 ### Tracking in React
 
@@ -196,7 +196,7 @@ Variant assignment is stable as long as the GUID persists:
 |----------------|-------------|
 | `localStorage` | Survives page reloads and new tabs. Cleared only by explicit user action. |
 | `sessionStorage` | Survives page reloads within the same tab. Lost when the tab closes. |
-| `cookie` | Survives across subdomains. Expires after the configured number of days (default 7). |
+| `cookie` | Survives page reloads and new tabs until the browser closes. Set `expiresAfterDays` to keep it longer, and `crossSubdomain: true` to share it across subdomains. |
 | `memory` | Lost on every page reload. Suitable for server-side usage where GUIDs are managed externally. On a server, each SDK instance has its own memory. |
 
 For server-side rendering (Next.js), the middleware persists the GUID in a cookie so that variant assignment is consistent between server and client. Under the Next.js provider, the browser also writes the selected variant of each experiment to the `xaiku_variants` cookie, so the next server render keeps a returning visitor on that variant when weights change. The React and Browser SDKs do not set this cookie on their own.

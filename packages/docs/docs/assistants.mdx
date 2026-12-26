@@ -36,6 +36,7 @@ For the connection without the guides, replace the first two commands with `code
 - "Add the snippet to my site."
 - "How is my test doing?"
 - "Promote the winner."
+- "Here are the numbers from my email test. Which version is ahead?"
 
 A test on your site needs an SDK snippet in your code. An assistant that can edit your code can add it. See the [quickstarts](/docs/quickstarts/react).
 
@@ -43,5 +44,6 @@ On a live test, Xaiku tells your assistant to ask you before it promotes a winne
 
 ## Good to know
 
-- **Results** come from tests that run on your site through an SDK. Numbers from ads and email can't be imported yet.
+- **Results** are measured for tests that run on your site through an SDK.
+- **Ads and emails** you publish yourself are not measured by Xaiku, and it does not connect to those tools. Give your assistant two numbers per version, such as delivered and unique clicks, or impressions and clicks. It saves them with `xaiku_add_results` and compares the versions. Bring the total so far each time, because saving replaces the earlier numbers. Your assistant asks before it does that.
 - **Forecasts** start on the Starter plan.

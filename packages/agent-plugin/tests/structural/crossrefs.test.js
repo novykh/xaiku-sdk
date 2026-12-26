@@ -10,13 +10,14 @@ const skillNames = new Set(
     .map(d => d.name)
 )
 
-const SKILL_NAME_RE = /`([a-z][a-z-]+)`/g
+// Skill names are the only hyphenated words the guides put in backticks or in the routing graph.
+const SKILL_NAME_RE = /[`"]([a-z]+(?:-[a-z]+)+)[`"]/g
+const NOT_SKILLS = new Set(['your-public-key'])
 
 const collectReferencedSkills = body => {
   const refs = new Set()
   for (const m of body.matchAll(SKILL_NAME_RE)) {
-    const name = m[1]
-    if (skillNames.has(name)) refs.add(name)
+    if (!NOT_SKILLS.has(m[1])) refs.add(m[1])
   }
   return refs
 }
@@ -24,9 +25,7 @@ const collectReferencedSkills = body => {
 describe('skill cross-references', () => {
   test.each([...skillNames])('%s references only real skills', folder => {
     const body = fs.readFileSync(path.join(SKILLS_DIR, folder, 'SKILL.md'), 'utf8')
-    const refs = collectReferencedSkills(body)
-    for (const ref of refs) {
-      expect(skillNames.has(ref)).toBe(true)
-    }
+    const unknown = [...collectReferencedSkills(body)].filter(ref => !skillNames.has(ref))
+    expect(unknown).toEqual([])
   })
 })

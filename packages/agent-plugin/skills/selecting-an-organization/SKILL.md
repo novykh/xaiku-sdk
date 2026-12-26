@@ -12,10 +12,10 @@ description: 'Use when no workspace (org) is chosen for the session, the user me
 
 ## What to do
 
-1. Call `xaiku_list_orgs`. Returns a list of organizations the user belongs to, plus the special `personal` sentinel.
-2. If there's exactly one org and no personal workspace content, auto-select it silently.
-3. If there's more than one: show the user the list (name + id), ask which to use. Keep the message short.
-4. Store the chosen `orgId` in working memory for the rest of the session. Every subsequent xaiku MCP call must include it.
+1. Call `xaiku_list_orgs`. Returns `personal` and every organization the user belongs to, each with `id`, `slug` and `name`.
+2. If only `personal` comes back, use it silently.
+3. If there's more than one: show the user the names, ask which to use. Keep the message short.
+4. Remember the chosen `id` for the rest of the session: every other xaiku call takes it as `orgId`. Keep its `slug` too, for dashboard links.
 5. Hand off to the next skill dictated by state:
    - If the user mentioned creating/editing a voice → `managing-voices`.
    - If the user described something to test → `creating-an-experiment`.

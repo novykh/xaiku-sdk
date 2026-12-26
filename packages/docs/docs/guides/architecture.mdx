@@ -5,7 +5,7 @@ sidebar_label: Architecture
 
 # Architecture
 
-The Xaiku SDK is organized as a monorepo of layered packages. Each package builds on top of the ones below it, and higher-level packages re-export their dependencies so you only need a single install.
+The Xaiku SDK is organized as a monorepo of layered packages. Each package builds on top of the ones below it, and higher-level packages install their dependencies so you only need a single install.
 
 ## Package dependency tree
 
@@ -99,7 +99,7 @@ When experiment data exceeds the size limits of cookie or localStorage, the SDK 
 
 ### Client attributes
 
-The core factory creates a client instance that manages attributes attached to every event:
+The core factory creates a client instance that manages attributes. In the browser they are attached to every event:
 
 - `framework` and `frameworkVersion`
 - `sessionId` (the GUID)
@@ -107,7 +107,7 @@ The core factory creates a client instance that manages attributes attached to e
 
 In the browser, additional attributes are collected when the SDK is created: `domain`, `userAgent`, `webdriver`, `windowDimensions`, `screenResolution`, `country`, and `language`.
 
-On the server (`@xaiku/node`), the client captures server context: `hostname`, `platform`, `arch`, `cpuCount`, `totalMemory`, `freeMemory`, `uptime`, and `environment`.
+On the server (`@xaiku/node`), the client captures server context: `hostname`, `platform`, `arch`, `cpuCount`, `totalMemory`, `freeMemory`, `uptime`, and `environment`. It sends no events, so these stay on your server.
 
 ### Tracking and batching
 
@@ -115,7 +115,7 @@ The tracking module (`makeTrack` in `@xaiku/shared`) manages event buffering and
 
 1. Tracking functions (e.g., `trackView`, `trackClick`) call `sdk.trigger('metric:report', eventName, data)`.
 2. The track module listens for `metric:report`, enriches the event with client attributes and page context, then adds it to a buffer.
-3. The buffer flushes when it reaches 5 events, every 5 seconds on a timer, or on page `unload` via `navigator.sendBeacon`.
+3. The buffer flushes when it reaches 5 events, every 5 seconds on a timer, or when the visitor leaves the page (`pagehide`) via `navigator.sendBeacon`.
 4. If an `onReport` callback is configured, it receives the buffer before each flush.
 
 ## Build output

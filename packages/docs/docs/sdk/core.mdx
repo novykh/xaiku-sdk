@@ -70,7 +70,7 @@ Creates and returns an SDK instance. The factory initializes the event system, s
 | `frameworkVersion` | `string` | — | Framework version (set by higher-level SDKs). |
 | `userId` | `string` | `''` | User identifier passed through to client attributes. |
 | `orgId` | `string` | `''` | Organization identifier passed through to client attributes. |
-| `guid` | `string` | — | Explicit GUID. When omitted, one is generated or retrieved from storage. |
+| `guid` | `string` | — | GUID to use when storage has none yet. Without it, one is generated. |
 | `proxyApiUrl` | `string` | — | Custom API URL. |
 | `searchParams` | `string[]` | — | URL search parameter names to capture with metrics. |
 
@@ -206,10 +206,10 @@ The instance includes proxy utilities from `makeFnProxy`, exposed as:
 Storage is resolved in the following order:
 
 1. If `store.custom` is provided and valid, it is used directly.
-2. The named store from `store.name` is created (`'cookie'`, `'localStorage'`, `'sessionStorage'`, or `'memory'`).
+2. The named store from `store.name` is created (`'cookie'`, `'localStorage'`, `'sessionStorage'`, or `'memory'`). A missing or unknown name means `'cookie'`.
 3. If the resolved store is not supported in the current environment, falls back to `memory`.
 
-A valid store must implement `get(key)`, `set(key, value)`, and `delete(key)`.
+A valid store has `supported: true` and implements `get(key)`, `set(key, value)`, and `delete(key)`. `get` must return what `set` was given.
 
 ## destroy()
 

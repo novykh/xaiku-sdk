@@ -1,6 +1,6 @@
 # xaiku for AI assistants
 
-Test your copy (headlines, ads, emails) with your AI assistant. xaiku writes the versions and forecasts them, and measures the winner for tests on your website or app.
+Test your copy (headlines, ads, emails) with your AI assistant. xaiku writes the versions and forecasts them, and measures the winner for tests on your website or app. For ads and emails, you bring the numbers and it compares the versions.
 
 ## Claude Code
 
@@ -47,7 +47,7 @@ xaiku is being submitted to ChatGPT's plugin directory. `xaiku-chatgpt.zip` on t
 
 ## What the plugin runs and sends
 
-- **One connection:** `https://mcp.xaiku.com`, xaiku's own server. You sign in with your xaiku account (OAuth). Your assistant sends it what you ask xaiku to do, such as the copy to test, and gets back versions, forecasts and results from your own workspace.
+- **One connection:** `https://mcp.xaiku.com`, xaiku's own server. You sign in with your xaiku account (OAuth). Your assistant sends it what you ask xaiku to do, such as the copy to test or the numbers you want to add, and gets back versions, forecasts and results from your own workspace.
 - **One startup hook (Claude Code only):** `hooks/session-start.sh` reads the starting guide from the plugin folder and adds it to the session. It runs locally and sends nothing.
 - **Guides:** plain text in `skills/`. They run nothing.
 
@@ -90,4 +90,11 @@ What to know:
 
 Tell your assistant what you want to test, for example "help me test a headline for my sale email".
 
-xaiku shows results for tests it serves through its SDK on a website or app. For ads and email you publish by hand, xaiku can write and score the versions but cannot import your numbers yet.
+xaiku measures tests it serves through its SDK on a website or app.
+
+It does not connect to ad or email tools. For ads and emails you publish by hand, give your assistant two numbers per version from your own tool: delivered and unique clicks for an email, impressions and clicks (or conversions) for an ad. You can type them or share a CSV. xaiku saves them (`xaiku_add_results`) and your assistant reads the results with you.
+
+- Use the same two numbers for every version.
+- Bring the total so far each time. Saving replaces what was there, and your assistant asks you first.
+- xaiku shows the numbers as you gave them. It can't leave out bots or move traffic for these tests.
+- It works on every plan. Trends and statistics depend on the plan, as for any test.

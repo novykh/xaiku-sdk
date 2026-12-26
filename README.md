@@ -3,7 +3,7 @@
 [Xaiku](https://xaiku.com) writes distinct versions of your marketing copy, tests them on your site and sends more visitors to the version that works. This repository holds the SDKs that show the copy and count the results, plus the plugin that lets you run it all from an AI assistant.
 
 - [Documentation](https://novykh.github.io/xaiku-sdk/)
-- [Get your public key](https://xaiku.com/dashboard/settings/keys)
+- Get your public key: in the [dashboard](https://xaiku.com/dashboard), open the workspace menu, then **Manage**, then **API keys**. In a team, only admins can create or change keys.
 
 ## Use it from Claude or Codex
 

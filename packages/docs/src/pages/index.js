@@ -42,7 +42,7 @@ const stacks = [
   },
   {
     title: 'Node.js',
-    description: 'Server-side variants and tracking for Express, Fastify and friends.',
+    description: 'Server-side variants for Express, Fastify and friends. Track in the browser.',
     pkg: '@xaiku/node',
     link: '/docs/quickstarts/node',
   },

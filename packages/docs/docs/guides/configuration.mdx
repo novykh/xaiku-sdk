@@ -13,8 +13,8 @@ Every Xaiku SDK package accepts a configuration object when initialized. The hig
 |--------|------|---------|-------------|
 | `pkey` | `string` | -- | **Required.** Your public key. Must start with `pk_`. |
 | `experimentIds` | `string \| string[]` | `[]` | Experiment IDs to fetch variants for at initialization. |
-| `appName` | `string` | `'xaiku'` | Application name attached to all events. |
-| `version` | `string` | `'N/A'` | Application version string. |
+| `appName` | `string` | `'xaiku'` | Application name, readable as `sdk.appName`. It is not sent with events. |
+| `version` | `string` | `'N/A'` | Application version, readable as `sdk.version`. It is not sent with events. |
 | `store` | `object` | varies by package | Storage backend configuration. See [Storage backends](#storage-backends). |
 | `guid` | `string` | auto-generated | User identifier for deterministic variant assignment. If not provided, a UUID v4 is generated and persisted in storage. |
 | `userId` | `string` | `''` | Your application's user ID, attached to all events. |
@@ -53,7 +53,7 @@ The `store` option controls where the SDK persists data such as the user GUID, f
 |---------|-------------|-------------|-------|
 | localStorage | `'localStorage'` | Browser | Default for `@xaiku/browser` and `@xaiku/react`. Persists across tabs and sessions. |
 | sessionStorage | `'sessionStorage'` | Browser | Cleared when the tab closes. |
-| Cookie | `'cookie'` | Browser | Cross-subdomain by default. Configurable expiration (default 7 days). |
+| Cookie | `'cookie'` | Browser | For this host only and until the browser closes, unless you set the [cookie options](#cookie-options). |
 | Memory | `'memory'` | Any | Default for `@xaiku/node`. Data lives only in process memory. |
 | Custom | `store.custom` | Any | Provide your own store object. |
 
@@ -70,11 +70,13 @@ const sdk = xaiku({
 
 When using `cookie` storage, additional options are read from the `store` object:
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `crossSubdomain` | `boolean` | `true` | Set cookie on the root domain (e.g., `.example.com` or `.example.co.uk`). |
-| `secure` | `boolean` | `true` | Send cookie only over HTTPS. |
-| `expiresAfterDays` | `number` | `7` | Cookie expiration in days. |
+| Option | Type | When you leave it out | Description |
+|--------|------|-----------------------|-------------|
+| `crossSubdomain` | `boolean` | The cookie is for this host only | Set cookie on the root domain (e.g., `.example.com` or `.example.co.uk`). |
+| `secure` | `boolean` | The cookie is also sent over HTTP | Send cookie only over HTTPS. |
+| `expiresAfterDays` | `number` | The cookie ends when the browser closes | Cookie expiration in days. |
+
+Your `store` object replaces the default one, so set every option you need:
 
 ```js
 const sdk = xaiku({
@@ -90,7 +92,7 @@ const sdk = xaiku({
 
 ### Custom storage
 
-Provide a `store.custom` object that implements `get`, `set`, and `delete`:
+Provide a `store.custom` object that has `supported: true` and implements `get`, `set`, and `delete`. They must be synchronous, and `get` must return what `set` was given:
 
 ```js
 const myStore = {
@@ -107,7 +109,7 @@ const sdk = xaiku({
 })
 ```
 
-If `store.custom` is provided and passes validation, it takes priority over the named backend. If the chosen backend is not supported in the current environment (e.g., `localStorage` on a server), the SDK automatically falls back to `memory` storage.
+If `store.custom` is provided and passes validation, it takes priority over the named backend. If it fails validation, the SDK uses `store.name`, or `cookie` when there is no valid name. If the chosen backend is not supported in the current environment (e.g., `localStorage` on a server), the SDK automatically falls back to `memory` storage.
 
 ## API URL configuration
 
@@ -141,7 +143,7 @@ const sdk = xaiku({
 })
 ```
 
-Events are flushed when the buffer reaches 5 events, every 5 seconds on a timer, or on page unload via `navigator.sendBeacon`.
+Events are flushed when the buffer reaches 5 events, every 5 seconds on a timer, or when the visitor leaves the page (`pagehide`) via `navigator.sendBeacon`.
 
 ## Environment variables (Next.js)
 
@@ -151,7 +153,7 @@ Events are flushed when the buffer reaches 5 events, every 5 seconds on a timer,
 NEXT_PUBLIC_XAIKU_API_KEY=pk_your_public_key
 ```
 
-Both the server-side middleware and the client-side provider use this variable automatically. You can override it by passing `pkey` directly to the provider or middleware.
+The middleware, the provider and the SDK factory from `@xaiku/nextjs/server` use this variable automatically. You can override it by passing `pkey` to them. The client provider from `@xaiku/nextjs` does not read it, so pass `pkey` there.
 
 ## Package-specific defaults
 

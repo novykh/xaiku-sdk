@@ -1,6 +1,6 @@
 ---
 name: connecting-to-xaiku
-description: 'Use when this is the first run, when a xaiku tool answers 401 or unauthorized, or when the user says "log in" or "reconnect". Gets the user signed in to xaiku.'
+description: 'Use when this is the first run, when a xaiku tool says you are not signed in (or 401), or when the user says "log in" or "reconnect". Gets the user signed in to xaiku.'
 ---
 
 # connecting-to-xaiku
@@ -8,7 +8,7 @@ description: 'Use when this is the first run, when a xaiku tool answers 401 or u
 ## Preconditions
 
 - A xaiku MCP tool has never been called successfully this session, OR
-- A xaiku MCP tool just returned 401/unauthorized.
+- A xaiku MCP tool just returned 401/unauthorized, or `You are not signed in to xaiku. Sign in again, then retry.`
 
 ## What to do
 

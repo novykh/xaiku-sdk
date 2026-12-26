@@ -15,7 +15,8 @@ const getApiUrl = ({ proxyApiUrl, dev } = {}) => {
   return apiUrlByEnv.production
 }
 
-const whereTofindMessage = 'Access your xaiku keys here: https://xaiku.com/dashboard/settings/keys'
+const whereTofindMessage =
+  'Find it in the workspace menu > Manage > API keys at https://xaiku.com/dashboard'
 export const errorMissingKeyMessage = `Public key is missing. ${whereTofindMessage}`
 export const errorInvalidKeyMessage = `Public key is not valid. ${whereTofindMessage}`
 

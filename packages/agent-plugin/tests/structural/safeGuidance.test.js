@@ -323,3 +323,51 @@ describe('a new install is confirmed only on enough evidence', () => {
     expect(line).not.toMatch(/since|checkedAt/)
   })
 })
+
+describe('results the user adds for ads and emails', () => {
+  const adding = () => section(guide('publishing-manually'), 'Adding results')
+  const reading = () => section(guide('reading-results'), 'When the user added the numbers')
+
+  test('the numbers come from the user, never from an estimate', () => {
+    expect(adding()).toMatch(/never estimate/i)
+    expect(adding()).toMatch(/delivered.*unique clicks/i)
+    expect(adding()).toMatch(/same (two numbers|pair) for every version/i)
+  })
+
+  test('saved results are replaced only after the user agrees', () => {
+    const line = adding()
+      .split('\n')
+      .find(l => l.includes('replace: true'))
+    expect(line).toMatch(/ask/i)
+    expect(adding()).toMatch(/total so far/i)
+  })
+
+  test('people are not counted twice and the later send to everyone else stays out', () => {
+    expect(adding()).toMatch(/reach.*unique/i)
+    expect(adding()).toMatch(/everyone else/i)
+  })
+
+  test('added numbers are never called people only, and a pause does not touch them', () => {
+    expect(reading()).toMatch(/never say.*"people only"/i)
+    expect(reading()).toMatch(/paused/)
+    expect(reading()).toMatch(/`xaiku_promote_winner` is refused/)
+  })
+
+  test("no package text says results must be compared in the user's own tool", () => {
+    const root = path.join(__dirname, '..', '..')
+    const files = [
+      ...fs.readdirSync(SKILLS_DIR).map(name => path.join(SKILLS_DIR, name, 'SKILL.md')),
+      path.join(root, 'README.md'),
+      path.join(root, 'claude-chat', 'README.md'),
+      path.join(root, 'chatgpt', 'plugin.json'),
+      path.join(root, 'listing', 'claude.json'),
+    ]
+    const old = /compare (the )?(results|versions) in (your|their) own|cannot import/i
+    files.forEach(file =>
+      expect({ file, hit: fs.readFileSync(file, 'utf8').match(old)?.[0] }).toEqual({
+        file,
+        hit: undefined,
+      })
+    )
+  })
+})

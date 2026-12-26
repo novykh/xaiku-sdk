@@ -5,7 +5,7 @@ sidebar_label: Analytics
 
 # POST /api/v1/analytics
 
-Submit analytics events. The SDK batches events in memory and flushes them to this endpoint periodically (every 5 seconds) or when the batch reaches 5 events. On page unload, remaining events are sent via `navigator.sendBeacon`.
+Submit analytics events. The SDK batches events in memory and flushes them to this endpoint periodically (every 5 seconds) or when the batch reaches 5 events. When the visitor leaves the page (`pagehide`), remaining events are sent via `navigator.sendBeacon`.
 
 ## Request
 
@@ -49,7 +49,7 @@ The request body is a JSON object containing an `events` array:
 }
 ```
 
-On page unload the SDK uses `sendBeacon`, which sends a flat JSON body with `events` and `pkey` at the top level:
+When the visitor leaves the page (`pagehide`), the SDK uses `sendBeacon`, which sends a flat JSON body with `events` and `pkey` at the top level:
 
 ```json
 {
@@ -82,7 +82,10 @@ On page unload the SDK uses `sendBeacon`, which sends a flat JSON body with `eve
 
 ### Limits
 
+- Maximum events per request: **100**
 - Maximum payload size: **1 MB**
+
+A request over either limit is refused with status `400`, and none of its events are saved. The SDK splits its own requests to stay within both.
 
 ## Examples
 

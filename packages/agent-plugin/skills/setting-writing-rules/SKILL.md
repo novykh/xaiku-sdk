@@ -8,29 +8,52 @@ description: 'Use when the user says how copy must be written (casing, "we" or "
 ## Preconditions
 
 - orgId resolved.
-- An experiment exists (the rules are set on its voice).
+- An experiment exists.
 
-## What writing rules are
+## Where writing rules live
 
-Writing rules live on a **voice**, in its `toolkit`. Every experiment that uses that voice is written with them. When xaiku writes variants, it starts from its own defaults and applies the voice's `toolkit` on top.
+Writing rules are a `toolkit`, saved in one of two places. Both are normal choices:
 
-An experiment may also carry its own `toolkit`, and it overrides the voice's. On a plan with voices, keep rules on the voice: if an experiment that uses a voice has its own `toolkit`, tell the user it wins over the voice, and offer to clear it (`xaiku_update_experiment` with `patch.toolkit` set to `{}`) or reset it in the dashboard sidebar. On a plan with no voices (`Voice profiles start on Starter.`), the experiment's `toolkit` is where its rules live.
+- **On the voice**: every experiment that uses the voice is written with them.
+- **On one experiment**: only that experiment.
 
-Rules only shape versions written afterwards. Existing versions keep their text.
+xaiku starts from its own defaults, applies the voice, then the experiment. **The experiment wins over the voice**, setting by setting. A plan with no voices (`Voice profiles start on Starter.`) keeps its rules on the experiment.
+
+`writingSettings`, returned by `xaiku_get_experiment` and `xaiku_get_voice`, shows the rules in effect. `toolkit` shows only what is saved there.
+
+## How the rules are applied
+
+They apply to everything the AI writes from then on: new versions, and phrase suggestions on existing ones.
+
+- **xaiku applies these itself:** casing, punctuation, replace rules, and the spelling of the product name, brand names and acronyms.
+- **Forbidden words** are checked, and a text that has one is rewritten once. One can still remain, so read the new copy for them.
+- **Price format, date format and the style switches** are instructions to the AI. Check the new copy for them too.
+- Text the user gives (`xaiku_create_variant`, `xaiku_set_field_text`) is saved as typed, apart from the cleanup they agree to. A forbidden word in it is still saved and comes back in `warnings`: tell the user.
+
+Saved versions keep their text until they are generated again.
 
 ## The rules that change the writing
 
 | Key in `toolkit` | What it does | Example |
 |---|---|---|
-| `casing.preferred` | `sentence`, `title`, `upper` or `lower`. **Default: `title`** (Every Word Capitalised). | `{ casing: { preferred: 'sentence' } }` |
-| `casing.brandExceptions` | Names always spelled exactly as given. An object; the values are what counts. | `{ casing: { brandExceptions: { github: 'GitHub' } } }` |
+| `casing.preferred` | `sentence`, `title`, `upper` or `lower`. **Default: `sentence`** (Only the first word capitalised). | `{ casing: { preferred: 'title' } }` |
+| `casing.brandExceptions` | Names always spelled exactly as given, as `{ word: exact spelling }`. Sentence case may lowercase a brand name xaiku does not know: add it here. | `{ casing: { brandExceptions: { github: 'GitHub' } } }` |
 | `casing.acronyms` | Words always kept in capitals. | `{ casing: { acronyms: ['SSO', 'API'] } }` |
-| `forbidden.terms` | Words and phrases never used. xaiku already bans 8 clichés (unleash, unlock, dive into, revolutionize, elevate, empower, supercharge, game-changing). A list you add is combined with those and never replaces them. | `{ forbidden: { terms: ['free trial'] } }` |
+| `casing.smallWords` | Words Title Case leaves in lowercase. | `{ casing: { smallWords: ['a', 'the', 'of'] } }` |
+| `normalization` | Punctuation: `smartQuotes`, `ellipsisStyle` (`unicode` or `dots`), `dashStyle`, `separatorPreference`, `removeDuplicatePunctuation`. | `{ normalization: { dashStyle: '-' } }` |
+| `forbidden.terms` | Words and phrases never to use. The default list has 8 clichés (unleash, unlock, dive into, revolutionize, elevate, empower, supercharge, game-changing). | See "Lists replace, they never add" |
 | `consistency.productName` | The product is always named exactly like this. | `'Netdata Cloud'` |
-| `consistency.priceFormat` | Prices are always written like this. | `'$9/mo'` |
-| `consistency.dateTimeFormat` | Dates are always written like this. | `'12 Nov 2026'` |
-| `replace.rules` | `[{ find, replace }]` pairs, applied to the text of every newly written version. | `[{ find: 'login', replace: 'sign in' }]` |
+| `consistency.priceFormat` | An example price to follow. | `'$9/mo'` |
+| `consistency.dateTimeFormat` | An example date to follow. | `'12 Nov 2026'` |
+| `replace.rules` | `[{ find, replace }]` pairs, swapped in everything the AI writes. | `[{ find: 'login', replace: 'sign in' }]` |
+| `uniqueness.threshold` | How alike two versions may be, 0 to 1 (default 0.7). It guides the writer and sets the `variants_similar` warning. | `{ uniqueness: { threshold: 0.6 } }` |
 | `textStyles` | The 7 style switches below. | `{ textStyles: { person: false } }` |
+
+### Lists replace, they never add
+
+`forbidden.terms`, `casing.brandExceptions`, `casing.acronyms`, `casing.smallWords` and `replace.rules` each **replace** the whole list they inherit. To add one entry, read the list in `writingSettings` first, then send the full list plus the new entry. Sending only `['free trial']` as `forbidden.terms` allows the 8 clichés again.
+
+A list set on an experiment no longer follows later changes to the same list on its voice.
 
 ### The 7 style switches (`toolkit.textStyles`)
 
@@ -44,37 +67,40 @@ Rules only shape versions written afterwards. Existing versions keep their text.
 | `simple` | Use simple sentences for clarity and ease of reading. | Use complex sentences to convey detailed and nuanced information. | `true` |
 | `concise` | Use concise language that sticks to the essentials. | Use detailed descriptions to provide depth and enrich the narrative. | `true` |
 
-**The defaults write in Title Case and in first person ("I").** A brand page almost always needs `casing.preferred: 'sentence'` and `textStyles.person: false`. Settle both before the first generation.
+**The defaults write in sentence case and in first person ("I").** A brand page almost always needs `textStyles.person: false`. Settle it before the first generation.
 
 ## Tools
 
-- `xaiku_get_experiment(orgId, id)`: its `voiceId` says which voice the experiment uses.
+- `xaiku_get_experiment(orgId, id)`: returns `experiment` (with its `voiceId` and own `toolkit`) and `writingSettings`.
+- `xaiku_update_experiment(orgId, id, patch)`: `patch.toolkit` **replaces the experiment's whole saved `toolkit`**; `{}` clears it, so the voice decides again. `patch.voiceId` points the experiment at a voice.
 - `xaiku_list_voices(orgId)`: the workspace's voices, with their names.
-- `xaiku_get_voice(orgId, id)`: returns the voice, including its `toolkit`.
-- `xaiku_create_voice(orgId, name)`: creates a voice. It does not take a `toolkit`; set that next with an update.
-- `xaiku_update_voice(orgId, id, patch)`: with `patch.toolkit`, **replaces the whole `toolkit`.**
-- `xaiku_update_experiment(orgId, id, patch)`: with `patch.voiceId`, points the experiment at a voice.
+- `xaiku_get_voice(orgId, id)`: returns `voice` (with its `toolkit`) and `writingSettings`.
+- `xaiku_create_voice(orgId, name, toolkit?)`: creates a voice with its rules.
+- `xaiku_update_voice(orgId, id, patch)`: `patch.toolkit` **replaces the voice's whole saved `toolkit`.**
 
 ## Flow
 
-1. Find the experiment's voice with `xaiku_get_experiment`.
-2. Ask at most one question, and only for what the user has not already said: *"Should it read like the company ('we') or like a person ('I'), and in sentence case or Title Case?"* Add words to avoid or exact spellings only when the user mentions them.
-3. **No voice yet:** ask the user what to call the voice (never invent a name). Create it with `xaiku_create_voice`, then attach it with `xaiku_update_experiment` and `voiceId`. If creating it fails with `Voice profiles start on Starter.`, the plan has no voices: save the rules on this experiment instead. Read its `toolkit` with `xaiku_get_experiment`, merge the user's changes, and send the whole object with `xaiku_update_experiment` and `patch.toolkit`. Say they apply to this experiment only, and skip steps 4 to 6, which are about voices. To change these rules later, read, merge and send the experiment's `toolkit` the same way.
-4. **Before changing an existing voice**, say other experiments may use it: *"This changes the writing for every experiment that uses 'Brand voice'. OK, or should I make a separate voice for this one?"* A separate voice is a new voice the user names, starting from the current voice's `toolkit`. Do not quote a count: no tool reports one reliably yet.
-5. Read, merge, write: read the current `toolkit` with `xaiku_get_voice`, merge only the user's changes into it, and send the whole object with `xaiku_update_voice`.
-6. Confirm in plain words: *"Saved to 'Brand voice': sentence case, speaks as 'we', never says 'free trial'."*
+1. Read the experiment with `xaiku_get_experiment`: its `voiceId`, its own `toolkit` and `writingSettings`.
+2. Ask at most one question about the writing, and only for what the user has not already said: *"Should it read like the company ('we') or like a person ('I')?"* Mention that it writes in sentence case unless they prefer Title Case. Add words to avoid or exact spellings only when the user mentions them.
+3. Unless the user already said, ask where the rule belongs: *"Just this experiment, or every experiment on 'Brand voice'?"* With no voice yet, offer this experiment or a new voice.
+   **Just this experiment** (also when creating a voice fails with `Voice profiles start on Starter.`): merge the change into the experiment's own `toolkit`, send the whole object with `xaiku_update_experiment` and `patch.toolkit`, say it applies to this experiment only, and skip steps 4 to 6, which are about voices.
+4. **No voice yet:** ask the user what to call it (never invent a name). Create it with `xaiku_create_voice` and its `toolkit`, attach it with `xaiku_update_experiment` and `patch.voiceId`, then go to step 6.
+5. **Existing voice:** say it changes the writing for every experiment that uses it. Do not quote a count: no tool reports one reliably yet. Once the user agrees, read it with `xaiku_get_voice`, merge only their changes into its `toolkit`, and send the whole object with `xaiku_update_voice`. If this experiment's own `toolkit` sets the same rule, tell the user it still wins here, and offer to take it out.
+6. Confirm in plain words: *"Saved to 'Brand voice': speaks as 'we', never says 'free trial'."*
 7. Continue with `generating-variants`. If versions already exist, say they keep their old wording. Offer to rewrite fields (`editing-phrases`) or to archive them and write new ones (`generating-variants`).
 
 ## Red flags
 
 | Thought | Reality |
 |---|---|
-| "I'll send just the setting that changed" | No. `xaiku_update_voice` replaces the whole `toolkit`. Read, merge, then send it all. |
+| "I'll send just the setting that changed" | No. `patch.toolkit` replaces the whole saved `toolkit`, on a voice and on an experiment. Read, merge, then send it all. |
 | "I'll put the fixed button words in `statics`" | No. `statics` means words every version **must include**. Fixed text is a template part with `editable: false`. |
-| "I'll set `textStyles` at the top level of the voice" | It is stored but not used for writing. Use `toolkit.textStyles`. |
-| "I'll set a `toolkit` on the experiment" | Only on a plan with no voices. When the plan has voices, writing rules live on the voice. |
+| "I'll send only the new banned word" | No. The list replaces the one in effect. Send the full list from `writingSettings` plus the new word. |
+| "I'll copy all of `writingSettings` into `toolkit`" | No. Send what is already saved there plus the user's change. Anything else stops following the voice and the defaults. |
+| "I'll set `textStyles` at the top level of the voice" | That replaces all 7 switches. Send only the changed ones in `toolkit.textStyles`; the voice keeps the rest. |
+| "The rule is saved, so the new copy follows it" | Check the copy. A forbidden word can remain, and formats and style switches are only instructions. |
 | "I'll name the voice 'Default'" | No. Ask the user for the name. |
-| "The defaults are fine" | They write in Title Case and as "I". Check with the user before the first generation. |
+| "The defaults are fine" | They write as "I". Check with the user before the first generation. |
 
 ## Next likely skill
 
