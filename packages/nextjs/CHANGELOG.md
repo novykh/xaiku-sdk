@@ -1,5 +1,19 @@
 # @xaiku/nextjs
 
+## 1.3.2
+
+### Patch Changes
+
+- e3b6104: Fixed: `import makeSdk from '@xaiku/node'` failed in a Node project that uses ES modules, and so did every other SDK package. Node reported `ERR_MODULE_NOT_FOUND` or `ERR_UNSUPPORTED_DIR_IMPORT`. `require` and bundlers such as webpack were not affected.
+
+  Types work in TypeScript projects that use `"module": "nodenext"`, and the types of `@xaiku/shared` no longer point at paths that exist only in our repository. Every package now ships its MIT license, and `@xaiku/core` has a README.
+
+- Updated dependencies [d8bda17]
+- Updated dependencies [e3b6104]
+  - @xaiku/shared@1.3.4
+  - @xaiku/react@1.3.2
+  - @xaiku/node@1.0.9
+
 ## 1.3.1
 
 ### Patch Changes
