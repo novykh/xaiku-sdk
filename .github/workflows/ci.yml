@@ -35,6 +35,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Load the built packages in plain Node
+        run: pnpm check:packages
+
       - name: Lint
         run: pnpm lint
 

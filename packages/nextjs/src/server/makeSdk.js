@@ -1,7 +1,7 @@
-import { cookies } from 'next/headers'
+import { cookies } from 'next/headers.js'
 import makeSdk from '@xaiku/node'
 import { guidStorageKey, readSelectedVariantIds, selectedVariantsCookieKey } from '@xaiku/shared'
-import nextjsLib from 'next/package.json'
+import nextjsLib from 'next/package.json' with { type: 'json' }
 
 export default async (options = {}) => {
   const cookieStore = await cookies()

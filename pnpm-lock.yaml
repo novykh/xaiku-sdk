@@ -174,7 +174,7 @@ importers:
   packages/babel-config:
     dependencies:
       '@babel/cli':
-        specifier: 7.29.17
+        specifier: 7.x
         version: 7.29.17(@babel/core@7.29.19)
       '@babel/core':
         specifier: 7.29.19
@@ -322,22 +322,12 @@ importers:
       '@babel/eslint-parser':
         specifier: 7.29.17
         version: 7.29.17(@babel/core@7.29.19)(eslint@9.39.5(jiti@2.6.1))
-    devDependencies:
       '@eslint/js':
         specifier: catalog:lint
         version: 9.39.5
-      '@next/eslint-plugin-next':
-        specifier: catalog:lint
-        version: 16.5.1(eslint@9.39.5(jiti@2.6.1))
-      '@xaiku/babel-config':
-        specifier: workspace:*
-        version: link:../babel-config
       '@xaiku/prettier-config':
         specifier: workspace:*
         version: link:../prettier-config
-      eslint:
-        specifier: catalog:lint
-        version: 9.39.5(jiti@2.6.1)
       eslint-config-next:
         specifier: catalog:lint
         version: 16.5.1(@typescript-eslint/parser@8.75.0(eslint@9.39.5(jiti@2.6.1))(typescript@5.9.3))(eslint@9.39.5(jiti@2.6.1))(typescript@5.9.3)
@@ -347,12 +337,22 @@ importers:
       eslint-plugin-react:
         specifier: catalog:lint
         version: 7.37.5(eslint@9.39.5(jiti@2.6.1))
-      eslint-plugin-react-hooks:
-        specifier: catalog:lint
-        version: 7.1.1(eslint@9.39.5(jiti@2.6.1))
       globals:
         specifier: catalog:lint
         version: 17.15.0
+    devDependencies:
+      '@next/eslint-plugin-next':
+        specifier: catalog:lint
+        version: 16.5.1(eslint@9.39.5(jiti@2.6.1))
+      '@xaiku/babel-config':
+        specifier: workspace:*
+        version: link:../babel-config
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.6.1)
+      eslint-plugin-react-hooks:
+        specifier: catalog:lint
+        version: 7.1.1(eslint@9.39.5(jiti@2.6.1))
 
   packages/nextjs:
     dependencies:
@@ -480,16 +480,20 @@ importers:
         version: 5.9.3
 
   packages/prettier-config:
-    devDependencies:
-      '@xaiku/babel-config':
-        specifier: workspace:*
-        version: link:../babel-config
+    dependencies:
+      eslint:
+        specifier: 9.x
+        version: 9.39.5(jiti@2.6.1)
       eslint-config-prettier:
         specifier: 10.2.0
         version: 10.2.0(eslint@9.39.5(jiti@2.6.1))
       eslint-plugin-prettier:
         specifier: 5.5.7
         version: 5.5.7(@types/eslint@9.6.1)(eslint-config-prettier@10.2.0(eslint@9.39.5(jiti@2.6.1)))(eslint@9.39.5(jiti@2.6.1))(prettier@3.10.3)
+    devDependencies:
+      '@xaiku/babel-config':
+        specifier: workspace:*
+        version: link:../babel-config
       prettier:
         specifier: 3.10.3
         version: 3.10.3
