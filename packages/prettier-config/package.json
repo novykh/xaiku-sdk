@@ -16,10 +16,16 @@
     "cp-xaiku": "cp -R . ../../../xaiku/node_modules/@xaiku/prettier-config/",
     "to-xaiku": "pnpm cp-xaiku"
   },
+  "dependencies": {
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-prettier": "5.5.7"
+  },
+  "peerDependencies": {
+    "eslint": "9.x",
+    "prettier": "3.x"
+  },
   "devDependencies": {
     "@xaiku/babel-config": "workspace:*",
-    "eslint-config-prettier": "10.2.0",
-    "eslint-plugin-prettier": "5.5.7",
     "prettier": "3.10.3"
   }
 }

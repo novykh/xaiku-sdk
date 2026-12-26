@@ -9,28 +9,31 @@
   },
   "private": false,
   "files": [
-    "eslint.config.mjs",
     "library.mjs",
     "react.eslint.config.mjs",
-    "next.eslint.config.mjs"
+    "next.eslint.config.mjs",
+    "all.eslint.config.mjs"
   ],
   "scripts": {
     "cp-xaiku": "cp -R . ../../../xaiku/node_modules/@xaiku/eslint-config/",
     "to-xaiku": "pnpm cp-xaiku"
   },
   "dependencies": {
-    "@babel/eslint-parser": "7.29.17"
-  },
-  "devDependencies": {
+    "@babel/eslint-parser": "7.29.17",
     "@eslint/js": "catalog:lint",
-    "@next/eslint-plugin-next": "catalog:lint",
-    "@xaiku/babel-config": "workspace:*",
     "@xaiku/prettier-config": "workspace:*",
-    "eslint": "catalog:lint",
     "eslint-config-next": "catalog:lint",
     "eslint-plugin-jsx-a11y": "catalog:lint",
     "eslint-plugin-react": "catalog:lint",
-    "eslint-plugin-react-hooks": "catalog:lint",
     "globals": "catalog:lint"
+  },
+  "peerDependencies": {
+    "eslint": "9.x"
+  },
+  "devDependencies": {
+    "@next/eslint-plugin-next": "catalog:lint",
+    "@xaiku/babel-config": "workspace:*",
+    "eslint": "catalog:lint",
+    "eslint-plugin-react-hooks": "catalog:lint"
   }
 }

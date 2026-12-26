@@ -12,7 +12,7 @@
     "babel.config.js"
   ],
   "peerDependencies": {
-    "@babel/cli": "7.29.17"
+    "@babel/cli": "7.x"
   },
   "dependencies": {
     "@babel/core": "7.29.19",

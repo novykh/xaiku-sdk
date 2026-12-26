@@ -1,5 +1,5 @@
-import { cookies } from 'next/headers'
-import { NextResponse } from 'next/server'
+import { cookies } from 'next/headers.js'
+import { NextResponse } from 'next/server.js'
 import { guidStorageKey } from '@xaiku/shared'
 import makeSdk from './makeSdk'
 

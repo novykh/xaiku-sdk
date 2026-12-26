@@ -1,7 +1,7 @@
 'use client'
 
 import makeSdk from '@xaiku/react'
-import nextjsLib from 'next/package.json'
+import nextjsLib from 'next/package.json' with { type: 'json' }
 
 export {
   XaikuProvider,
