@@ -1,5 +1,13 @@
 # @xaiku/browser
 
+## 1.1.7
+
+### Patch Changes
+
+- Updated dependencies [7700f12]
+  - @xaiku/shared@1.3.3
+  - @xaiku/core@1.0.7
+
 ## 1.1.6
 
 ### Patch Changes
