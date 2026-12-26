@@ -1,5 +1,11 @@
 # @xaiku/agent-plugin
 
+## 0.3.2
+
+### Patch Changes
+
+- de5f06d: The startup guide now reaches Claude Code whole. It had grown past the 10,000 characters Claude Code passes on, so sessions got only a short preview. The table of failure messages stays in the `using-xaiku` skill. The startup hook also no longer needs `python3`, and the guide for configuring an experiment says how to clear a missing control or approval.
+
 ## 0.3.1
 
 ### Patch Changes
