@@ -1,5 +1,15 @@
 # @xaiku/nextjs
 
+## 1.3.1
+
+### Patch Changes
+
+- 7700f12: The guides now show how to keep the visitor id cookie in Next.js. It is on the response that `xaikuMiddleware` returns, so return that response from your proxy, or copy its cookies onto your own. If you call `xaikuMiddleware` and ignore the result, the cookie is lost.
+- Updated dependencies [7700f12]
+  - @xaiku/shared@1.3.3
+  - @xaiku/node@1.0.8
+  - @xaiku/react@1.3.1
+
 ## 1.3.0
 
 ### Minor Changes

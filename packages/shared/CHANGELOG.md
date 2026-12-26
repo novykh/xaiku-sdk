@@ -1,5 +1,11 @@
 # @xaiku/shared
 
+## 1.3.3
+
+### Patch Changes
+
+- 7700f12: When your public key is missing or not valid, the error now tells you where to find it: in the dashboard, open the workspace menu, then Manage, then API keys. Before, it linked to a page that does not exist.
+
 ## 1.3.2
 
 ### Patch Changes
