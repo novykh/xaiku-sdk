@@ -75,6 +75,18 @@ Pass `onReport`. It gets the array of events just before it is sent. Provider op
 </XaikuProvider>
 ```
 
+## Send results to PostHog
+
+Pass `integrations`, and each experiment view and conversion also goes to your own PostHog:
+
+```jsx
+<XaikuProvider pkey="pk_your_public_key" integrations={{ posthog: true }}>
+  <App />
+</XaikuProvider>
+```
+
+If you installed PostHog from npm, read the [PostHog guide](https://novykh.github.io/xaiku-sdk/docs/guides/posthog) first: it needs one more line.
+
 ## More
 
 - [Advanced tracking](./ADVANCED_TRACKING.md): the other events

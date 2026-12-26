@@ -14,6 +14,7 @@ const sidebars = {
         'guides/installation',
         'guides/configuration',
         'guides/tracking-events',
+        'guides/posthog',
         'guides/ab-testing',
         'guides/web-vitals',
         'guides/architecture',

@@ -54,6 +54,7 @@
     "jest": "catalog:test",
     "jest-environment-jsdom": "catalog:test",
     "jest-fetch-mock": "catalog:test",
+    "posthog-js": "catalog:test",
     "eslint": "catalog:lint"
   }
 }

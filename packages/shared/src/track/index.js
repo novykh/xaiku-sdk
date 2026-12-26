@@ -1,6 +1,7 @@
 import request from '~/request'
 import ensureOneSlash from '~/ensureOneSlash'
 import makeEvents from './events'
+import makeIntegrations from './integrations'
 import makePageMeasures from './pageMeasures'
 
 // The analytics endpoint rejects a request with more than 100 events or more than 1 MiB
@@ -181,9 +182,16 @@ export default sdk => {
     return { ...baseMetric, ...metric, eventName, ...(sdk.options?.testMode && { test: true }) }
   }
 
+  const integrations = makeIntegrations(sdk)
+
   const offMetricReport = sdk.on('metric:report', (eventName, metric) => {
     try {
       addMetric(toMetric(eventName, metric))
+    } catch (error) {
+      console.error(error)
+    }
+    try {
+      integrations.report(eventName, metric)
     } catch (error) {
       console.error(error)
     }
@@ -213,6 +221,7 @@ export default sdk => {
     } finally {
       window.removeEventListener('pagehide', leaveFlush)
       offMetricReport()
+      integrations.destroy()
       stopTimer()
       destroyed = true
     }
