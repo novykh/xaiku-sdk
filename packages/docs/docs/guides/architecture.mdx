@@ -25,7 +25,7 @@ The Xaiku SDK is organized as a monorepo of layered packages. Each package build
 |---------|------|
 | **@xaiku/shared** | Core utilities: storage adapters, event system (`makeListeners`), tracking module, experiment/variant management, GUID generation, performance observers, key parsing, and environment helpers. |
 | **@xaiku/core** | SDK factory that wires together options, storage, listeners, client attributes, and public key parsing. Produces the base instance shape all other packages extend. |
-| **@xaiku/browser** | Extends core with browser-specific capabilities: DOM event proxy, history interception, performance observers, window context tracking, and the tracking module (`sdk.track`). |
+| **@xaiku/browser** | Extends core with browser-specific capabilities: history interception, performance observers, window context tracking, and the tracking module (`sdk.track`). |
 | **@xaiku/react** | React bindings: `XaikuProvider`, `Experiment`, `Text` components, and `useTrackView`/`useTrackClick`/`useTrackConversion`/`useText` hooks. Wraps `@xaiku/browser` internally. |
 | **@xaiku/node** | Server-side SDK factory. Async (awaits experiment fetch), guards against browser environments, uses memory storage, captures server context (hostname, CPU, memory). |
 | **@xaiku/nextjs** | Two entry points. Client (`@xaiku/nextjs`) re-exports `@xaiku/react`. Server (`@xaiku/nextjs/server`) provides an async provider that fetches variants server-side, a middleware for GUID cookie management, and a server SDK factory built on `@xaiku/node`. |
@@ -76,7 +76,6 @@ unsubscribe()
 
 `@xaiku/browser` intercepts native browser APIs to automatically capture user interactions:
 
-- **DOM proxy** -- wraps `addEventListener` to observe DOM events
 - **History proxy** -- wraps `history.pushState` and `history.replaceState` to detect SPA navigations
 
 These proxies fire SDK events in the page that you can subscribe to.

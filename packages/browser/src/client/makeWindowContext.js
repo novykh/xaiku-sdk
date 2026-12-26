@@ -2,6 +2,13 @@ import withRenderGuard from '~/helpers/withRenderGuard'
 import makeEventHandler from './makeEventHandler'
 
 export default sdk => {
+  let removals = []
+
+  const listen = (type, handler, capture) => {
+    self.addEventListener(type, handler, capture)
+    removals.push(() => self.removeEventListener(type, handler, capture))
+  }
+
   let backForwardCacheRestoreTime = -1
 
   const getBackForwardCacheRestoreTime = () => backForwardCacheRestoreTime
@@ -20,9 +27,9 @@ export default sdk => {
   }
 
   const clearVisibilityUpdate = withRenderGuard(onVisibilityUpdate)
-  self.addEventListener('visibilitychange', onVisibilityUpdate, true)
+  listen('visibilitychange', onVisibilityUpdate, true)
 
-  self.addEventListener(
+  listen(
     'pageshow',
     event => {
       if (!event.persisted) return
@@ -40,21 +47,20 @@ export default sdk => {
   const getPageHidden = () => pageHidden
 
   const onHiddenOrPageHide = event => {
-    if (!event.type === 'pagehide' && document.visibilityState !== 'hidden') return
+    if (event.type !== 'pagehide' && document.visibilityState !== 'hidden') return
     pageHidden = true
     sdk.trigger('hide', event)
   }
-  self.addEventListener('visibilitychange', onHiddenOrPageHide, true)
-  self.addEventListener('pagehide', onHiddenOrPageHide, true)
+  listen('visibilitychange', onHiddenOrPageHide, true)
+  listen('pagehide', onHiddenOrPageHide, true)
 
-  self.addEventListener('click', makeEventHandler(sdk, 'click'), false)
-  self.addEventListener('keypress', makeEventHandler(sdk, 'click'), false)
+  listen('click', makeEventHandler(sdk, 'click'), false)
+  listen('keypress', makeEventHandler(sdk, 'click'), false)
 
   const destroy = () => {
-    removeEventListener('visibilitychange', onVisibilityUpdate, true)
     clearVisibilityUpdate()
-    removeEventListener('visibilitychange', onHiddenOrPageHide, true)
-    removeEventListener('pagehide', onHiddenOrPageHide, true)
+    removals.forEach(remove => remove())
+    removals = []
   }
 
   return {

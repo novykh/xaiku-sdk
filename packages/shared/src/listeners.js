@@ -37,7 +37,13 @@ export default () => {
   const trigger = (eventName, ...args) => {
     const listeners = listenersByEvent[eventName]
 
-    listeners?.forEach(handler => handler(...args))
+    listeners?.forEach(handler => {
+      try {
+        handler(...args)
+      } catch (error) {
+        console.error(error)
+      }
+    })
 
     const onceListeners = onceListenersByEvent[eventName]
     if (!onceListeners?.size) return

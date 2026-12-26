@@ -8,20 +8,29 @@ export const states = {
 }
 
 export default trigger => {
+  let restores = []
+
   const canProxyFn = fn => {
-    return fn && fn instanceof Function && fn.apply && !fn[xaikuFn]
+    return typeof fn === 'function' && !fn[xaikuFn]
   }
 
   const proxyFn = (fnName, fn, callback = noop, context, obj) => {
     if (!canProxyFn(fn)) return fn
 
     const eventContext = context ? `${context}-${fnName}-` : `${fnName}-`
+    let active = true
 
     fn[xaikuFn] = fn
 
     const proxied = new Proxy(fn, {
       apply: (target, thisArg, args) => {
-        callback(args, fnName, obj, { thisArg, target })
+        if (!active) return target.apply(thisArg, args)
+
+        try {
+          callback(args, fnName, obj, { thisArg, target })
+        } catch (error) {
+          console.error(error)
+        }
 
         trigger(eventContext + states.start, args, fnName, obj)
         let result
@@ -30,13 +39,24 @@ export default trigger => {
           return result
         } catch (err) {
           trigger(eventContext + states.error, args, err)
+          throw err
         } finally {
           trigger(eventContext + states.end, args, result)
         }
       },
     })
 
+    const wasOwn = !!obj && Object.prototype.hasOwnProperty.call(obj, fnName)
     if (obj) obj[fnName] = proxied
+
+    restores.push(() => {
+      active = false
+      delete fn[xaikuFn]
+      // Another script may have wrapped the proxy since: then it stays, and only passes calls on
+      if (!obj || obj[fnName] !== proxied) return
+      if (wasOwn) obj[fnName] = fn
+      else delete obj[fnName]
+    })
 
     return proxied
   }
@@ -48,6 +68,10 @@ export default trigger => {
         ? fnNames.forEach(fnName => proxyFn(fnName, obj[fnName], callback, context, obj))
         : proxyFn(fnNames, obj[fnNames], callback, context, obj),
     proxyFn,
+    unproxy: () => {
+      restores.forEach(restore => restore())
+      restores = []
+    },
     xaikuFnSymbol: xaikuFn,
     proxyStates: states,
   }

@@ -185,7 +185,7 @@ import { makeFnProxy } from '@xaiku/shared';
 
 const { proxy, proxyFn } = makeFnProxy(trigger);
 
-proxy(document, ['addEventListener', 'removeEventListener'], callback, 'dom');
+proxy(window.history, ['pushState', 'replaceState'], callback, 'history');
 ```
 
 **Returns:**
@@ -195,6 +195,7 @@ proxy(document, ['addEventListener', 'removeEventListener'], callback, 'dom');
 | `canProxyFn` | `(fn) => boolean` | Check if a function can be proxied (not already proxied, is a function). |
 | `proxy` | `(obj, fnNames, callback?, context?) => void` | Proxy one or more methods on an object. |
 | `proxyFn` | `(name, fn, callback?, context?, obj?) => Proxy` | Proxy a single function. |
+| `unproxy` | `() => void` | Put the original functions back. The browser SDK calls it on `destroy()`. |
 | `xaikuFnSymbol` | `Symbol` | Symbol used to mark already-proxied functions. |
 | `proxyStates` | `object` | `{ start: 'start', end: 'end', error: 'error' }` |
 
