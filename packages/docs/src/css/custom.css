@@ -137,7 +137,8 @@ body::before {
   outline-offset: 2px;
 }
 
-[data-theme='dark'] :focus-visible {
+[data-theme='dark'] :focus-visible,
+.footer :focus-visible {
   outline-color: var(--x-pop-400);
 }
 
@@ -167,7 +168,7 @@ body::before {
   font-weight: 600;
   letter-spacing: 0.12em;
   vertical-align: 0.3em;
-  color: var(--x-pop-600);
+  color: var(--x-pop-700);
 }
 
 [data-theme='dark'] .navbar__title::after {
@@ -218,7 +219,7 @@ body::before {
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--x-pop-600);
+  color: var(--x-pop-700);
 }
 
 [data-theme='dark'] .markdown h4,
@@ -395,7 +396,7 @@ div[class*='codeBlockTitle'] {
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--x-ink-muted);
+  color: var(--ifm-color-content-secondary);
 }
 
 [data-theme='dark'] .menu__list-item-collapsible > .menu__link--sublist,
@@ -460,14 +461,14 @@ div[class*='codeBlockTitle'] {
 }
 
 .button--primary {
-  background: var(--x-pop-600);
-  border-color: var(--x-pop-600);
+  background: var(--x-pop-700);
+  border-color: var(--x-pop-700);
   color: var(--x-paper);
 }
 
 .button--primary:hover {
-  background: var(--x-pop-700);
-  border-color: var(--x-pop-700);
+  background: var(--x-link);
+  border-color: var(--x-link);
   color: var(--x-paper);
   box-shadow: 0 4px 14px -3px rgba(232, 68, 36, 0.3);
 }
