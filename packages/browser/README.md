@@ -17,7 +17,7 @@ import xaikuBrowser from '@xaiku/browser'
 
 // Initialize SDK
 const sdk = xaikuBrowser({
-  pkey: 'your-public-key'
+  pkey: 'pk_your_public_key'
 })
 
 // Variants are known once this page load's experiments have arrived
@@ -100,7 +100,7 @@ From `@xaiku/browser` 1.1.3 (`@xaiku/react` 1.2.1, `@xaiku/nextjs` 1.2.2; the ch
 
     // Initialize SDK
     const sdk = xaikuBrowser({
-      pkey: 'your-public-key'
+      pkey: 'pk_your_public_key'
     })
 
     // Variants are known once this page load's experiments have arrived

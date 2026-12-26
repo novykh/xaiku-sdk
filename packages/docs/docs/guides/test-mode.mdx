@@ -17,13 +17,12 @@ localStorage.setItem('xaiku_test', 'true')
 
 Reload the page. Test mode is then on for this browser on this origin.
 
-You can also switch it from code. This sets the flag and the `xaiku_test` cookie that a Next.js server reads:
+You can also switch it from code with `@xaiku/shared`. Add that package to your own dependencies first. The function sets the flag and the `xaiku_test` cookie that a Next.js server reads. Reload the page afterwards:
 
 ```js
 import { setTestMode } from '@xaiku/shared'
 
-setTestMode(true)
-setTestMode(false)
+setTestMode(true) // or setTestMode(false) to turn it off
 ```
 
 ## Disabling test mode

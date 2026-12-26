@@ -21,6 +21,10 @@
   align-items: center;
 }
 
+.hero :focus-visible {
+  outline-color: var(--x-pop-400);
+}
+
 @media (min-width: 997px) {
   .hero {
     grid-template-columns: 1.05fr 1fr;
@@ -76,7 +80,7 @@
 }
 
 .eyebrowDark {
-  color: var(--x-pop-600);
+  color: var(--x-pop-700);
   margin-bottom: 0.75rem;
 }
 
@@ -253,7 +257,7 @@
   grid-area: num;
   font-family: var(--x-mono);
   font-size: 0.8rem;
-  color: var(--x-ink-muted);
+  color: var(--ifm-color-content-secondary);
 }
 
 .stackTitle {

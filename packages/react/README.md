@@ -34,7 +34,7 @@ Provides SDK context to child components.
 
 ```jsx
 <XaikuProvider 
-  pkey="your-public-key"
+  pkey="pk_your_public_key"
   experimentIds={["experiment-1", "experiment-2"]}
 >
   {/* Your app */}
