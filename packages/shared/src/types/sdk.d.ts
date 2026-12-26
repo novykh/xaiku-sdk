@@ -4,10 +4,22 @@ export interface StoreOptions {
   custom: any | null
 }
 
+export interface PostHogClient {
+  register: (properties: Record<string, any>) => void
+  capture: (name: any, properties?: any) => any
+  is_capturing?: () => boolean
+}
+
+export interface Integrations {
+  /** `true` uses `window.posthog`. The Next.js provider accepts only `true`. */
+  posthog?: boolean | PostHogClient
+}
+
 export interface Options {
   framework?: string
   store?: StoreOptions
   skipClient?: boolean
+  integrations?: Integrations
   [key: string]: any
 }
 

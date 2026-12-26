@@ -20,7 +20,8 @@ Every Xaiku SDK package accepts a configuration object when initialized. The hig
 | `userId` | `string` | `''` | Your application's user ID, attached to all events. |
 | `orgId` | `string` | `''` | Organization ID, attached to all events. |
 | `proxyApiUrl` | `string` | -- | Custom API base URL. Useful when proxying API calls through your own domain. |
-| `onReport` | `function` | `null` | Callback invoked with the event buffer array on each flush. |
+| `integrations` | `object` | -- | Browser SDKs only. `{ posthog: true }` also sends each experiment view and conversion to your PostHog. See [PostHog](/docs/guides/posthog). |
+| `onReport` | `function` | `null` | Callback invoked with the event buffer array on each flush. Not available on the Next.js provider. |
 | `skipClient` | `boolean` | `false` | Skip client initialization. Useful for server-side rendering where you only need variant data. |
 | `skipPageMeasures` | `boolean` | `false` | Browser SDKs only. Set `true` to stop the SDK measuring time on page, scroll depth and load time per experiment by itself. |
 | `variantsCookie` | `boolean` | `false` | Browser SDKs only. Write the selected variant of each experiment to the `xaiku_variants` cookie, so a server render can keep a returning visitor on it. The Next.js provider sets this for you. |
@@ -142,6 +143,8 @@ const sdk = xaiku({
   },
 })
 ```
+
+The Next.js provider is a server component, and a server component cannot pass a function to the browser, so `onReport` does not work there. To send results to PostHog, use [`integrations`](/docs/guides/posthog) instead.
 
 Events are flushed when the buffer reaches 5 events, every 5 seconds on a timer, or when the visitor leaves the page (`pagehide`) via `navigator.sendBeacon`.
 

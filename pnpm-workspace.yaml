@@ -42,6 +42,7 @@ catalogs:
     jest-mock: 30.5.2
     msw: 2.15.0
     msw-storybook-addon: 3.0.4
+    posthog-js: 1.467.13
 
   # catalog:storybook-modern
   storybook-modern:

@@ -23,10 +23,11 @@ const headlines = experiments.e1.map(variant => variant.parts.headline)
 const requestWith = jar =>
   cookies.mockResolvedValue({ get: name => (name in jar ? { value: jar[name] } : undefined) })
 
-const visitWith = async jar => {
+const visitWith = async (jar, options) => {
   requestWith(jar)
   const element = await XaikuProvider({
     pkey: 'pk_test_123',
+    ...options,
     children: (
       <Text experimentId="e1" id="headline">
         <h1>Original headline</h1>
@@ -93,6 +94,12 @@ describe('server XaikuProvider', () => {
 
     expect(byCookie.html).toContain('Third headline')
     expect(sdkByCookie.getVariantId('e1')).toBe('v3')
+  })
+
+  it('hands the integrations to the browser', async () => {
+    const { props } = await visitWith({}, { integrations: { posthog: true } })
+
+    expect(props.integrations).toEqual({ posthog: true })
   })
 
   it('an explicit guid wins over the cookie', async () => {
