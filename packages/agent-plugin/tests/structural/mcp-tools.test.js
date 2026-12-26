@@ -47,8 +47,14 @@ const EXPECTED_TOOLS = new Set([
 
 const TOOL_MENTION = /xaiku_[a-z_]+/g
 
-// Cookie and browser storage names the SDK uses (packages/shared/src), not tools.
-const NOT_TOOLS = new Set(['xaiku_test', 'xaiku_variants', 'xaiku__guid__'])
+// Cookie, browser storage and PostHog event names the SDK uses (packages/shared/src), not tools.
+const NOT_TOOLS = new Set([
+  'xaiku_test',
+  'xaiku_variants',
+  'xaiku__guid__',
+  'xaiku_variant_shown',
+  'xaiku_conversion',
+])
 
 const collectToolMentions = () => {
   const mentions = new Set()

@@ -72,11 +72,21 @@ export const proxy = async request => {
 
 This works for `NextResponse.next()`, `rewrite()` and `redirect()`. Nothing else needs copying, and request headers the site overrides stay as they are. Before Next.js 16, the file is `middleware.js` and the function is `middleware`.
 
+## Sending results to PostHog
+
+If the site uses PostHog, xaiku can also send each view and conversion to the site's own PostHog, so the user can follow each version's visitors to sign-up or revenue there. Offer it when you see PostHog in the site's code or the user mentions it. Turn it on only if the user wants it.
+
+- Pass `integrations: ["posthog"]` to `xaiku_get_sdk_snippet`. It needs `@xaiku/react` 1.4.0, `@xaiku/nextjs` 1.4.0 or `@xaiku/browser` 1.2.0, or newer. It is refused for `node`, which records nothing.
+- Give the code in `integrations.posthog` only when PostHog was installed from npm (the posthog-js package). PostHog's script snippet needs nothing more. If you cannot tell, include it with its comment.
+- PostHog then gets `xaiku_variant_shown` and `xaiku_conversion`, each with the version's name in `variant`, for example `#2 (9f3a1c)`. Later PostHog events on the same site carry it too, in `xaiku_<experimentId>`.
+- Nothing is sent while PostHog capturing is off for the visitor, or in test mode. In test mode the browser console shows what would have been sent, so a test visit never appears in PostHog. Do not treat that as a broken install.
+- The winner still comes from xaiku (see `reading-results`).
+
 ## Tools
 
 - `xaiku_get_integration(orgId, experimentId)` — returns current integration status and the public key.
 - `xaiku_create_public_key(orgId)` — creates the workspace public key when there is none and returns `{ publicKey, created }`. In a team workspace only admins can create it; anyone else gets `Only admins can create or change keys.` When a key already exists it returns that key unchanged, so it is safe to call again.
-- `xaiku_get_sdk_snippet(orgId, experimentId, framework)` — returns `{ install, provider, usage, records }` for `react` | `nextjs` | `browser` | `node`, pre-substituted with the experiment's pkey and field list. `records` has the code for a `view`, a `conversion` and a `click`. A `null` view means the SDK records it by itself; `records` is `null` for `node`. For `browser`, `usage` already contains the view call, so do not add it twice. **This is the only source of truth for SDK code in the plugin**, with one addition: how the Next.js proxy returns its response (see "Next.js proxy"). Do not invent or hand-write SDK snippets.
+- `xaiku_get_sdk_snippet(orgId, experimentId, framework, integrations?)` — returns `{ install, provider, usage, records }` for `react` | `nextjs` | `browser` | `node`, pre-substituted with the experiment's pkey and field list. `records` has the code for a `view`, a `conversion` and a `click`. A `null` view means the SDK records it by itself; `records` is `null` for `node`. For `browser`, `usage` already contains the view call, so do not add it twice. With `integrations: ["posthog"]` the code also sends results to PostHog, and the result has `integrations.posthog`, the extra setup code (see "Sending results to PostHog"). **This is the only source of truth for SDK code in the plugin**, with one addition: how the Next.js proxy returns its response (see "Next.js proxy"). Do not invent or hand-write SDK snippets.
 - `xaiku_check_connection(orgId, experimentId)` — `views` counts every view with a version the experiment has had, and `connected` is true once there is one, even from an earlier install. So `connected` alone never proves a new install works. `traffic.state` `paused` means visitors to a live test see the original copy until `traffic.resumesAt`: never call that test healthy. Test mode still works. It only reads; it changes nothing.
 - `xaiku_update_integration(orgId, experimentId, integration, confirmLive?)` — `integration` is an object with `method` and `status`. Pass both, except on a live experiment (see Flow step 4 (already live)). Moving a live experiment to `testing` or `pending`, or switching its method, needs `confirmLive: true`.
 - `xaiku_go_live(orgId, experimentId)` — flips integration to `live`.
@@ -84,7 +94,7 @@ This works for `NextResponse.next()`, `rewrite()` and `redirect()`. Nothing else
 ## Flow
 
 1. Ask which framework: `react`, `nextjs`, `browser`, or `node`.
-2. Call `xaiku_create_public_key`, so the snippet carries a real key instead of the `your-public-key` placeholder. Then call `xaiku_get_sdk_snippet` for that framework. If the key is refused with `Only admins can create or change keys.`, stop and ask the user to have a workspace admin create it. Show the returned strings to the user — `install` first, then `provider` (React/Next only), then `usage`. `records` comes in step 3.
+2. Call `xaiku_create_public_key`, so the snippet carries a real key instead of the `your-public-key` placeholder. Then call `xaiku_get_sdk_snippet` for that framework, with `integrations` if the user wants results in PostHog too. If the key is refused with `Only admins can create or change keys.`, stop and ask the user to have a workspace admin create it. Show the returned strings to the user — `install` first, then `provider` (React/Next only), then `usage`. `records` comes in step 3.
    - On Next.js only: tell the user, in one line, that the SDK sets the `xaiku_variants` cookie to keep each visitor on the version they saw. If their site has a cookie notice or consent banner, suggest they list it there (see "Cookies the SDK sets"). Do not decide for them whether it needs consent.
    - On Next.js only: place the `xaikuMiddleware` call as "Next.js proxy" shows, so its response is not lost.
 3. Ask where a **win** happens, in plain words: a click on this same page, or a later page (for example a sign-up confirmation) in the same browser.
@@ -113,7 +123,7 @@ Use this when you cannot open or edit the site's code (a chat app), or the user 
 6. Write one message the user can forward, in this order:
    - What the test is, in one sentence.
    - The install line.
-   - The provider and usage strings, exactly as returned.
+   - The provider and usage strings, exactly as returned. If the user wants results in PostHog too, also the code in `integrations.posthog`.
    - What counts as a win, in the user's words, and the call that records it (`records.conversion`). For a win on a later page, say the SDK must be set up there too.
    - On Next.js, the one line about the `xaiku_variants` cookie (from Flow step 2 (cookie)), and the code from "Next.js proxy": both forms, if you do not know whether the site already has a proxy.
    - One controlled test visit, with the test-mode steps (from Flow step 6 (controlled test visit)).
