@@ -236,6 +236,33 @@ describe('PostHog integration, with the real posthog-js', () => {
     expect(names()).toEqual(['xaiku_variant_shown', 'xaiku_conversion'])
   })
 
+  it('never sends what happened between declining and accepting', async () => {
+    start({ opt_out_capturing_by_default: true })
+    const { trackView, trackConversion } = await makeTracked()
+    trackView({ experimentId: 'e1' })
+    posthog.opt_out_capturing()
+    trackConversion({ experimentId: 'e1', value: 1 })
+
+    posthog.opt_in_capturing()
+    trackConversion({ experimentId: 'e1', value: 2 })
+    jest.advanceTimersByTime(5_000)
+
+    expect(events().map(({ event, properties }) => [event, properties.value])).toEqual([
+      ['xaiku_variant_shown', undefined],
+      ['xaiku_conversion', 2],
+    ])
+  })
+
+  it('keeps sending after a decline when PostHog itself goes on without cookies', async () => {
+    start({ cookieless_mode: 'on_reject' })
+    const { trackConversion } = await makeTracked()
+    posthog.opt_out_capturing()
+
+    trackConversion({ experimentId: 'e1' })
+
+    expect(names()).toEqual(['xaiku_conversion'])
+  })
+
   it('gives a late event the time and page it happened on', async () => {
     window.history.replaceState(null, '', '/landing?email=a@b.c')
     const { trackView, trackConversion } = await makeTracked()

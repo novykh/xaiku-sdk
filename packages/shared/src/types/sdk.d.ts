@@ -9,6 +9,7 @@ export interface PostHogClient {
   capture: (name: any, properties?: any) => any
   is_capturing?: () => boolean
   has_opted_out_capturing?: () => boolean
+  get_explicit_consent_status?: () => string
 }
 
 export interface Integrations {

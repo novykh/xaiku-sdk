@@ -88,6 +88,8 @@ The property stays after the experiment ends. Limit your charts to the dates of 
 
 Nothing goes to PostHog while capturing is off for the visitor. Views and conversions wait in the page's memory, at most 50. If the visitor accepts before leaving or reloading the page, they are sent with the time they happened. If not, they are lost.
 
+What a visitor does after declining is never sent, even if they accept later on the same page. This needs posthog-js 1.261.4 or newer. Do not call `posthog.opt_out_capturing()` for visitors who have not answered yet, because PostHog treats that as declining. Use `opt_out_capturing_by_default: true` for them.
+
 This follows PostHog's own opt-in and opt-out. If your cookie banner starts PostHog only after the visitor accepts, that works too.
 
 With `cookieless_mode: 'on_reject'`, PostHog also collects from visitors who decline, without cookies, so it gets these events too. When a visitor changes their answer, PostHog gives them a new id. Their earlier view then does not connect to what they do next.

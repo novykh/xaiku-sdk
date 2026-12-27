@@ -31,18 +31,30 @@ const currentPage = () => ({
   path: window.location.pathname,
 })
 
+const findPostHog = setting => (setting === true ? window.posthog : setting)
+
 const tools = {
   posthog: {
     title: 'PostHog',
     // PostHog drops what it is given before it has started, or while the visitor has not agreed
     makeGetClient: setting => () => {
-      const client = setting === true ? window.posthog : setting
+      const client = findPostHog(setting)
       if (!client?.__loaded) return null
       // is_capturing came with posthog-js 1.260.0
       const capturing = client.is_capturing
         ? client.is_capturing()
         : !client.has_opted_out_capturing?.()
       return capturing ? client : null
+    },
+    // Unlike a visitor who has not answered yet, one who declined agrees only to what comes later
+    // In cookieless mode PostHog keeps capturing after that, and so do we
+    hasDeclined: setting => {
+      const client = findPostHog(setting)
+      return (
+        !!client?.__loaded &&
+        client.get_explicit_consent_status?.() === 'denied' &&
+        !client.is_capturing()
+      )
     },
     send: (posthog, { name, properties, late, leftPage }) => {
       // PostHog adds a registered property to every later event of this visitor
@@ -147,7 +159,10 @@ export default sdk => {
   const settings = sdk.options.integrations ?? {}
   const queues = Object.keys(tools)
     .filter(key => settings[key])
-    .map(key => makeTool(sdk, tools[key], settings[key]))
+    .map(key => {
+      const add = makeTool(sdk, tools[key], settings[key])
+      return event => !tools[key].hasDeclined?.(settings[key]) && add(event)
+    })
 
   return (eventName, metric = {}) => {
     if (!queues.length) return
