@@ -39,7 +39,9 @@ codex mcp login xaiku
 
 ## ChatGPT
 
-xaiku is being submitted to ChatGPT's plugin directory. `xaiku-chatgpt.zip` on the same release is the package being reviewed.
+In the ChatGPT desktop app, click your name, then Settings, Plugins, Add, Add a marketplace. Enter `novykh/xaiku-sdk` as the source and press Add marketplace. Then press + next to xaiku and sign in.
+
+[xaiku.com/integrations/chatgpt](https://xaiku.com/integrations/chatgpt) has every step.
 
 ## Building the packages
 
@@ -48,10 +50,9 @@ xaiku is being submitted to ChatGPT's plugin directory. `xaiku-chatgpt.zip` on t
 ## What the plugin runs and sends
 
 - **One connection:** `https://mcp.xaiku.com`, xaiku's own server. You sign in with your xaiku account (OAuth). Your assistant sends it what you ask xaiku to do, such as the copy to test or the numbers you want to add, and gets back versions, forecasts and results from your own workspace.
-- **One startup hook (Claude Code only):** `hooks/session-start.sh` reads the starting guide from the plugin folder and adds it to the session. It runs locally and sends nothing.
 - **Guides:** plain text in `skills/`. They run nothing.
 
-Nothing else is fetched or sent. See [xaiku's privacy policy](https://xaiku.com/privacy-policy).
+The plugin has no hooks, so nothing runs when a chat starts. Nothing else is fetched or sent. See [xaiku's privacy policy](https://xaiku.com/privacy-policy).
 
 ## AI reads
 

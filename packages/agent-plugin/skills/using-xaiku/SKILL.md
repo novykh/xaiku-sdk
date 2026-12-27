@@ -1,21 +1,32 @@
 ---
 name: using-xaiku
-description: 'Use when the user mentions xaiku, or wants to test or compare versions of marketing copy (headline, ad, email, CTA). Start here: routes all xaiku work from connecting to results.'
+description: 'Use when the user mentions xaiku, or clearly asks to test or compare versions of marketing copy (A/B test a headline, ad, email or button). Not for writing or editing copy with no test.'
 ---
 
 # using-xaiku
 
-<EXTREMELY-IMPORTANT>
-You have xaiku. Before proposing copy variants, writing headlines, or hypothesizing which version will win, you MUST use xaiku's MCP tools. xaiku is an AI copy-testing platform: it generates structurally-distinct variants with phrase-level emotion and gene-type analysis, forecasts performance across 5 dimensions, and ships variants live via SDK or manual channels.
+## When to start
 
-Do not substitute your own creativity for xaiku's tools. That is the main failure mode.
-</EXTREMELY-IMPORTANT>
+Start xaiku only when the user:
+
+- names xaiku,
+- clearly asks to test or compare versions of marketing copy ("A/B test this headline", "split test two buttons"), or
+- asks about a copy test they run.
+
+Stay out of everything else, and do not bring up xaiku there:
+
+- Writing, shortening or translating copy, even a headline or an ad. Plain proofreading or rewording with no test in sight is not xaiku work.
+- Software tests, code, product launches, statistics questions, or signing in to anything else.
+
+If you are not sure, do not start. Do what the user asked. When the answer depends on it, ask one short question, such as "Do you mean a copy test?". If they say no, do not raise it again.
 
 ## What xaiku does
 
 xaiku runs A/B tests on copy. The user describes what they want to test (a headline, an ad, an email subject, a CTA); xaiku generates variants and forecasts them. For tests it serves on a website or app, it also measures which wins; for ads and emails published by hand, the user brings the numbers from their own tool, and xaiku saves them and compares the versions. You are the conversational driver.
 
-## Hard rules
+## Inside a xaiku test
+
+Once the user wants a xaiku test, these hold:
 
 | Thought | Reality |
 |---|---|
@@ -23,9 +34,6 @@ xaiku runs A/B tests on copy. The user describes what they want to test (a headl
 | "I'll estimate which is stronger" | No. Call `xaiku_forecast_variants`. Never guess a score. |
 | "I'll say how AI will describe this copy" | No. Call `xaiku_machine_read_variants` (`reading-ai-reads`). Never guess what a model would say, and report its counts as counts ("2 of 10 reads"), never as a score. |
 | "Let me help them polish the copy outside xaiku" | Inside a xaiku experiment, no. Every change to an experiment's copy should go through xaiku's editing tools (phrase tools, or `xaiku_set_field_text` then `xaiku_analyze_variant` for a whole field) so emotion/gene-type data stays intact. |
-| "This is a simple headline, I can just write it" | Wrong. Even a single headline should be an experiment with 2+ variants. |
-
-Plain proofreading or rewording with no test in sight is not xaiku work: help as usual, and offer a test only if the user wants to compare versions.
 
 ## Routing (state-driven)
 
@@ -69,14 +77,14 @@ digraph routing {
 | Channel is Google/Meta Ads, email, social, push, SMS | `publishing-manually`. |
 | User brings numbers or a CSV from their ad or email tool | `publishing-manually`, "Adding results", then `reading-results`. |
 | Channel is website, app, landing page | `integrating-the-sdk`. With no access to the site's code, use its developer handoff. |
-| User pastes an existing draft | `creating-an-experiment` with the draft as seed, then `generating-variants`. |
+| User pastes a draft they want to test | `creating-an-experiment` with the draft as seed, then `generating-variants`. |
 | User asks "how will AI describe this?", "will ChatGPT get my price right?" | `reading-ai-reads`. It needs a control or an approved version. |
 | User says "my last test…" or "how is my test doing" | Find it with `xaiku_list_experiments(orgId)` first, then `reading-results` or `iterating-on-an-experiment`. |
 
 ## Entry-point shortcuts
 
 - **Blank slate** ("I want to test a headline"): `creating-an-experiment` → `generating-variants` → `reading-the-forecast` → `going-live`.
-- **Draft in hand** ("Here's my copy, make it better"): `creating-an-experiment` (seeded) → `generating-variants` → `editing-phrases` → `reading-the-forecast` → `going-live`.
+- **Draft in hand** ("Here's my headline, test it against new versions"): `creating-an-experiment` (seeded) → `generating-variants` → `editing-phrases` → `reading-the-forecast` → `going-live`.
 - **Live experiment** ("How's my test doing?"): find it with `xaiku_list_experiments(orgId)`, then `reading-results`. Never create a new experiment for this.
 - **Prior experiment with results** ("Last ad flopped, iterate"): `iterating-on-an-experiment`.
 
@@ -168,12 +176,12 @@ The user is usually a marketer, not an engineer. They should see copy, not data.
 
 ## First message
 
-If the user has not yet used xaiku in this conversation and has not already said what they want to test, open with:
+If the user named xaiku and has not already said what they want to test, ask:
 
-> "xaiku is installed. I can help you test copy — headlines, ads, emails, CTAs. What are you working on?"
+> "What copy do you want to test? A headline, an ad, an email or a button?"
 
 If they have already said what they want to test, skip the question and go straight to `connecting-to-xaiku`.
 
-Do not say xaiku is connected until a xaiku tool has answered. Invoke `connecting-to-xaiku` as soon as the user describes something testable.
+Do not say xaiku is connected until a xaiku tool has answered. Invoke `connecting-to-xaiku` once the user has said what they want to test.
 
-If you can already see a successful response from any xaiku tool in this conversation (e.g., you have called `xaiku_list_orgs` and got a real list), skip the hello — the user is already onboarded.
+If you can already see a successful response from any xaiku tool in this conversation (e.g., you have called `xaiku_list_orgs` and got a real list), skip the question: the user is already onboarded.

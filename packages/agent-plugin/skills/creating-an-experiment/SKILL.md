@@ -1,6 +1,6 @@
 ---
 name: creating-an-experiment
-description: Use when the user describes something to test (headline, ad, email subject, CTA, landing page section). Extracts the template structure from the conversation and creates the experiment.
+description: 'Use when the user clearly asks to test or compare versions of marketing copy (headline, ad, email subject, CTA) and has no xaiku experiment for it yet. Not for writing copy with no test.'
 ---
 
 # creating-an-experiment

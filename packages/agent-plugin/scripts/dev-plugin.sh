@@ -19,7 +19,7 @@ OUT="$(cd "$PLUGIN_ROOT/../.." && pwd)/.dev/xaiku-plugin"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
-cp -R "$PLUGIN_ROOT/.claude-plugin" "$PLUGIN_ROOT/skills" "$PLUGIN_ROOT/hooks" "$OUT/"
+cp -R "$PLUGIN_ROOT/.claude-plugin" "$PLUGIN_ROOT/skills" "$OUT/"
 
 cat > "$OUT/.mcp.json" <<JSON
 {

@@ -13,6 +13,12 @@ describe('plugin manifests', () => {
     expect(parsed.description).toBeTruthy()
   })
 
+  test('nothing runs when a chat starts: the plugin has no hooks', () => {
+    const raw = fs.readFileSync(path.join(PKG_ROOT, '.claude-plugin', 'plugin.json'), 'utf8')
+    expect(JSON.parse(raw)).not.toHaveProperty('hooks')
+    expect(fs.existsSync(path.join(PKG_ROOT, 'hooks'))).toBe(false)
+  })
+
   test('root marketplace.json points at this package', () => {
     const raw = fs.readFileSync(path.join(REPO_ROOT, '.claude-plugin', 'marketplace.json'), 'utf8')
     const parsed = JSON.parse(raw)

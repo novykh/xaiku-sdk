@@ -16,7 +16,7 @@ run_prompt() {
   local name
   name="$(basename "$prompt_file" .txt)"
   local expected
-  expected="$(head -n1 "$prompt_file" | sed -E 's/^#\s*expect:\s*//')"
+  expected="$(head -n1 "$prompt_file" | sed -E 's/^#[[:space:]]*expect:[[:space:]]*//')"
   local body
   body="$(tail -n +2 "$prompt_file")"
 
@@ -24,7 +24,17 @@ run_prompt() {
   local transcript
   transcript="$(echo "$body" | claude --print 2>/dev/null || true)"
 
-  if echo "$transcript" | grep -q "$expected"; then
+  if [[ -z "$transcript" ]]; then
+    echo "  ✗ FAIL — no answer"
+    FAILED=1
+  elif [[ "$expected" == "none" ]]; then
+    if echo "$transcript" | grep -qi "xaiku"; then
+      echo "  ✗ FAIL — xaiku came up"
+      FAILED=1
+    else
+      echo "  ✓ PASS"
+    fi
+  elif echo "$transcript" | grep -q "$expected"; then
     echo "  ✓ PASS"
   else
     echo "  ✗ FAIL — skill '$expected' not invoked"

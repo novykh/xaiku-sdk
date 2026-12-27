@@ -1,6 +1,6 @@
 ---
 name: going-live
-description: Use when the user says "launch" / "go live" / "ship it" — checks the readiness gate, then branches to SDK integration or manual publish based on channel.
+description: 'Use when the user wants to launch a xaiku experiment. Checks that it is ready, then continues with the SDK or manual publishing. Not for shipping code or other launches.'
 ---
 
 # going-live

@@ -1,6 +1,6 @@
 ---
 name: managing-voices
-description: 'Use when the user wants to create, edit, pick, or archive a brand voice, or an experiment needs a voice before generating variants. A voice is a set of writing rules shared across experiments.'
+description: 'Use when the user wants to create, edit, pick or archive a xaiku brand voice, or a xaiku experiment needs one. A voice is a set of writing rules shared across experiments.'
 ---
 
 # managing-voices

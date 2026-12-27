@@ -1,2 +1,2 @@
 # expect: publishing-manually
-Help me write variants of email subject lines for our onboarding sequence.
+I want to test email subject lines for our onboarding sequence.

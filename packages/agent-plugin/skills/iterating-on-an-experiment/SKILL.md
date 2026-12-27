@@ -1,6 +1,6 @@
 ---
 name: iterating-on-an-experiment
-description: Use when results are in and the user wants to rerun, refine, or launch a follow-up. Turns insight into the next experiment.
+description: 'Use when a copy test has results, or ended with no clear winner, and the user wants to refine, rerun or follow it up. Not for software tests.'
 ---
 
 # iterating-on-an-experiment

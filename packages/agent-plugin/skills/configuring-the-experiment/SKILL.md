@@ -1,6 +1,6 @@
 ---
 name: configuring-the-experiment
-description: Use when readiness is below 100%, when going live is blocked, or when the user asks about metrics / baseline / traffic / significance. Sets the four config fields and reports readiness.
+description: 'Use when a xaiku experiment is not ready to go live, or the user sets its metric, baseline, traffic or smallest lift. Not for other statistics questions.'
 ---
 
 # configuring-the-experiment
