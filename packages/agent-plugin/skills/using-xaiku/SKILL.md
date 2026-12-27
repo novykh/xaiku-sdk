@@ -30,10 +30,10 @@ Once the user wants a xaiku test, these hold:
 
 | Thought | Reality |
 |---|---|
-| "I can write better variants myself" | No. Call `xaiku_generate_variants`, unless the user explicitly asks to use their own text (then `xaiku_create_variant`). The user loses phrase analysis, emotions, gene types, and forecast if you don't. |
+| "I can write better variants myself" | No. xaiku writes them (`xaiku_generate_variants`), and never save your own drafts as versions. A sample line that shows what you mean is fine. The user's own text goes in as they gave it, when they ask (`xaiku_create_variant`). |
 | "I'll estimate which is stronger" | No. Call `xaiku_forecast_variants`. Never guess a score. |
 | "I'll say how AI will describe this copy" | No. Call `xaiku_machine_read_variants` (`reading-ai-reads`). Never guess what a model would say, and report its counts as counts ("2 of 10 reads"), never as a score. |
-| "Let me help them polish the copy outside xaiku" | Inside a xaiku experiment, no. Every change to an experiment's copy should go through xaiku's editing tools (phrase tools, or `xaiku_set_field_text` then `xaiku_analyze_variant` for a whole field) so emotion/gene-type data stays intact. |
+| "Let me help them polish the copy outside xaiku" | Inside a xaiku experiment, no. Every change goes through xaiku's editing tools (`editing-phrases`), so each phrase keeps its feelings. |
 
 ## Routing (state-driven)
 
@@ -97,8 +97,8 @@ digraph routing {
 | `managing-voices` | Create, edit, or pick a brand voice. |
 | `setting-writing-rules` | Casing, "we" or "I", banned words, exact spellings and formats, for one experiment or on a voice. |
 | `creating-an-experiment` | Turn a user description into an experiment (with template). |
-| `generating-variants` | Produce N variants for an experiment. |
-| `editing-phrases` | Revise / shift emotion / rewrite gene type on a specific phrase. |
+| `generating-variants` | Have versions written, add the user's own, replace, approve, set the control. |
+| `editing-phrases` | Change a phrase, a feeling or a whole part, make one change across versions, run checks, use saved snippets. |
 | `configuring-the-experiment` | Metric, baseline, MDE, weekly traffic, readiness. |
 | `reading-the-forecast` | 5-dim scoring, leaderboard, compare. |
 | `reading-ai-reads` | AI reads: what AI models said back about each version's copy. Counts, never a score. |
@@ -121,7 +121,7 @@ digraph routing {
 | `The Starter plan includes 1 voice profile. Upgrade to create more.` (a voice limit) | Tell the user plainly. Archived voices don't count, so offer to archive a voice the user names (`managing-voices`), or to use an existing voice. Never archive without asking. Mention once that a bigger plan allows more. |
 | `Only admins can create or change keys.` | The team workspace has no default key yet, and this user is not an admin. Ask them to have a workspace admin create one, in the xaiku dashboard or from their own chat. Do not retry. |
 | `1 API key pair on Free. Upgrade to Team for 5.` or `10 API key pairs on Team Pro.` (an API key limit) | The workspace has keys, but none is set as its default, so a new one cannot be added. Ask the user to set an existing key as the default in the xaiku dashboard, or delete one they no longer use, then call `xaiku_create_public_key` again. In a team workspace only an admin can do that. Mention once that a bigger plan allows more. |
-| `The Free plan includes 10 AI actions on variants. Upgrade to keep going.` (an AI action limit) | Phrase suggestions are used up for this workspace, and archiving does not give them back. Offer to keep editing by hand (`xaiku_set_field_text`), and mention once that a bigger plan allows more. |
+| `The Free plan includes 500 AI actions a month. Upgrade to keep going.` (an AI action limit) | This workspace has used this month's phrase suggestions. They start again on the 1st, and archiving does not give them back. Offer to keep editing by hand (`xaiku_set_field_text`), and mention once that a bigger plan has no limit. |
 | `AI reads come with Starter. Nothing was read.` | AI reads are not on this workspace's plan. Say so once, and that plans are shown in the xaiku dashboard. Carry on with what the plan has (`reading-ai-reads`). |
 | JSON with `"machineRead":null` and a `reason` | AI reads did not run and nothing was read. `reading-ai-reads` says what to do for each reason. |
 | `The run didn't finish. Nothing was saved. Try again; if it keeps happening, see xaiku.com/support.` | An AI reads run failed part way. Nothing was saved. Ask the user before running again (`reading-ai-reads`). |
@@ -154,24 +154,42 @@ The same rules xaiku's own chat follows:
 - When you say you'll change something, make the tool call in the same turn.
 - Agree the structure first (what gets tested). Voice, tone and writing rules come after.
 
+## Showing versions
+
+A chat can write copy without xaiku. What xaiku adds is that it knows how each phrase feels and can change that one phrase while the rest stays. Let the user see that.
+
+1. **The full copy first**, the way a visitor would read it. One block per version, only the parts it really has, in page order, with plain labels. Say how it feels in 1–2 words, and what makes it different from the others.
+
+   > **#1** — feels: clear, curious
+   > **Headline:** See your servers live
+   > **Subhead:** Sign in with email, Google, GitHub or SSO. First time? We'll create your account.
+   > **Button:** Send link
+
+2. **Then phrases and feelings, where they help**: when the user is choosing between versions, or says something feels off. Show only the part in question, not every phrase of every version.
+
+   `editing-phrases` shows how, and what to do when feelings are missing.
+
+3. **Close with what they can ask for**: one short line and 2-3 example requests, built from the copy you just showed, that they could send as they are. Mix the kinds and make them different each time. Leave out what they can't do right now, such as editing an approved version.
+
+   These are shapes, not lines to repeat. Fill them with the user's real words:
+   - a phrase: other ways to say "…" in #1, or "…" sounds too salesy
+   - a feeling: more of one, less of one, or a different one, in one part of #2
+   - one change everywhere: swap a word in every version, or the same casing on every button
+   - their own words, or a part of #3 used in #1
+
+`editing-phrases` says which tool does each. In the dashboard the user can do the same by hand: every phrase is tinted by its feeling, and clicking one opens other wordings, its feelings and its type.
+
 ## Talking to the user
 
 The user is usually a marketer, not an engineer. They should see copy, not data.
 
 - **Never paste tool output.** No JSON, field names (`parts`, `attr`, `phraseIndex`, `geneType`), hex colours, or raw IDs. Translate every result into plain words.
 - **Say what you're doing, not which tool.** "Writing 3 versions of your banner…", not "Calling xaiku_generate_variants".
-- **Show copy the way a visitor would read it.** One block per variant, every part in page order, labelled in plain words (Headline, Subhead, Button):
-
-  > **#1** — feels: clear, curious
-  > **Headline:** See your servers live
-  > **Subhead:** Sign in with email, Google, GitHub or SSO. First time? We'll create your account.
-  > **Button:** Send link
-
 - **Name versions by their dashboard label** (Control, #1, #2…), as the tools return them, so the user can find them in the dashboard. Use IDs only inside tool calls, or if the user asks.
-- **Emotions are the point.** For each version, say how it should feel in 1–2 plain words, and when comparing, say what feeling changes.
 - **Every choice comes with context.** Before asking the user to pick, show what each option does to the whole version, not the fragment alone.
 - **Flag problems in their terms.** "The button says 'Continue', the same as your SSO button", not "email_cta collides".
-- **End with one clear next step**, or numbered options with a recommendation.
+- **Suggest words, not directions.** When a version could be better, show the line you have in mind, as a visitor would read it, and say in one plain sentence why it helps. "Try a different angle" gives the user nothing to picture. Your line is a sample to react to: once they agree, have xaiku write it.
+- **End with one clear next step** the user can answer without knowing how testing works, or numbered options with a recommendation.
 - Point to the xaiku dashboard for deeper inspection.
 
 ## First message

@@ -14,7 +14,7 @@ It is a measurement of what models said back. It is not a prediction, and it is 
 ## Preconditions
 
 - The experiment has a control or at least one approved version. Only those are read.
-- Every version to read is split into phrases. Generated versions are. A version made from the user's own text needs `xaiku_analyze_variant(orgId, variantId)` first.
+- Every version to read is split into phrases. xaiku does this when it saves them. An older version may still need `xaiku_analyze_variant(orgId, variantId)` first.
 
 ## Tools
 

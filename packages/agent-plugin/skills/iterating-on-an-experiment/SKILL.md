@@ -22,7 +22,7 @@ description: 'Use when a copy test has results, or ended with no clear winner, a
 
 1. If the user means an earlier test and you do not know its id, call `xaiku_list_experiments(orgId)`. If several, ask which by name.
 2. Summarize what we learned in one line (pull from `xaiku_get_analytics` + `xaiku_forecast_variants` if still available). If the test was published by hand and has no `addedResults`, ask for its numbers first (`publishing-manually`, "Adding results").
-3. Ask the user what angle they want to explore next. Offer 2-3 concrete options.
+3. Offer 2-3 ideas for the next test. For each, show a sample line and say in plain words what the user would find out. Recommend one, then ask which they want to try.
 4. Hand off to `creating-an-experiment` with seed context, or `generating-variants` if they want more variants on the existing experiment.
 
 ## Red flags

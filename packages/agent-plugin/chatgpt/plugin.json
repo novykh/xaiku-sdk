@@ -35,8 +35,8 @@
             {
               "description": "Compare two email subject lines the user wrote.",
               "prompt": "Can you use xaiku to compare two subject lines? \"Your cart misses you\" and \"Still thinking it over?\"",
-              "tools_triggered": "xaiku_list_orgs, xaiku_create_experiment, xaiku_create_variant, xaiku_analyze_variant",
-              "expected_behavior": "Picks the workspace, creates an email subject test with both lines as versions exactly as written, analyses each so phrase tools work, and offers to forecast once they are approved. Writes no versions of its own."
+              "tools_triggered": "xaiku_list_orgs, xaiku_create_experiment, xaiku_create_variant",
+              "expected_behavior": "Picks the workspace, creates an email subject test with both lines as versions exactly as written, and offers to forecast once they are approved. Writes no versions of its own."
             },
             {
               "description": "Generate ad headline versions with a baseline.",

@@ -1,6 +1,6 @@
 ---
 name: generating-variants
-description: 'Use when the user wants versions written for an existing xaiku experiment, the first batch or more. Produces structurally distinct copy with phrase-level analysis.'
+description: 'Use when the user wants versions written, added, replaced or approved in an existing xaiku experiment, the first batch or more.'
 ---
 
 # generating-variants
@@ -12,8 +12,10 @@ description: 'Use when the user wants versions written for an existing xaiku exp
 
 ## Tools
 
-- `xaiku_generate_variants(orgId, experimentId, count, force?)` — generates `count` new variants, up to 10 per call. After the first batch, a call without `force: true` is skipped and changes nothing; pass `force: true` whenever versions were generated before. Each variant carries one entry in `variant.parts`, keyed by part id, for every editable template part — each with its own phrase breakdown carrying emotions and gene types.
-- `xaiku_create_variant(orgId, experimentId, fields, control?, normalize)` — adds a variant from the user's own text, only when they explicitly ask. Usually this is their current live copy as the control. Ask whether to clean up spacing and punctuation; pass `normalize: true` unless they decline. Their text is saved as typed; writing rules are not applied to it. `control: true` is refused while the experiment has a control that is not archived. Then call `xaiku_analyze_variant(orgId, variantId)` so phrase editing works on it.
+- `xaiku_generate_variants(orgId, experimentId, count, force?, direction?)` — generates `count` new variants, up to 10 per call. After the first batch, a call without `force: true` is skipped and changes nothing; pass `force: true` whenever versions were generated before. Each part comes back split into phrases, with their emotions and gene types.
+  `direction` is what the user wants from this batch only, up to 1000 characters, such as "one version for each kind of customer" or "shorter, and try a question". It is used once and not saved, so it goes here and never in `notes`. Writing rules win over it. What should hold for every batch is a writing rule (`setting-writing-rules`) or a fact for `notes`.
+- `xaiku_regenerate_variants(orgId, experimentId, variantIds, direction?, confirmLive?)` — archives the versions you name, up to 10, and writes as many new ones in their place, following today's writing rules. Approved versions and the control are kept. Name the versions and ask first: the new ones don't keep edits made to the old ones, which can be unarchived. A version approved or edited in the meantime is kept and comes back in `skippedIds`: tell the user which. If fewer versions came back than asked for, nothing is saved or archived: try once more.
+- `xaiku_create_variant(orgId, experimentId, fields, control?, normalize)` — adds a variant from the user's own text, only when they explicitly ask. Usually this is their current live copy as the control. Ask whether to clean up spacing and punctuation; pass `normalize: true` unless they decline. Their text is saved as typed; writing rules are not applied to it. `control: true` is refused while the experiment has a control that is not archived. xaiku finds the phrases and feelings and saves everything in one step. If that fails nothing is saved: say so and try once more.
 - `xaiku_update_experiment(orgId, id, patch)` — `patch.variants` sets how many variants the experiment holds (1-32).
 
 ## Approving, control and archive
@@ -29,16 +31,29 @@ An approved version is read-only. To change its text, offer to unapprove it, edi
 
 ## Flow
 
-1. Ask the user how many variants they want and suggest 3. Generate only once they have stated a number. Save it with `xaiku_update_experiment` (`variants`) before generating.
-2. If this is the first generation and no control exists, explain what a control is in one line ("the version you compare against"). Offer to add their current live copy as the control (`xaiku_create_variant` with `control: true`), or to mark one generated version as control, or to continue without one.
-3. Call `xaiku_generate_variants`. If it is refused because the experiment is already at its variant count, tell the user in plain words, ask whether to raise the number, then call `xaiku_update_experiment` and retry.
-4. Show every version in full, as a visitor would read it (see "Talking to the user" in `using-xaiku`): all parts in page order, labelled in plain words, with how it feels in 1–2 words. Then add one line per version on what makes it different from the others.
-5. Check the copy against what the user told you (tone, casing, "we" vs "I", parts that must stay fixed) and the writing rules, and flag mismatches in plain words before moving on.
-   - **Every version breaks the same rule** ("I" instead of "we", a price format): fix the rule (`setting-writing-rules`), then offer either (a) archive those versions with `xaiku_archive_variant` and generate again, or (b) rewrite each affected field with `xaiku_set_field_text` and re-analyse with `xaiku_analyze_variant`. Never fix a whole-version problem phrase by phrase.
+1. Check that `notes` says what is offered, to whom, and what may be claimed. If that is missing and the user has not said it, ask one plain question, such as *"What should people know about it before they click?"* Add the answer to `notes` (`xaiku_update_experiment`), keeping what is there. If they would rather skip it, go on.
+2. Ask the user how many variants they want and suggest 3. Generate only once they have stated a number. Save it with `xaiku_update_experiment` (`variants`) before generating.
+3. If this is the first generation and no control exists, explain what a control is in one line ("the version you compare against"). Offer to add their current live copy as the control (`xaiku_create_variant` with `control: true`), or to mark one generated version as control, or to continue without one.
+4. Call `xaiku_generate_variants`, with `direction` if they asked for something special this time. If it is refused because the experiment is already at its variant count, tell the user in plain words, ask whether to raise the number, then call `xaiku_update_experiment` and retry. If xaiku can't be reached, say so and offer to try again; don't write stand-in versions.
+5. Show them ("Show the versions" below).
+6. Check the copy against what the user told you (tone, casing, "we" vs "I", parts that must stay fixed) and the writing rules, and flag mismatches in plain words before moving on.
+   - **Every version breaks the same rule** ("I" instead of "we", a price format): fix the rule (`setting-writing-rules`), then offer to have the versions written again (`xaiku_regenerate_variants`). For casing, punctuation, replace rules and names, `apply_writing_rules` changes them in place (`editing-phrases`, "Changing many versions at once"). Never fix a whole-version problem phrase by phrase.
    - **A banned word is left in one version**: xaiku rewrites such a text only once. Offer other wording for that phrase (`editing-phrases`).
-   - `xaiku_generate_variants` only adds versions; it never replaces them, and after the first batch it needs `force: true`. Archive the old ones if the user wants fresh ones instead.
-6. If a tool returns a warning that a text is over a field's limit or has a forbidden word, the text is still saved. Tell the user and offer a shorter version or other wording.
-7. Offer next moves: "Change a line in one version? See which one is likely to win? Approve them and launch?"
+   - `xaiku_generate_variants` only adds versions. To swap old ones for fresh ones, use `xaiku_regenerate_variants`.
+7. If a tool returns a warning that a text is over a field's limit or has a forbidden word, the text is still saved. Tell the user and offer a shorter version or other wording.
+
+## Show the versions
+
+Do this for new versions and for text the user added. xaiku found how every phrase feels, and the user sees that only if you say it.
+
+1. **The full copy**, one block per version, only the parts it has, in page order. Say how it feels in 1-2 plain words, taken from the `emotions` xaiku returned, and what makes it different:
+
+   > **#1** — feels: clear, curious. Speaks to people coming back.
+   > **Headline:** See your servers live
+   > **Button:** Send link
+
+2. **What needs attention**, from steps 6 and 7. If two versions say nearly the same thing, offer to replace one.
+3. **What they can ask for**, always last: one line that any phrase or feeling can change while the rest stays, then 2-3 example requests they could send as they are. Build them from phrases and feelings in the copy above, and vary them each time: other ways to say one phrase, more or less of a feeling, one change in every version, their own words. One can be the next step, such as seeing which version is likely to win.
 
 ## Red flags
 
@@ -46,8 +61,9 @@ An approved version is read-only. To change its text, offer to unapprove it, edi
 |---|---|
 | "I'll generate 20 to be safe" | No — too many muddies the forecast. 3-5 is a healthy first batch. |
 | "I'll pick the number of variants myself" | No — ask, suggest 3, and wait for the user's number. |
-| "I'll write one variant myself and ask xaiku to make 4 more" | Only if the user explicitly asks for their own text. Add it with `xaiku_create_variant`, then offer `xaiku_analyze_variant` so it gets the same phrase analysis. Otherwise have xaiku generate. |
+| "I'll write one variant myself and ask xaiku to make 4 more" | No. Your drafts are not saved as versions. Put the idea in `direction` and let xaiku write it. |
+| "I'll add 'one per customer type' to `notes`" | No. It would shape every later batch and edit. Use `direction`. If `notes` still holds such a request from before, offer to take it out. |
 
 ## Next likely skill
 
-`editing-phrases` (if the user wants to refine one) or `reading-the-forecast` (if happy with the batch).
+When the user asks what they can change, dislikes something, or can't say what is wrong, open `editing-phrases` first, then answer: it has xaiku's tools for new wording and feelings. When they are happy with the versions, `reading-the-forecast`.

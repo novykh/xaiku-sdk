@@ -22,7 +22,7 @@ Before calling `xaiku_create_experiment`, you must extract a **template**. A tem
 | `role` | yes | what the part does: `badge`, `mainText`, `emphasisText`, `subText`, `icon`, `divider`, `image`, `cta`, `meta` |
 | `kind` | yes | how it renders: `text`, `icon`, `divider`, `image`, `cta` |
 | `editable` | yes | `true` if variants may rewrite it; `false` pins it as fixed context |
-| `maxLength` | no | character limit — positive integer |
+| `maxLength` | for buttons, and wherever "Character limits" has a number | character limit — positive integer |
 
 Only `editable: true` parts get rewritten during generation. Mark the surrounding
 fixed copy `editable: false` so the model can see it without changing it.
@@ -31,8 +31,24 @@ fixed copy `editable: false` so the model can see it without changing it.
 
 - Google Ads headline → `{ id: 'headline', role: 'mainText', kind: 'text', editable: true, maxLength: 30 }`
 - Facebook ad → `{ id: 'headline', role: 'mainText', kind: 'text', editable: true, maxLength: 27 }` and `{ id: 'post_text', role: 'subText', kind: 'text', editable: true, maxLength: 150 }`
-- Landing hero → `{ id: 'headline', role: 'mainText', kind: 'text', editable: true, maxLength: 60 }`, `{ id: 'subhead', role: 'subText', kind: 'text', editable: true, maxLength: 120 }`, `{ id: 'cta', role: 'cta', kind: 'cta', editable: true, maxLength: 20 }`
-- Email subject → `{ id: 'subject', role: 'mainText', kind: 'text', editable: true, maxLength: 60 }`
+- Landing hero with a 40-character headline and the button "Start free" → `{ id: 'headline', role: 'mainText', kind: 'text', editable: true, maxLength: 48 }`, `{ id: 'cta', role: 'cta', kind: 'cta', editable: true, maxLength: 20 }`
+- Email subject → `{ id: 'subject', role: 'mainText', kind: 'text', editable: true }`
+
+## Character limits
+
+| Where | Limit | Kind |
+|---|---|---|
+| Google search ad | headline 30, description 90, path 15 | Hard: longer text is not accepted. |
+| X post | 280 | Hard. |
+| LinkedIn single image ad | headline 70, intro 150 | Advice: longer may be cut off. Hard stop at 200 and 3000. |
+| Meta feed ad | headline 27, primary text 150 | Advice. |
+| Meta stories ad | headline 40, primary text 125 | Advice. |
+| SMS | 160, or 70 with an emoji | Advice: longer goes out as more than one message. |
+| Website or app text | the current text's length plus 20%, rounded up | Keeps the layout. With no current text, leave it without a limit. |
+| Button, on any channel | 20, or the current label's length plus 20%, rounded up, when that is more | Always set one. |
+| Email, push, anything else | none | Ask if they have a limit. Never invent one. |
+
+A user may go past advice, never past a hard limit. If the result of `xaiku_create_experiment` warns that a part has no limit, agree on one with the user and save it with `xaiku_update_experiment`. `patch.template` replaces the whole template, so send every part.
 
 ## Fields
 
@@ -43,7 +59,7 @@ fixed copy `editable: false` so the model can see it without changing it.
 | `name` | Required. The name shown in the dashboard. |
 | `template` | Required. The parts above. |
 | `channel` | One of `web`, `app`, `email`, `social`, `ads`, `sms`, `push`, `other`. |
-| `notes` | The brief the writer reads as context. Put the current copy here (it becomes the control later), the facts that may be claimed, and what must not be said. |
+| `notes` | The brief the writer reads as context. Put the current copy here (it becomes the control later), the facts that may be claimed, and what must not be said. Only what holds for the whole test: a request for one batch goes in `direction` (`generating-variants`). |
 | `intent` | The goal, for example "more sign-ups from first-time visitors". |
 | `tone` | How it should sound, in the user's words. |
 | `audience` | Who reads it. |
@@ -71,9 +87,9 @@ defaults to manual-primary with the SDK still one click away.
 
 1. If the user gave a page, URL, screenshot or pasted copy, read it with your own tools first. Build parts only from what is visible there, in page order. Never add a part that is not on the page (no invented button or badge). Put the current copy in `notes`.
 2. Ask **one short question at a time**, and only for what is still missing. Ask where it runs (the channel) first if you cannot tell. Do not ask about tone or voice until the structure is agreed.
-3. Infer parts and limits. Platform hints are strong (Google Ads headline = 30 characters).
-4. Propose the name and template in one message, with fixed parts marked as fixed: *"I'll create 'Summer sale Google Ads' with one part that gets rewritten, the headline (30 characters max). OK?"*
-5. On approval, call `xaiku_create_experiment`.
+3. Infer the parts, and set their limits from "Character limits".
+4. Propose the name and template in one message, with every limit and with fixed parts marked as fixed. Say whether a limit is the platform's rule or advice: *"I'll create 'Summer sale Google Ads' with one part that gets rewritten, the headline (30 characters, Google's limit). OK?"*
+5. On approval, call `xaiku_create_experiment`. Then give the user the link: `https://xaiku.com/dashboard/{slug}/experiments/{experimentId}`. `{slug}` is the workspace's `slug` from `xaiku_list_orgs` (`personal` for the personal workspace), not its id.
 6. If the user rejects the proposal, propose again with their correction applied. Don't only apologise, and don't ask which parts to keep.
 7. Hand off to `setting-writing-rules` (settles "we" or "I" and other rules, for this experiment or on a voice), then `generating-variants`.
 
@@ -82,7 +98,7 @@ defaults to manual-primary with the SDK still one click away.
 | Thought | Reality |
 |---|---|
 | "I'll create the experiment without asking" | No — confirm the template first. Wrong part structure means useless variants. |
-| "Character limits are optional" | For ads/social they're often required. Ask if unsure, err on the side of setting one. |
+| "I'll leave the limits out" | A long button breaks the page, and an ad that is too long is not accepted. Set them from "Character limits" and show them. |
 | "Parts should be detailed (e.g., 'opening_hook', 'value_prop', 'cta_urgency')" | No — stay platform-accurate. If Google Ads says "Headline," the part is `headline`. |
 | "I'll send a `fields` array like the old docs showed" | Rejected by the server. The template shape is `parts`, and every part needs `role`, `kind` and `editable`. |
 | "Everything should be `editable: true`" | Only if variants really should rewrite it. Fixed surrounding copy belongs in the template as `editable: false`. |
