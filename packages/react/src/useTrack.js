@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react'
-import { useSdk } from './provider'
+import { useRunWithSdk, useSdk } from './provider'
 
 const trackedViews = new Set()
 
@@ -31,30 +31,34 @@ export const useTrackView = ({ experimentId, variantId, partId }) => {
 }
 
 export const useTrackClick = ({ experimentId, variantId, partId }) => {
-  const sdk = useSdk()
+  const runWithSdk = useRunWithSdk()
 
   return useCallback(() => {
-    if (!sdk || !experimentId) return
+    if (!experimentId) return
 
-    sdk.track.events.trackClick({
-      experimentId,
-      variantId: variantId || sdk.getVariantId(experimentId),
-      partId,
-    })
-  }, [sdk, experimentId, variantId, partId])
+    runWithSdk(sdk =>
+      sdk.track.events.trackClick({
+        experimentId,
+        variantId: variantId || sdk.getVariantId(experimentId),
+        partId,
+      })
+    )
+  }, [runWithSdk, experimentId, variantId, partId])
 }
 
 export const useTrackConversion = ({ experimentId, variantId, partId, value }) => {
-  const sdk = useSdk()
+  const runWithSdk = useRunWithSdk()
 
   return useCallback(() => {
-    if (!sdk || !experimentId) return
+    if (!experimentId) return
 
-    sdk.track.events.trackConversion({
-      experimentId,
-      variantId: variantId || sdk.getVariantId(experimentId),
-      partId,
-      value,
-    })
-  }, [sdk, experimentId, variantId, partId, value])
+    runWithSdk(sdk =>
+      sdk.track.events.trackConversion({
+        experimentId,
+        variantId: variantId || sdk.getVariantId(experimentId),
+        partId,
+        value,
+      })
+    )
+  }, [runWithSdk, experimentId, variantId, partId, value])
 }

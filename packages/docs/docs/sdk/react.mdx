@@ -252,6 +252,22 @@ function CheckoutButton({ experimentId }) {
 
 **Returns:** `() => void` — a memoized callback to attach to event handlers.
 
+To count a sale when a thank-you page opens, call it in an effect. If the SDK has not started yet, the call waits for it:
+
+```jsx
+function ThankYou({ experimentId, total }) {
+  const trackConversion = useTrackConversion({ experimentId, value: total });
+
+  useEffect(() => {
+    trackConversion();
+  }, [trackConversion]);
+
+  return <h1>Thank you!</h1>;
+}
+```
+
+Every call sends one event, so render this page once `total` is known. In `@xaiku/react` and `@xaiku/nextjs` 1.5.1 and earlier, a call made before the SDK had started was lost.
+
 ## Contexts
 
 ### `XaikuContext`
