@@ -1,5 +1,11 @@
 # @xaiku/agent-plugin
 
+## 0.4.0
+
+### Minor Changes
+
+- 291d5c3: Your assistant can now set up sending results to your own PostHog, and knows why the numbers there can differ from xaiku's.
+
 ## 0.3.2
 
 ### Patch Changes
