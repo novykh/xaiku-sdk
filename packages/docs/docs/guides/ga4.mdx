@@ -7,7 +7,7 @@ sidebar_label: GA4
 
 See in GA4 which variant each visitor got, next to the reports your team already uses.
 
-Xaiku still picks the variant and names the winner. Events go from the visitor's browser straight to your own GA4 property.
+Xaiku still picks the variant and names the winner. Events go from the visitor's browser straight to Google, through your own tag. Every id you `config` on the page gets them, so a second GA4 property or Google Ads gets them too.
 
 ## Turn it on
 
@@ -35,7 +35,11 @@ const sdk = xaiku({
 })
 ```
 
-Your site must load GA4 with Google's tag (`gtag.js`), or with `GoogleAnalytics` from `@next/third-parties`. A site that has only Google Tag Manager is not supported yet.
+Your site must load GA4 with Google's tag (`gtag.js`), or with `GoogleAnalytics` from `@next/third-parties`. Three things to check:
+
+- Your GA4 id, starting with `G-`, must be in a `gtag('config', ...)` line on the page. `GoogleAnalytics` adds that line for you.
+- A site that has only Google Tag Manager is not supported yet.
+- If you gave Google's data layer another name and the page also has a `dataLayer`, for example from Tag Manager, nothing is sent.
 
 To use PostHog too, pass both: `{ posthog: true, ga4: true }`. See [PostHog](/docs/guides/posthog).
 
@@ -43,15 +47,15 @@ To use PostHog too, pass both: `{ posthog: true, ga4: true }`. See [PostHog](/do
 
 | Event | When |
 |-------|------|
-| `xaiku_variant_shown` | Once per experiment per page load. |
-| `xaiku_conversion` | Each time you call `trackConversion`. |
+| `xaiku_variant_shown` | Once per experiment per page load in React and Next.js. In the browser SDK, each time you call `trackView`. |
+| `xaiku_conversion` | Each time you call `trackConversion`, once the visitor's variant is known. |
 
 | Parameter | Example | Notes |
 |-----------|---------|-------|
 | `experiment_id` | `65abc0000000000000000001` | |
 | `variant_id` | `65abc00000000000009f3a1c` | |
 | `variant` | `#2 (9f3a1c)` | The name in the Xaiku dashboard and the end of the id. Archiving a variant renumbers the others; the id part keeps two variants from being mixed up. |
-| `value` | `49.99` | Conversions only, when you passed one. |
+| `value` | `49.99` | Conversions only, when you passed a number. |
 
 Clicks, page measurements and the copy itself are not sent.
 
@@ -69,15 +73,7 @@ Then build an exploration with `variant` as the breakdown and `experiment_id` as
 
 To use conversions as a goal, mark `xaiku_conversion` as a key event.
 
-### If your conversions carry a value
-
-GA4 needs a currency to count a value as revenue. Add yours to the `config` line of your Google tag:
-
-```js
-gtag('config', 'G-YOUR_ID', { currency: 'EUR' })
-```
-
-Use `config`: a currency given with `gtag('set', ...)` does not reach these events. `GoogleAnalytics` from `@next/third-parties` has no option for it, so with that component the value arrives without a currency.
+The `value` of a conversion shows as event value, not as revenue. GA4 takes revenue from your own `purchase` event.
 
 ## Which numbers to trust
 
@@ -89,8 +85,10 @@ Use `config`: a currency given with `gtag('set', ...)` does not reach these even
 
 Views and conversions wait in the page's memory, at most 50, until Google's tag is set up with your GA4 id. If your cookie banner adds the tag after the visitor accepts, what waited is sent then. If they leave first, it is lost.
 
-Once the tag is set up, Google's Consent Mode decides what is collected.
+Once the tag is set up, Google's Consent Mode decides what is collected. If your tag loads before the visitor answers, with consent denied by default, a view goes out at once without cookies, and it is not sent again when they accept. GA4 may then leave that view out of your reports. To avoid it, load the tag after the visitor accepts.
+
+A view that waited is dated when it was sent, not when it was seen.
 
 ## Test it
 
-In [test mode](/docs/guides/test-mode) nothing is sent to GA4. The browser console shows what would have been sent.
+In [test mode](/docs/guides/test-mode) nothing is sent to GA4. The browser console shows what would have been sent. If it says it is waiting for GA4 and nothing follows, there is no `config` line with your GA4 id on the page.

@@ -8,6 +8,7 @@ export interface PostHogClient {
   register: (properties: Record<string, any>) => void
   capture: (name: any, properties?: any) => any
   is_capturing?: () => boolean
+  has_opted_out_capturing?: () => boolean
 }
 
 export interface Integrations {

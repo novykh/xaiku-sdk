@@ -20,10 +20,16 @@ const toEvent = (sdk, eventName, { experimentId, variantId, partId, value }) => 
       experiment_id: experimentId,
       variant_id: variantId,
       variant: nameVariant(sdk, experimentId, variantId),
-      ...(eventName === 'conversion' && typeof value === 'number' && { value }),
+      ...(eventName === 'conversion' && Number.isFinite(value) && { value }),
     },
   }
 }
+
+// Only the path: the address of a page left behind can carry personal data
+const currentPage = () => ({
+  url: `${window.location.origin}${window.location.pathname}`,
+  path: window.location.pathname,
+})
 
 const tools = {
   posthog: {
@@ -31,18 +37,29 @@ const tools = {
     // PostHog drops what it is given before it has started, or while the visitor has not agreed
     makeGetClient: setting => () => {
       const client = setting === true ? window.posthog : setting
-      return client?.__loaded && client.is_capturing?.() !== false ? client : null
+      if (!client?.__loaded) return null
+      // is_capturing came with posthog-js 1.260.0
+      const capturing = client.is_capturing
+        ? client.is_capturing()
+        : !client.has_opted_out_capturing?.()
+      return capturing ? client : null
     },
-    send: (posthog, { name, properties }) => {
+    send: (posthog, { name, properties, late, leftPage }) => {
       // PostHog adds a registered property to every later event of this visitor
-      if (name === eventNames.impression)
-        posthog.register({ [`xaiku_${properties.experiment_id}`]: properties.variant })
-      posthog.capture(name, properties)
+      posthog.register({ [`xaiku_${properties.experiment_id}`]: properties.variant })
+      posthog.capture(
+        name,
+        {
+          ...properties,
+          ...(leftPage && { $current_url: leftPage.url, $pathname: leftPage.path }),
+        },
+        ...(late ? [{ timestamp: late }] : [])
+      )
     },
   },
   ga4: {
     title: 'GA4',
-    // A consent banner can define gtag long before "config" names the property to send to
+    // A consent banner can define gtag, and Google Ads its own config, long before GA4 is set up
     makeGetClient: () => {
       let configured = false
       return () => {
@@ -50,23 +67,21 @@ const tools = {
         if (typeof gtag !== 'function') return null
         // Only the default data layer can be checked, and Google trims it on long visits
         configured ||=
-          !dataLayer || Array.from(dataLayer).some(command => command?.[0] === 'config')
+          !dataLayer ||
+          Array.from(dataLayer).some(
+            command => command?.[0] === 'config' && /^GT?-/.test(command[1])
+          )
         return configured ? gtag : null
       }
     },
-    send: (gtag, { name, properties }) => gtag('event', name, properties),
+    send: (gtag, { name, properties, leftPage }) =>
+      gtag('event', name, { ...properties, ...(leftPage && { page_location: leftPage.url }) }),
   },
 }
 
-const makeQueue = ({ makeGetClient, send }, setting) => {
-  const getClient = makeGetClient(setting)
+const makeQueue = (getClient, send, onWait) => {
   let waiting = []
   let timer = null
-
-  const stop = () => {
-    clearInterval(timer)
-    timer = null
-  }
 
   const flush = () => {
     try {
@@ -74,11 +89,17 @@ const makeQueue = ({ makeGetClient, send }, setting) => {
       if (!client) return
 
       const events = waiting
+      const wasWaiting = !!timer
       waiting = []
       stop()
-      events.forEach(event => {
+      const { url } = currentPage()
+      events.forEach(({ at, page, ...event }) => {
         try {
-          send(client, event)
+          send(client, {
+            ...event,
+            ...(wasWaiting && { late: at }),
+            ...(page.url !== url && { leftPage: page }),
+          })
         } catch (error) {
           console.error(error)
         }
@@ -88,32 +109,49 @@ const makeQueue = ({ makeGetClient, send }, setting) => {
     }
   }
 
-  const add = event => {
-    if (waiting.length < maxWaiting) waiting.push(event)
-    flush()
-    if (waiting.length && !timer) timer = setInterval(flush, retryInterval)
+  const stop = () => {
+    clearInterval(timer)
+    timer = null
+    window.removeEventListener('pagehide', flush)
   }
 
-  return { add, stop }
+  // It keeps waiting after the SDK is shut down: a view is tracked once per page load, so a provider
+  // that mounts again would not send it a second time
+  return event => {
+    if (waiting.length < maxWaiting) waiting.push({ ...event, at: new Date(), page: currentPage() })
+    flush()
+    if (!waiting.length || timer) return
+
+    timer = setInterval(flush, retryInterval)
+    window.addEventListener('pagehide', flush)
+    onWait?.()
+  }
+}
+
+const makeTool = (sdk, { title, makeGetClient, send }, setting) => {
+  const getClient = makeGetClient(setting)
+  if (!sdk.options.testMode) return makeQueue(getClient, send)
+
+  return makeQueue(
+    getClient,
+    (_client, { name, properties }) =>
+      console.info(`xaiku test mode, not sent to ${title}:`, name, properties),
+    () =>
+      console.info(
+        `xaiku test mode: waiting for ${title}. It is not set up on this page yet, or the visitor has not agreed.`
+      )
+  )
 }
 
 export default sdk => {
   const settings = sdk.options.integrations ?? {}
-  const active = Object.keys(tools)
+  const queues = Object.keys(tools)
     .filter(key => settings[key])
-    .map(key => ({ title: tools[key].title, ...makeQueue(tools[key], settings[key]) }))
+    .map(key => makeTool(sdk, tools[key], settings[key]))
 
-  const report = (eventName, metric = {}) => {
-    if (!active.length) return
+  return (eventName, metric = {}) => {
+    if (!queues.length) return
     const event = toEvent(sdk, eventName, metric)
-    if (!event) return
-
-    active.forEach(({ title, add }) => {
-      if (sdk.options.testMode)
-        console.info(`xaiku test mode, not sent to ${title}:`, event.name, event.properties)
-      else add(event)
-    })
+    if (event) queues.forEach(add => add(event))
   }
-
-  return { report, destroy: () => active.forEach(({ stop }) => stop()) }
 }
