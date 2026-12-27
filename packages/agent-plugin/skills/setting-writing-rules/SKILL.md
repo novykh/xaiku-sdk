@@ -1,6 +1,6 @@
 ---
 name: setting-writing-rules
-description: 'Use when the user says how copy must be written (casing, "we" or "I", banned words, exact spellings, price or date format), before generating variants, or when generated copy breaks a rule.'
+description: 'Use when the user says how copy in a xaiku experiment or voice must be written (casing, "we" or "I", banned words, spellings, formats), or a version breaks a rule. Not for other writing.'
 ---
 
 # setting-writing-rules

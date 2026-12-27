@@ -18,6 +18,6 @@ bash runner.sh maya-ads-headline   # one prompt
 ## Adding a prompt
 
 1. Pick a representative user message that should route to exactly one skill.
-2. First line: `# expect: <skill-name>`.
+2. First line: `# expect: <skill-name>`, or `# expect: none` when xaiku should not come up at all.
 3. Rest: the user message.
 4. Commit.

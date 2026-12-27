@@ -1,6 +1,6 @@
 ---
 name: generating-variants
-description: Use when the user wants variants for an existing experiment — first generation or additional batches. Produces structurally distinct copy with phrase-level analysis.
+description: 'Use when the user wants versions written for an existing xaiku experiment, the first batch or more. Produces structurally distinct copy with phrase-level analysis.'
 ---
 
 # generating-variants

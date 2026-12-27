@@ -1,6 +1,6 @@
 ---
 name: publishing-manually
-description: 'Use when copy is published by hand (ads, email, social, push, SMS): gives the text to paste, then saves the numbers or CSV the user brings back from their own ad or email tool. No code.'
+description: 'Use when a copy test is published by hand (ads, email, social, push, SMS): gives the text to paste, then saves the numbers or CSV the user brings back from their own tool. No code.'
 ---
 
 # publishing-manually

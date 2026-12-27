@@ -191,7 +191,9 @@ describe('the other guides lead to reading-ai-reads', () => {
     expect(rows(section(using, 'Skill map')).some(l => l.startsWith('| `reading-ai-reads`'))).toBe(
       true
     )
-    const rule = rows(section(using, 'Hard rules')).find(l => l.includes('reading-ai-reads'))
+    const rule = rows(section(using, 'Inside a xaiku test')).find(l =>
+      l.includes('reading-ai-reads')
+    )
     expect(rule).toMatch(/xaiku_machine_read_variants/)
     expect(rule).toMatch(/never as a score/)
   })

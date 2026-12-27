@@ -1,6 +1,6 @@
 ---
 name: reading-results
-description: 'Use when an experiment is live and the user asks "how''s my test doing", "who''s winning", "is it significant", about traffic shares or the trend, or says "promote the winner".'
+description: 'Use when the user asks how a live copy test is doing, who is winning, if it is significant, about traffic shares or the trend, or says "promote the winner". Not for software tests.'
 ---
 
 # reading-results

@@ -1,6 +1,6 @@
 ---
 name: reading-the-forecast
-description: Use when the user wants to know which variant will likely win before launch, or has 2+ approved variants and asks for a preview.
+description: 'Use when the user wants the versions of a xaiku experiment forecast, or asks which one will likely do better before launch.'
 ---
 
 # reading-the-forecast

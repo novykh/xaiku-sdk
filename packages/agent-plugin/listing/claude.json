@@ -2,7 +2,7 @@
   "name": "xaiku",
   "slug": "xaiku",
   "oneLiner": "Test headlines, ads, emails and buttons from a chat: xaiku writes the versions, forecasts them, and measures the winner on your website or app.",
-  "description": "xaiku is copy testing for marketers. Tell Claude what you want to test (a landing page headline, a Google Ads headline, an email subject line, a button) and xaiku writes structurally different versions and says how each one should make readers feel. Once you approve the versions you like, it forecasts which should do better on readability, relevance, urgency, specificity and trust. Forecasts are estimates, not promises.\n\nWhen you are ready, xaiku helps you launch. On a website or app it gives your developer one message with what to add; once the test is live, ask how it is doing and xaiku reads the measured results, shifts traffic toward the copy that is winning, and suggests a winner when one is clearly ahead. You can promote the winner from the chat. For ads and emails you publish yourself, xaiku gives you the text to paste, and once it has run you give Claude the numbers from your own ad or email tool, such as delivered and clicks. xaiku saves them and compares the versions.\n\nClaude asks one short question at a time, never guesses a score, and shows you copy, not data. Everything stays in your own xaiku workspace, personal or organization.\n\nYou need a xaiku account; sign in once when you connect.",
+  "description": "xaiku is copy testing for marketers. Tell Claude what you want to test (a landing page headline, a Google Ads headline, an email subject line, a button) and xaiku writes structurally different versions and says how each one should make readers feel. Once you approve the versions you like, it can forecast which should do better on readability, relevance, urgency, specificity and trust. Forecasts are estimates, not promises.\n\nOn a website or app, xaiku gives Claude the code your developer needs. Once the test is live, ask how it is doing: xaiku reads the measured results, shifts traffic toward the copy that is doing better, and suggests a winner when one is clearly ahead. You can promote the winner from the chat.\n\nFor ads and emails you publish yourself, copy the versions into your own tool. When the test has run, give Claude the numbers, such as delivered and clicks. xaiku saves them and compares the versions. It does not connect to ad or email tools.\n\nExperiments are saved in your own xaiku workspace, personal or organization. You sign in to xaiku once when you connect. A free account is enough to start. Forecasts and AI reads (what AI models take away from your copy) are not part of the Free plan.",
   "categories": [
     "Marketing",
     "Productivity"
@@ -13,7 +13,7 @@
   "privacyUrl": "https://xaiku.com/privacy-policy",
   "supportContact": "halo@xaiku.com",
   "access": "read and write",
-  "prerequisites": "A xaiku account (personal or organization workspace).",
+  "prerequisites": "A xaiku account, personal or in an organization. A free account is enough to connect, create one experiment and generate versions. Forecasts and AI reads need a paid xaiku plan. To measure a test on a website or app, a developer adds the xaiku SDK once.",
   "useCases": [
     "Write and compare versions of marketing copy before launch",
     "Launch a copy test on a website, an ad or an email",

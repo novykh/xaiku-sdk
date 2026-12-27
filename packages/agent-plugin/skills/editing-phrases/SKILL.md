@@ -1,6 +1,6 @@
 ---
 name: editing-phrases
-description: 'Use when the user wants to refine one phrase in one variant: revise (3 alternatives), shift its emotion, or rewrite it as another gene type (e.g., descriptive to functional).'
+description: 'Use when the user wants to change one phrase in a version of a xaiku experiment: revise it (3 alternatives), shift its emotion, or rewrite it as another gene type.'
 ---
 
 # editing-phrases
