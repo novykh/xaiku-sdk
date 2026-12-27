@@ -2,7 +2,7 @@
 
 What `@xaiku/react` tracks, and the three tracking hooks.
 
-The hooks need `XaikuProvider` above them. They do nothing until the provider has created the SDK, or without an `experimentId`.
+The hooks need `XaikuProvider` above them. They do nothing without it, or without an `experimentId`.
 
 ```jsx
 import { XaikuProvider, Experiment, Text, useTrackClick, useTrackConversion } from '@xaiku/react'
@@ -58,6 +58,7 @@ export default ({ onBuy }) => (
 | `useTrackConversion({ experimentId, variantId, partId, value })` | a function | `conversion` |
 
 - Nothing is sent until you call the returned function. Every call sends one event.
+- A call made before the SDK has started waits for it, so you can track a sale in an effect as a thank-you page opens.
 - `variantId` is optional. The selected variant is used.
 - Pass `experimentId` to these hooks. They do not read it from `<Experiment>`. Use `useExperimentId()` for that.
 

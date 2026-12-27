@@ -1,18 +1,51 @@
 'use client'
 
-import React, { createContext, version, useContext, useEffect, useState } from 'react'
+import React, {
+  createContext,
+  version,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import makeSdk from '@xaiku/browser'
 
 export const XaikuContext = createContext(null)
 
 const VariantsContext = createContext(null)
 
+const RunWithSdkContext = createContext(null)
+
 export const useSdk = () => useContext(XaikuContext)
 
 export const useVariants = () => useContext(VariantsContext)
 
+// Returns a stable function. Calls made before the SDK has started wait for it in the provider.
+export const useRunWithSdk = () => {
+  const sdk = useSdk()
+  const runInProvider = useContext(RunWithSdkContext)
+  const sdkRef = useRef(sdk)
+
+  useEffect(() => {
+    sdkRef.current = sdk
+  }, [sdk])
+
+  return useCallback(
+    callback => (sdkRef.current ? callback(sdkRef.current) : runInProvider?.(callback)),
+    [runInProvider]
+  )
+}
+
 const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
   const [sdk, setSdk] = useState(sdkProp || null)
+  const sdkRef = useRef(sdk)
+  const waitingRef = useRef([])
+
+  const runWithSdk = useCallback(callback => {
+    if (sdkRef.current) callback(sdkRef.current)
+    else waitingRef.current.push(callback)
+  }, [])
 
   useEffect(() => {
     if (sdkProp) return
@@ -25,12 +58,25 @@ const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
     })
     setSdk(instance)
 
-    return () => instance?.destroy?.()
+    return () => {
+      // StrictMode runs every effect again, so the calls made so far will be repeated
+      waitingRef.current = []
+      instance?.destroy?.()
+    }
   }, [])
+
+  useEffect(() => {
+    sdkRef.current = sdk
+    if (sdk) waitingRef.current.splice(0).forEach(callback => callback(sdk))
+  }, [sdk])
 
   return (
     <XaikuContext.Provider value={sdk}>
-      <VariantsContext.Provider value={rest.variants ?? null}>{children}</VariantsContext.Provider>
+      <RunWithSdkContext.Provider value={runWithSdk}>
+        <VariantsContext.Provider value={rest.variants ?? null}>
+          {children}
+        </VariantsContext.Provider>
+      </RunWithSdkContext.Provider>
     </XaikuContext.Provider>
   )
 }
