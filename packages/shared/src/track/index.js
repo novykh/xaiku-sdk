@@ -182,7 +182,7 @@ export default sdk => {
     return { ...baseMetric, ...metric, eventName, ...(sdk.options?.testMode && { test: true }) }
   }
 
-  const integrations = makeIntegrations(sdk)
+  const reportToIntegrations = makeIntegrations(sdk)
 
   const offMetricReport = sdk.on('metric:report', (eventName, metric) => {
     try {
@@ -191,7 +191,7 @@ export default sdk => {
       console.error(error)
     }
     try {
-      integrations.report(eventName, metric)
+      reportToIntegrations(eventName, metric)
     } catch (error) {
       console.error(error)
     }
@@ -221,7 +221,6 @@ export default sdk => {
     } finally {
       window.removeEventListener('pagehide', leaveFlush)
       offMetricReport()
-      integrations.destroy()
       stopTimer()
       destroyed = true
     }

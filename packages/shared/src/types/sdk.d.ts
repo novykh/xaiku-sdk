@@ -8,11 +8,15 @@ export interface PostHogClient {
   register: (properties: Record<string, any>) => void
   capture: (name: any, properties?: any) => any
   is_capturing?: () => boolean
+  has_opted_out_capturing?: () => boolean
+  get_explicit_consent_status?: () => string
 }
 
 export interface Integrations {
   /** `true` uses `window.posthog`. The Next.js provider accepts only `true`. */
   posthog?: boolean | PostHogClient
+  /** Uses `window.gtag`, which Google's tag creates. */
+  ga4?: boolean
 }
 
 export interface Options {

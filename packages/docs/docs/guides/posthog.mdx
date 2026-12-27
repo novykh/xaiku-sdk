@@ -45,34 +45,38 @@ import posthog from 'posthog-js'
 posthog.init('phc_your_project_key', {
   /* your options */
 })
-window.posthog = posthog
+Object.assign(window, { posthog })
 ```
 
-With `@xaiku/react` and `@xaiku/browser` you can pass the client instead: `integrations={{ posthog }}`. The Next.js provider is a server component and accepts only `true`.
+If you give `PostHogProvider` an `apiKey` and never call `posthog.init`, add it in the options instead: `loaded: posthog => Object.assign(window, { posthog })`.
+
+With `@xaiku/react` and `@xaiku/browser` you can pass the client instead: `integrations={{ posthog }}`. Pass it from the first render, because the option is read once. Do this too if you use a named PostHog instance. The Next.js provider is a server component and accepts only `true`.
 
 ## What PostHog gets
 
 | Event | When |
 |-------|------|
-| `xaiku_variant_shown` | Once per experiment per page load. |
-| `xaiku_conversion` | Each time you call `trackConversion`. |
+| `xaiku_variant_shown` | Once per experiment per page load in React and Next.js. In the browser SDK, each time you call `trackView`. |
+| `xaiku_conversion` | Each time you call `trackConversion`, once the visitor's variant is known. |
 
 | Property | Example | Notes |
 |----------|---------|-------|
 | `experiment_id` | `65abc0000000000000000001` | |
 | `variant_id` | `65abc00000000000009f3a1c` | |
 | `variant` | `#2 (9f3a1c)` | The name in the Xaiku dashboard and the end of the id. Archiving a variant renumbers the others; the id part keeps two variants from being mixed up. |
-| `value` | `49.99` | Conversions only, when you passed one. |
+| `value` | `49.99` | Conversions only, when you passed a number. |
 
 Clicks, page measurements and the copy itself are not sent.
 
 ## See what a variant led to
 
-**On the same site.** Every later event of the visitor carries the property `xaiku_<experimentId>`, for example `xaiku_65abc0000000000000000001`. Break any chart down by it.
+**On the same site.** The visitor's later events carry the property `xaiku_<experimentId>`, for example `xaiku_65abc0000000000000000001`. Break any chart down by it. If PostHog keeps nothing between pages (`persistence: 'memory'` or a cookieless mode), only events on the same page carry it.
 
-**On another subdomain**, for example from `www` to `app`. PostHog keeps the visitor's id across subdomains, but not this property. Build a funnel instead: `xaiku_variant_shown` first, your product event second, broken down by `variant` from the first step.
+**On another subdomain**, for example from `www` to `app`. PostHog keeps the visitor's id across subdomains, but by default not this property. Build a funnel instead: `xaiku_variant_shown` first, your product event second, broken down by `variant` from the first step.
 
-The property stays after the experiment ends, until `posthog.reset()`. Limit your charts to the dates of the test.
+The property stays after the experiment ends. Limit your charts to the dates of the test.
+
+`posthog.reset()`, usually called at logout, removes it. It comes back with the visitor's next conversion, or the next page load that shows the experiment.
 
 ## Which numbers to trust
 
@@ -82,10 +86,14 @@ The property stays after the experiment ends, until `posthog.reset()`. Limit you
 
 ## Consent
 
-Nothing goes to PostHog while capturing is off for the visitor. Views and conversions wait in the page's memory, at most 50. If the visitor accepts on the same page, they are sent. If they leave first, they are lost.
+Nothing goes to PostHog while capturing is off for the visitor. Views and conversions wait in the page's memory, at most 50. If the visitor accepts before leaving or reloading the page, they are sent with the time they happened. If not, they are lost.
+
+What a visitor does after declining is never sent, even if they accept later on the same page. This needs posthog-js 1.261.4 or newer. Do not call `posthog.opt_out_capturing()` for visitors who have not answered yet, because PostHog treats that as declining. Use `opt_out_capturing_by_default: true` for them.
 
 This follows PostHog's own opt-in and opt-out. If your cookie banner starts PostHog only after the visitor accepts, that works too.
 
+With `cookieless_mode: 'on_reject'`, PostHog also collects from visitors who decline, without cookies, so it gets these events too. When a visitor changes their answer, PostHog gives them a new id. Their earlier view then does not connect to what they do next.
+
 ## Test it
 
-In [test mode](/docs/guides/test-mode) nothing is sent to PostHog. The browser console shows what would have been sent.
+In [test mode](/docs/guides/test-mode) nothing is sent to PostHog. The browser console shows what would have been sent. If it says it is waiting for PostHog and nothing follows, PostHog has not started, the visitor has not agreed, or `window.posthog` is missing.

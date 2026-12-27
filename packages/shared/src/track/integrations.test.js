@@ -211,14 +211,292 @@ describe('PostHog integration, with the real posthog-js', () => {
     expect(JSON.parse(fetch.mock.calls[0][1].body).events).toHaveLength(1)
   })
 
-  it('stops waiting when the SDK is shut down', async () => {
+  it('still sends a waiting view after the SDK is shut down, and takes nothing new', async () => {
     const { trackView } = await makeTracked()
     trackView({ experimentId: 'e1' })
 
     track.destroy()
+    trackView({ experimentId: 'e1' })
     start()
     jest.advanceTimersByTime(5_000)
 
+    expect(names()).toEqual(['xaiku_variant_shown'])
+  })
+
+  it('sends what waits when the visitor leaves right after agreeing', async () => {
+    start({ opt_out_capturing_by_default: true })
+    const { trackView, trackConversion } = await makeTracked()
+    trackView({ experimentId: 'e1' })
+    trackConversion({ experimentId: 'e1' })
+
+    posthog.opt_in_capturing()
+    window.dispatchEvent(new Event('pagehide'))
+    window.dispatchEvent(new Event('pagehide'))
+
+    expect(names()).toEqual(['xaiku_variant_shown', 'xaiku_conversion'])
+  })
+
+  it('never sends what happened between declining and accepting', async () => {
+    start({ opt_out_capturing_by_default: true })
+    const { trackView, trackConversion } = await makeTracked()
+    trackView({ experimentId: 'e1' })
+    posthog.opt_out_capturing()
+    trackConversion({ experimentId: 'e1', value: 1 })
+
+    posthog.opt_in_capturing()
+    trackConversion({ experimentId: 'e1', value: 2 })
+    jest.advanceTimersByTime(5_000)
+
+    expect(events().map(({ event, properties }) => [event, properties.value])).toEqual([
+      ['xaiku_variant_shown', undefined],
+      ['xaiku_conversion', 2],
+    ])
+  })
+
+  it('keeps sending after a decline when PostHog itself goes on without cookies', async () => {
+    start({ cookieless_mode: 'on_reject' })
+    const { trackConversion } = await makeTracked()
+    posthog.opt_out_capturing()
+
+    trackConversion({ experimentId: 'e1' })
+
+    expect(names()).toEqual(['xaiku_conversion'])
+  })
+
+  it('gives a late event the time and page it happened on', async () => {
+    window.history.replaceState(null, '', '/landing?email=a@b.c')
+    const { trackView, trackConversion } = await makeTracked()
+    const seenAt = Date.now()
+    trackView({ experimentId: 'e1' })
+    jest.advanceTimersByTime(3_000)
+    window.history.replaceState(null, '', '/checkout')
+
+    start()
+    posthog.capture('signed_up')
+    jest.advanceTimersByTime(1_000)
+    const capture = jest.spyOn(posthog, 'capture')
+    trackConversion({ experimentId: 'e1' })
+
+    // A timestamp makes PostHog skip its batching, so only late events get one
+    expect(capture.mock.calls[0]).toHaveLength(2)
+    const [view, conversion] = events()
+    expect(view.timestamp.getTime()).toBe(seenAt)
+    expect(view.properties).toMatchObject({
+      $pathname: '/landing',
+      $current_url: `${window.location.origin}/landing`,
+    })
+    expect(conversion.timestamp.getTime()).toBe(Date.now())
+    expect(conversion.properties.$pathname).toBe('/checkout')
+  })
+
+  it('stores and sends nothing before consent on a posthog-js without is_capturing', async () => {
+    start({ opt_out_capturing_by_default: true })
+    const older = {
+      __loaded: true,
+      register: properties => posthog.register(properties),
+      capture: (...args) => posthog.capture(...args),
+      has_opted_out_capturing: () => posthog.has_opted_out_capturing(),
+    }
+    const { trackView } = await makeTracked({ integrations: { posthog: older } })
+    trackView({ experimentId: 'e1' })
+    jest.advanceTimersByTime(5_000)
+    expect(posthog.get_property('xaiku_e1')).toBeUndefined()
     expect(events()).toEqual([])
+
+    posthog.opt_in_capturing()
+    jest.advanceTimersByTime(1_000)
+
+    expect(names()).toEqual(['xaiku_variant_shown'])
+  })
+
+  it('puts the variant back on later events when a visitor converts after logging out', async () => {
+    start()
+    const { trackView, trackConversion } = await makeTracked()
+    trackView({ experimentId: 'e1' })
+    posthog.reset()
+
+    trackConversion({ experimentId: 'e1' })
+    posthog.capture('bought')
+
+    expect(captured.at(-1).properties.xaiku_e1).toBe('#2 (bbbbbb)')
+  })
+
+  it.each([NaN, Infinity, '49.99'])('leaves out %p as a value', async value => {
+    start()
+    const { trackConversion } = await makeTracked()
+
+    trackConversion({ experimentId: 'e1', value })
+
+    expect(events()[0].properties).not.toHaveProperty('value')
+  })
+
+  it('says in test mode when PostHog cannot be found', async () => {
+    jest.spyOn(console, 'info').mockImplementation(() => {})
+    const { trackView } = await makeTracked({ testMode: true, integrations: { posthog: true } })
+
+    trackView({ experimentId: 'e1' })
+    jest.advanceTimersByTime(5_000)
+
+    expect(console.info).toHaveBeenCalledTimes(1)
+    expect(console.info).toHaveBeenCalledWith(expect.stringContaining('waiting for PostHog'))
+  })
+})
+
+describe("GA4 integration, with the commands of Google's own tag snippet", () => {
+  let track
+
+  const installGtag = () => {
+    window.dataLayer = window.dataLayer || []
+    window.gtag = function () {
+      window.dataLayer.push(arguments)
+    }
+  }
+
+  const makeTracked = async (options = {}) => {
+    const sdk = {
+      apiUrl: 'https://api.test',
+      pkey: 'pk_test',
+      options: {
+        store: { name: 'memory' },
+        skipExperiments: true,
+        variants: { e1: { selected, control } },
+        integrations: { ga4: true },
+        ...options,
+      },
+      ...makeListeners(),
+    }
+    sdk.storage = makeStorage(sdk)
+    await makeExperiments(sdk)
+    track = makeTrack(sdk)
+    return track.events
+  }
+
+  const sent = () =>
+    Array.from(window.dataLayer ?? [], command => Array.from(command)).filter(
+      ([command]) => command === 'event'
+    )
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    fetch.mockResponse(JSON.stringify({}))
+  })
+
+  afterEach(() => {
+    track.destroy()
+    delete window.gtag
+    delete window.dataLayer
+    jest.useRealTimers()
+  })
+
+  it('sends one view per experiment, and conversions with their value', async () => {
+    installGtag()
+    window.gtag('config', 'G-1')
+    const { trackView, trackConversion } = await makeTracked()
+
+    trackView({ experimentId: 'e1' })
+    trackView({ experimentId: 'e1', partId: 'headline' })
+    trackConversion({ experimentId: 'e1', value: 49.99 })
+
+    expect(sent()).toEqual([
+      ['event', 'xaiku_variant_shown', shown],
+      ['event', 'xaiku_conversion', { ...shown, value: 49.99 }],
+    ])
+  })
+
+  it('waits for config when a consent banner has already defined gtag', async () => {
+    installGtag()
+    window.gtag('consent', 'default', { analytics_storage: 'denied' })
+    const { trackView, trackConversion } = await makeTracked()
+    trackView({ experimentId: 'e1' })
+    trackConversion({ experimentId: 'e1' })
+    jest.advanceTimersByTime(5_000)
+    expect(sent()).toEqual([])
+
+    window.gtag('config', 'G-1')
+    jest.advanceTimersByTime(5_000)
+
+    expect(sent().map(([, name]) => name)).toEqual(['xaiku_variant_shown', 'xaiku_conversion'])
+  })
+
+  it('is not set up by the config of Google Ads alone', async () => {
+    installGtag()
+    window.gtag('config', 'AW-1')
+    const { trackView } = await makeTracked()
+    trackView({ experimentId: 'e1' })
+    jest.advanceTimersByTime(5_000)
+    expect(sent()).toEqual([])
+
+    window.gtag('config', 'G-1')
+    jest.advanceTimersByTime(1_000)
+
+    expect(sent()).toHaveLength(1)
+  })
+
+  it('gives a late event the page it happened on, without its query', async () => {
+    window.history.replaceState(null, '', '/landing?email=a@b.c')
+    installGtag()
+    const { trackView } = await makeTracked()
+    trackView({ experimentId: 'e1' })
+    window.history.replaceState(null, '', '/checkout')
+
+    window.gtag('config', 'GT-1')
+    jest.advanceTimersByTime(1_000)
+
+    expect(sent()).toEqual([
+      [
+        'event',
+        'xaiku_variant_shown',
+        { ...shown, page_location: `${window.location.origin}/landing` },
+      ],
+    ])
+  })
+
+  it('keeps sending after Google has trimmed config from the data layer', async () => {
+    installGtag()
+    window.gtag('config', 'G-1')
+    const { trackView, trackConversion } = await makeTracked()
+    trackView({ experimentId: 'e1' })
+
+    window.dataLayer.length = 0
+    trackConversion({ experimentId: 'e1' })
+
+    expect(sent().map(([, name]) => name)).toEqual(['xaiku_conversion'])
+  })
+
+  it('sends through gtag alone when the data layer has another name', async () => {
+    window.gtag = jest.fn()
+    const { trackView } = await makeTracked()
+
+    trackView({ experimentId: 'e1' })
+
+    expect(window.gtag).toHaveBeenCalledWith('event', 'xaiku_variant_shown', shown)
+  })
+
+  it('sends to GA4 while PostHog is still waiting', async () => {
+    installGtag()
+    window.gtag('config', 'G-1')
+    const { trackView } = await makeTracked({ integrations: { posthog: true, ga4: true } })
+
+    trackView({ experimentId: 'e1' })
+
+    expect(sent()).toHaveLength(1)
+  })
+
+  it('sends nothing in test mode and names each tool it skipped', async () => {
+    jest.spyOn(console, 'info').mockImplementation(() => {})
+    installGtag()
+    window.gtag('config', 'G-1')
+    const { trackView } = await makeTracked({
+      testMode: true,
+      integrations: { posthog: { __loaded: true }, ga4: true },
+    })
+
+    trackView({ experimentId: 'e1' })
+
+    expect(sent()).toEqual([])
+    expect(console.info.mock.calls.map(([message]) => message)).toEqual([
+      expect.stringContaining('PostHog'),
+      expect.stringContaining('GA4'),
+    ])
   })
 })
