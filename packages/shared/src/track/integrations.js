@@ -25,32 +25,52 @@ const toEvent = (sdk, eventName, { experimentId, variantId, partId, value }) => 
   }
 }
 
-const sendToPostHog = (posthog, { name, properties }) => {
-  // PostHog adds a registered property to every later event of this visitor
-  if (name === eventNames.impression)
-    posthog.register({ [`xaiku_${properties.experiment_id}`]: properties.variant })
-  posthog.capture(name, properties)
+const tools = {
+  posthog: {
+    title: 'PostHog',
+    // PostHog drops what it is given before it has started, or while the visitor has not agreed
+    makeGetClient: setting => () => {
+      const client = setting === true ? window.posthog : setting
+      return client?.__loaded && client.is_capturing?.() !== false ? client : null
+    },
+    send: (posthog, { name, properties }) => {
+      // PostHog adds a registered property to every later event of this visitor
+      if (name === eventNames.impression)
+        posthog.register({ [`xaiku_${properties.experiment_id}`]: properties.variant })
+      posthog.capture(name, properties)
+    },
+  },
+  ga4: {
+    title: 'GA4',
+    // A consent banner can define gtag long before "config" names the property to send to
+    makeGetClient: () => {
+      let configured = false
+      return () => {
+        const { gtag, dataLayer } = window
+        if (typeof gtag !== 'function') return null
+        // Only the default data layer can be checked, and Google trims it on long visits
+        configured ||=
+          !dataLayer || Array.from(dataLayer).some(command => command?.[0] === 'config')
+        return configured ? gtag : null
+      }
+    },
+    send: (gtag, { name, properties }) => gtag('event', name, properties),
+  },
 }
 
-export default sdk => {
-  const { posthog } = sdk.options.integrations ?? {}
+const makeQueue = ({ makeGetClient, send }, setting) => {
+  const getClient = makeGetClient(setting)
   let waiting = []
   let timer = null
-
-  // PostHog drops what it is given before it has started, or while the visitor has not agreed
-  const getReadyPostHog = () => {
-    const client = posthog === true ? window.posthog : posthog
-    return client?.__loaded && client.is_capturing?.() !== false ? client : null
-  }
 
   const stop = () => {
     clearInterval(timer)
     timer = null
   }
 
-  const send = () => {
+  const flush = () => {
     try {
-      const client = getReadyPostHog()
+      const client = getClient()
       if (!client) return
 
       const events = waiting
@@ -58,7 +78,7 @@ export default sdk => {
       stop()
       events.forEach(event => {
         try {
-          sendToPostHog(client, event)
+          send(client, event)
         } catch (error) {
           console.error(error)
         }
@@ -68,20 +88,32 @@ export default sdk => {
     }
   }
 
+  const add = event => {
+    if (waiting.length < maxWaiting) waiting.push(event)
+    flush()
+    if (waiting.length && !timer) timer = setInterval(flush, retryInterval)
+  }
+
+  return { add, stop }
+}
+
+export default sdk => {
+  const settings = sdk.options.integrations ?? {}
+  const active = Object.keys(tools)
+    .filter(key => settings[key])
+    .map(key => ({ title: tools[key].title, ...makeQueue(tools[key], settings[key]) }))
+
   const report = (eventName, metric = {}) => {
-    if (!posthog) return
+    if (!active.length) return
     const event = toEvent(sdk, eventName, metric)
     if (!event) return
 
-    if (sdk.options.testMode) {
-      console.info('xaiku test mode, not sent to PostHog:', event.name, event.properties)
-      return
-    }
-
-    if (waiting.length < maxWaiting) waiting.push(event)
-    send()
-    if (waiting.length && !timer) timer = setInterval(send, retryInterval)
+    active.forEach(({ title, add }) => {
+      if (sdk.options.testMode)
+        console.info(`xaiku test mode, not sent to ${title}:`, event.name, event.properties)
+      else add(event)
+    })
   }
 
-  return { report, destroy: stop }
+  return { report, destroy: () => active.forEach(({ stop }) => stop()) }
 }

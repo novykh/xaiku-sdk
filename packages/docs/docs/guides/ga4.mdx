@@ -1,0 +1,96 @@
+---
+title: Google Analytics 4
+sidebar_label: GA4
+---
+
+# Send results to Google Analytics 4
+
+See in GA4 which variant each visitor got, next to the reports your team already uses.
+
+Xaiku still picks the variant and names the winner. Events go from the visitor's browser straight to your own GA4 property.
+
+## Turn it on
+
+React:
+
+```jsx
+<XaikuProvider pkey="pk_your_public_key" integrations={{ ga4: true }}>
+  {children}
+</XaikuProvider>
+```
+
+Next.js, in `app/layout.js`:
+
+```jsx
+<XaikuProvider integrations={{ ga4: true }}>{children}</XaikuProvider>
+```
+
+Browser:
+
+```js
+const sdk = xaiku({
+  pkey: 'pk_your_public_key',
+  experimentIds: ['experiment_abc'],
+  integrations: { ga4: true },
+})
+```
+
+Your site must load GA4 with Google's tag (`gtag.js`), or with `GoogleAnalytics` from `@next/third-parties`. A site that has only Google Tag Manager is not supported yet.
+
+To use PostHog too, pass both: `{ posthog: true, ga4: true }`. See [PostHog](/docs/guides/posthog).
+
+## What GA4 gets
+
+| Event | When |
+|-------|------|
+| `xaiku_variant_shown` | Once per experiment per page load. |
+| `xaiku_conversion` | Each time you call `trackConversion`. |
+
+| Parameter | Example | Notes |
+|-----------|---------|-------|
+| `experiment_id` | `65abc0000000000000000001` | |
+| `variant_id` | `65abc00000000000009f3a1c` | |
+| `variant` | `#2 (9f3a1c)` | The name in the Xaiku dashboard and the end of the id. Archiving a variant renumbers the others; the id part keeps two variants from being mixed up. |
+| `value` | `49.99` | Conversions only, when you passed one. |
+
+Clicks, page measurements and the copy itself are not sent.
+
+## See it in your reports
+
+GA4 shows custom parameters in reports only after you register them. Do this once, early, because it does not apply to past events:
+
+1. In GA4, open **Admin**, then **Custom definitions**.
+2. Create a custom dimension with the scope **Event** and the parameter `variant`.
+3. Create another one for `experiment_id`.
+
+GA4 can take a day or two to fill them.
+
+Then build an exploration with `variant` as the breakdown and `experiment_id` as a filter. To compare what visitors did later, make one segment of users per variant: users who had `xaiku_variant_shown` with that `variant`.
+
+To use conversions as a goal, mark `xaiku_conversion` as a key event.
+
+### If your conversions carry a value
+
+GA4 needs a currency to count a value as revenue. Add yours to the `config` line of your Google tag:
+
+```js
+gtag('config', 'G-YOUR_ID', { currency: 'EUR' })
+```
+
+Use `config`: a currency given with `gtag('set', ...)` does not reach these events. `GoogleAnalytics` from `@next/third-parties` has no option for it, so with that component the value arrives without a currency.
+
+## Which numbers to trust
+
+**The winner comes from Xaiku.** Automatic traffic is on by default and sends more visitors to the better copy. A/B statistics in other tools usually assume a fixed split, so their significance does not hold here. To judge a test in another tool, switch the traffic split to "By hand" on the Integrate page first.
+
+**The counts will not match exactly.** Xaiku and Google each filter automated visits their own way, and ad blockers can stop either one.
+
+## Consent
+
+Views and conversions wait in the page's memory, at most 50, until Google's tag is set up with your GA4 id. If your cookie banner adds the tag after the visitor accepts, what waited is sent then. If they leave first, it is lost.
+
+Once the tag is set up, Google's Consent Mode decides what is collected.
+
+## Test it
+
+In [test mode](/docs/guides/test-mode) nothing is sent to GA4. The browser console shows what would have been sent.

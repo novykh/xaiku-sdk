@@ -13,6 +13,8 @@ export interface PostHogClient {
 export interface Integrations {
   /** `true` uses `window.posthog`. The Next.js provider accepts only `true`. */
   posthog?: boolean | PostHogClient
+  /** Uses `window.gtag`, which Google's tag creates. */
+  ga4?: boolean
 }
 
 export interface Options {
