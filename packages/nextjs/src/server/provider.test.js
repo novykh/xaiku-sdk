@@ -132,10 +132,11 @@ describe('server XaikuProvider', () => {
       throw new Error('down')
     })
 
-    const { html, props } = await visitWith({})
+    const { html, props } = await visitWith(selectedCookie('v2'))
 
     expect(html).toContain('Original headline')
     expect(props.skipExperiments).toBe(false)
+    expect(props.selectedVariantIds).toEqual({ e1: 'v2' })
     // An empty set would replace the variant the browser already keeps for this visitor.
     expect(props.variants).toBeUndefined()
   })

@@ -38,11 +38,12 @@ export default (options = {}) => {
 
   if (!instance.options.skipClient) instance.client = makeClient(instance)
 
-  const syncSelectedVariants = () =>
-    instance?.options.variantsCookie && syncSelectedVariantsCookie(instance.getVariants())
-  instance.on('variants:select', syncSelectedVariants)
+  const syncSelectedVariants = variants =>
+    instance?.options.variantsCookie &&
+    syncSelectedVariantsCookie(variants, instance.options.selectedVariantIds)
+  instance.on('variants:select', () => syncSelectedVariants(instance?.getVariants()))
   makeExperiments(instance)
-  syncSelectedVariants()
+  syncSelectedVariants(instance.options.variants)
   instance.track = makeTrack(instance)
 
   instance.destroy = () => {
