@@ -44,7 +44,7 @@ test('connecting-to-xaiku covers a chat app with no xaiku tools yet', () => {
   expect(raw).toContain('No xaiku tools at all')
 })
 
-test('using-xaiku triggers and onboards without a session hook', () => {
+test('using-xaiku triggers and onboards by itself', () => {
   const { data, raw } = skills.find(s => s.folder === 'using-xaiku')
   expect(data.description).toMatch(/mentions xaiku/)
   ;['headline', 'ad', 'email'].forEach(word =>
@@ -132,4 +132,33 @@ test('using-xaiku starts for testing copy, not for plain polishing', () => {
   expect(data.description).toMatch(/test or compare/i)
   expect(data.description).not.toMatch(/improve/i)
   expect(raw).toMatch(/Plain proofreading or rewording with no test in sight is not xaiku work/)
+})
+
+describe('xaiku starts only when the user clearly wants it', () => {
+  const description = folder => skills.find(s => s.folder === folder).data.description
+
+  test.each(skills)('$folder names xaiku or a copy test in its description', ({ data }) => {
+    expect(data.description).toMatch(/xaiku|marketing copy|copy test/)
+  })
+
+  test.each([
+    ['using-xaiku', /Not for writing or editing copy with no test/],
+    ['creating-an-experiment', /Not for writing copy with no test/],
+    ['connecting-to-xaiku', /Not for signing in to anything else/],
+    ['going-live', /Not for shipping code/],
+    ['configuring-the-experiment', /Not for other statistics questions/],
+    ['setting-writing-rules', /Not for other writing/],
+    ['reading-results', /Not for software tests/],
+    ['iterating-on-an-experiment', /Not for software tests/],
+  ])('%s says what it is not for', (folder, limit) => {
+    expect(description(folder)).toMatch(limit)
+  })
+
+  test('using-xaiku stays out when the wording is unclear, and never shouts', () => {
+    const { raw } = skills.find(s => s.folder === 'using-xaiku')
+    expect(raw).toContain('## When to start')
+    expect(raw).toMatch(/If you are not sure, do not start/)
+    expect(raw).not.toMatch(/EXTREMELY|\bMUST\b/)
+    expect(raw).not.toMatch(/make it better/)
+  })
 })

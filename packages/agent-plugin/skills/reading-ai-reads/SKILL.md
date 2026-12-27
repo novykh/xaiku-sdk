@@ -1,6 +1,6 @@
 ---
 name: reading-ai-reads
-description: Use when the user asks how AI models will describe their copy, whether an assistant will get the price or offer right, or wants AI reads before launch or after editing a version.
+description: 'Use when the user asks how AI models will describe their copy in a xaiku test, or whether they will get its price or offer right, before launch or after editing a version.'
 ---
 
 # reading-ai-reads
