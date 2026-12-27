@@ -36,7 +36,7 @@ const SERVER_PARAMS = {
   xaiku_check_connection: [...org, 'experimentId'],
   xaiku_go_live: [...org, 'experimentId'],
   xaiku_get_readiness: [...org, 'experimentId'],
-  xaiku_get_sdk_snippet: [...org, 'experimentId', 'framework'],
+  xaiku_get_sdk_snippet: [...org, 'experimentId', 'framework', 'integrations'],
   xaiku_get_analytics: [...org, 'experimentId'],
   xaiku_add_results: [...org, 'experimentId', 'period', 'rows', 'replace'],
   xaiku_list_events: [...org, 'experimentId'],
