@@ -16,14 +16,16 @@ export const readSelectedVariantIds = value => {
 }
 
 // A server render cannot read localStorage, so the browser hands the selection over in a cookie.
-export const syncSelectedVariantsCookie = variants => {
+// The variants already seen in experiments this page did not ask for stay in it.
+export const syncSelectedVariantsCookie = (variants, seenVariantIds) => {
   if (typeof document === 'undefined' || !variants) return
 
-  const ids = Object.fromEntries(
+  const selectedIds = Object.fromEntries(
     Object.entries(variants)
       .filter(([, variant]) => variant?.selected?.id != null)
       .map(([experimentId, variant]) => [experimentId, variant.selected.id])
   )
+  const ids = { ...seenVariantIds, ...selectedIds }
 
   writeCookie(() =>
     buildCookie(

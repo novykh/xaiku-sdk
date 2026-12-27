@@ -22,11 +22,11 @@ const checkSize = (experiments, storeName) => {
 }
 
 // Weights change while an experiment runs; a visitor stays on the variant they already saw.
-const keepVariant = (variants, selectedId) => {
-  if (selectedId == null) return null
+const keepVariant = (variants, seenIds) => {
+  const keptId = seenIds.find(id => id != null && variants.some(variant => variant.id === id))
+  if (keptId == null) return null
 
-  const selected = variants.find(variant => variant.id === selectedId)
-  if (!selected) return null
+  const selected = variants.find(variant => variant.id === keptId)
 
   return {
     selected,
@@ -120,12 +120,15 @@ export default async sdk => {
     if (!force && previous) return previous
 
     const variants = Object.keys(experiments).reduce((h, uid) => {
-      const seenId =
-        previous?.[uid]?.selected?.id ??
-        sdk.getSeenVariant(uid)?.id ??
-        sdk.options.selectedVariantIds?.[uid]
+      // What the page was given can be newer than what this browser stored
+      const seenIds = [
+        sdk.getSelectedVariantId(uid),
+        sdk.options.selectedVariantIds?.[uid],
+        previous?.[uid]?.selected?.id,
+        sdk.getSeenVariant(uid)?.id,
+      ]
       h[uid] =
-        keepVariant(experiments[uid], seenId) ?? selectVariant(experiments[uid], sdk.guid, uid)
+        keepVariant(experiments[uid], seenIds) ?? selectVariant(experiments[uid], sdk.guid, uid)
       return h
     }, {})
 

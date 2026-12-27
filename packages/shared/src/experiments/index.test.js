@@ -146,6 +146,37 @@ describe('experiments', () => {
       expect(sdk.getVariantId('e1')).toBe('b')
     })
 
+    it('a passed-in variant wins over one this browser stored earlier', async () => {
+      sdk = makeTestSdk({ skipExperiments: true, selectedVariantIds: { e1: 'a' } })
+      sdk.storage.set('__xaiku__variants__', { e1: { selected: after.e1[1] } })
+      await makeExperiments(sdk)
+
+      sdk.trigger('experiments:fetched', after)
+
+      expect(sdk.getVariantId('e1')).toBe('a')
+    })
+
+    it('a variant given during this page load wins over the passed-in one', async () => {
+      sdk = makeTestSdk({ skipExperiments: true, selectedVariantIds: { e1: 'a' } })
+      await makeExperiments(sdk)
+      sdk.trigger('experiments:fetched', { e1: [after.e1[1]] })
+      expect(sdk.getVariantId('e1')).toBe('b')
+
+      sdk.trigger('experiments:fetched', before)
+
+      expect(sdk.getVariantId('e1')).toBe('b')
+    })
+
+    it('a stored variant is kept when the passed-in one is no longer served', async () => {
+      sdk = makeTestSdk({ skipExperiments: true, selectedVariantIds: { e1: 'gone' } })
+      sdk.storage.set('__xaiku__variants__', { e1: { selected: before.e1[0] } })
+      await makeExperiments(sdk)
+
+      sdk.trigger('experiments:fetched', after)
+
+      expect(sdk.getVariantId('e1')).toBe('a')
+    })
+
     it('a visitor whose variant is no longer served gets a new one', async () => {
       await makeFetched(before)
 

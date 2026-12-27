@@ -177,7 +177,7 @@ The browser SDK starts after hydration with the server's selection. It does not 
 
 The page source holds the selected variant and the control variant of each experiment. The control is there because `<Text control>` can render it. The text of the other variants is not sent to the browser.
 
-If the server cannot fetch experiments, the HTML holds your original copy and the browser SDK fetches experiments itself.
+If the server cannot fetch experiments, the HTML holds your original copy and the browser SDK fetches experiments itself. The server passes on the versions from the `xaiku_variants` cookie, so a returning visitor keeps theirs.
 
 ### Every visitor is assigned a variant the same way
 
