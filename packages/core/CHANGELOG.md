@@ -1,5 +1,13 @@
 # @xaiku/core
 
+## 1.0.10
+
+### Patch Changes
+
+- Updated dependencies [7bc60fb]
+- Updated dependencies [7bc60fb]
+  - @xaiku/shared@1.5.0
+
 ## 1.0.9
 
 ### Patch Changes
