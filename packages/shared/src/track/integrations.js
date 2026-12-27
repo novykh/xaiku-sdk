@@ -6,7 +6,8 @@ const eventNames = { impression: 'xaiku_variant_shown', conversion: 'xaiku_conve
 // Archiving a variant renumbers the others, so the label alone could name two texts over time
 const nameVariant = (sdk, experimentId, variantId) => {
   const { selected, control } = sdk.getVariants()?.[experimentId] ?? {}
-  const label = [selected, control].find(variant => variant?.id === variantId)?.label
+  const known = [selected, control, sdk.getSeenVariant(experimentId)]
+  const label = known.find(variant => variant?.id === variantId)?.label
   return label ? `${label} (${variantId.slice(-6)})` : variantId
 }
 
