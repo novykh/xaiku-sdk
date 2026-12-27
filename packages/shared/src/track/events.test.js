@@ -21,7 +21,7 @@ describe('track events', () => {
     await makeExperiments(sdk)
     reports = []
     sdk.on('metric:report', (name, metric) => reports.push([name, metric]))
-    events = makeEvents(sdk)
+    events = makeEvents(sdk).events
   })
 
   it('trackView sends an impression with the selected variant', () => {
@@ -44,7 +44,7 @@ describe('track events', () => {
     fresh.storage.set('__xaiku__variants__', { e3: { selected: { id: 'old' } } })
     fresh.on('metric:report', (name, metric) => reports.push([name, metric]))
 
-    expect(makeEvents(fresh).trackView({ experimentId: 'e3' })).toBe(false)
+    expect(makeEvents(fresh).events.trackView({ experimentId: 'e3' })).toBe(false)
     expect(reports).toEqual([])
     fresh.storage.delete('__xaiku__variants__')
   })
@@ -157,7 +157,7 @@ describe('track events', () => {
 
   it('trackView starts the measurements for an experiment-level view only', () => {
     const onExperimentView = jest.fn()
-    const withHook = makeEvents(sdk, { onExperimentView })
+    const { events: withHook } = makeEvents(sdk, { onExperimentView })
     withHook.trackView({ experimentId: 'e1', partId: 'headline' })
     expect(onExperimentView).not.toHaveBeenCalled()
     withHook.trackView({ experimentId: 'e1' })
@@ -166,7 +166,7 @@ describe('track events', () => {
 
   it('trackView does not start measurements when it sends nothing', () => {
     const onExperimentView = jest.fn()
-    makeEvents(sdk, { onExperimentView }).trackView({ experimentId: 'e2' })
+    makeEvents(sdk, { onExperimentView }).events.trackView({ experimentId: 'e2' })
     expect(onExperimentView).not.toHaveBeenCalled()
   })
 })

@@ -157,6 +157,7 @@ export default sdk => {
 
   // pagehide, not unload: an unload listener keeps the page out of the back/forward cache
   const leaveFlush = () => {
+    reportWaiting()
     pageMeasures.report()
     flush(true)
   }
@@ -210,10 +211,14 @@ export default sdk => {
   }
 
   const pageMeasures = makePageMeasures(sdk, { flushOnHide })
+  const { events, reportWaiting } = makeEvents(sdk, { onExperimentView: pageMeasures.start })
+  // The experiments module listens first, so the variants are selected by now
+  const offFetched = sdk.on('experiments:fetched', reportWaiting)
 
   const destroy = () => {
     if (destroyed) return
     try {
+      reportWaiting()
       pageMeasures.destroy()
       flush()
     } catch (error) {
@@ -221,6 +226,7 @@ export default sdk => {
     } finally {
       window.removeEventListener('pagehide', leaveFlush)
       offMetricReport()
+      offFetched()
       stopTimer()
       destroyed = true
     }
@@ -230,6 +236,6 @@ export default sdk => {
     addMetric,
     flush,
     destroy,
-    events: makeEvents(sdk, { onExperimentView: pageMeasures.start }),
+    events,
   }
 }

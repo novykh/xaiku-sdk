@@ -6,6 +6,24 @@ export default (sdk, { onExperimentView } = {}) => {
     return selected ? { ...extraData, variantId: selected } : extraData
   }
 
+  let waiting = []
+
+  // Before the variants have loaded there is nobody to credit yet
+  const reportWithVariant = (eventName, extraData) => {
+    const metric = withVariant(extraData)
+    if (metric.variantId || !sdk.isFetchingExperiments()) {
+      sdk.trigger('metric:report', eventName, metric)
+    } else waiting.push([eventName, extraData])
+  }
+
+  const reportWaiting = () => {
+    const events = waiting
+    waiting = []
+    events.forEach(([eventName, extraData]) =>
+      sdk.trigger('metric:report', eventName, withVariant(extraData))
+    )
+  }
+
   // 1. Impression: Track when a variant is shown.
   const trackView = ({ variantId, ...extraData } = {}) => {
     const selected = variantId ?? sdk.getSelectedVariantId(extraData.experimentId)
@@ -18,7 +36,7 @@ export default (sdk, { onExperimentView } = {}) => {
 
   // 2. Click: Track when a variant is clicked.
   const trackClick = (extraData = {}) => {
-    sdk.trigger('metric:report', 'click', withVariant(extraData))
+    reportWithVariant('click', extraData)
   }
 
   // 3. Dwell/Reading Time: Start/stop timer for how long a variant is in view (seconds).
@@ -65,7 +83,7 @@ export default (sdk, { onExperimentView } = {}) => {
 
   // 5. Conversion: Capture actions such as form submissions or sign-ups.
   const trackConversion = (extraData = {}) => {
-    sdk.trigger('metric:report', 'conversion', withVariant(extraData))
+    reportWithVariant('conversion', extraData)
   }
 
   // 6. Time-to-Conversion: Record the time interval from an initial impression to conversion.
@@ -142,7 +160,7 @@ export default (sdk, { onExperimentView } = {}) => {
   }
 
   // Export all functions for integration in your A/B testing SDK.
-  return {
+  const events = {
     trackView,
     trackClick,
     trackDwellTime,
@@ -156,4 +174,6 @@ export default (sdk, { onExperimentView } = {}) => {
     trackError,
     trackNumericMetric,
   }
+
+  return { events, reportWaiting }
 }

@@ -87,6 +87,8 @@ export interface SdkInstance extends SdkBaseInstance {
   getVariant: (experimentId: string, options?: { control?: boolean }) => any
   getVariantId: (experimentId: string) => string | null
   getSelectedVariantId: (experimentId: string) => string | null
+  getSeenVariant: (experimentId: string) => { id: string; label?: string } | null
+  isFetchingExperiments: () => boolean
   getVariantText: (
     experimentId: string,
     partId: string,
