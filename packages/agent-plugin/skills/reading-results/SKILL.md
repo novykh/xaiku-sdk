@@ -125,15 +125,15 @@ It is also refused when new results changed the suggested winner since you read 
 
 `xaiku_set_variant_weight` is refused while automatic traffic is on. If the user wants fixed shares, ask first, then call `xaiku_set_automatic_traffic` with `enabled: false`. Ask before turning it back on too: that replaces the shares they set. With it off, `leading`, `winner` and `significance` come back and steps 3 to 6 apply again. The user can also switch it themselves on the experiment's Integrate page: the Traffic split card has an `Automatic | By hand` switch. It asks first, and switching to By hand keeps every version's current share. A Manual publish experiment is always set by hand: it has no switch, and `xaiku_set_automatic_traffic` leaves it off.
 
-## When PostHog shows something else
+## When PostHog or GA4 shows something else
 
-A site can send its xaiku views and conversions to its own PostHog too. If the user compares the two:
+A site can send its xaiku views and conversions to its own PostHog or Google Analytics 4 (GA4) too. If the user compares the two:
 
-- **The winner comes from xaiku.** Automatic traffic sends more visitors to the better copy, and PostHog's statistics usually assume a fixed split. To judge a test in PostHog, the user should keep fixed shares ("By hand" on the Integrate page's Traffic split card) from the start of the test. Never switch it without asking.
-- **The counts will not match exactly.** Each tool filters automated visits its own way, ad blockers can stop either one, and nothing is sent to PostHog while capturing is off for the visitor.
+- **The winner comes from xaiku.** Automatic traffic sends more visitors to the better copy, and statistics in other tools usually assume a fixed split. To judge a test there, the user should keep fixed shares ("By hand" on the Integrate page's Traffic split card) from the start of the test. Never switch it without asking.
+- **The counts will not match exactly.** Each tool filters automated visits its own way, ad blockers can stop either one, and visitors who have not agreed to tracking may be missing there.
 - **Match versions by the end of the id,** the `9f3a1c` in `#2 (9f3a1c)`. Archiving a version renumbers the others.
 
-You cannot read their PostHog. Ask for the numbers, and never guess them.
+Unless a tool for it is connected, you cannot read their PostHog or GA4. Ask for the numbers, and never guess them.
 
 ## Charts
 
