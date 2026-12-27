@@ -23,14 +23,14 @@ xaiku starts from its own defaults, applies the voice, then the experiment. **Th
 
 ## How the rules are applied
 
-They apply to everything the AI writes from then on: new versions, and phrase suggestions on existing ones.
+They apply to everything the AI writes from then on: new versions, and phrase suggestions on existing ones. A wish for one batch only is not a rule: it goes in `direction` (`generating-variants`).
 
 - **xaiku applies these itself:** casing, punctuation, replace rules, and the spelling of the product name, brand names and acronyms.
 - **Forbidden words** are checked, and a text that has one is rewritten once. One can still remain, so read the new copy for them.
 - **Price format, date format and the style switches** are instructions to the AI. Check the new copy for them too.
 - Text the user gives (`xaiku_create_variant`, `xaiku_set_field_text`) is saved as typed, apart from the cleanup they agree to. A forbidden word in it is still saved and comes back in `warnings`: tell the user.
 
-Saved versions keep their text until they are generated again.
+Saved versions keep their text until they are written again, or until the user has the rules applied to them (`editing-phrases`, "Changing many versions at once").
 
 ## The rules that change the writing
 
@@ -87,7 +87,7 @@ A list set on an experiment no longer follows later changes to the same list on 
 4. **No voice yet:** ask the user what to call it (never invent a name). Create it with `xaiku_create_voice` and its `toolkit`, attach it with `xaiku_update_experiment` and `patch.voiceId`, then go to step 6.
 5. **Existing voice:** say it changes the writing for every experiment that uses it. Do not quote a count: no tool reports one reliably yet. Once the user agrees, read it with `xaiku_get_voice`, merge only their changes into its `toolkit`, and send the whole object with `xaiku_update_voice`. If this experiment's own `toolkit` sets the same rule, tell the user it still wins here, and offer to take it out.
 6. Confirm in plain words: *"Saved to 'Brand voice': speaks as 'we', never says 'free trial'."*
-7. Continue with `generating-variants`. If versions already exist, say they keep their old wording. Offer to rewrite fields (`editing-phrases`) or to archive them and write new ones (`generating-variants`).
+7. Continue with `generating-variants`. If versions already exist, say they keep their old wording. Offer to apply the rules to them (`editing-phrases`), which covers only what "xaiku applies these itself" lists, or to have them written again (`generating-variants`).
 
 ## Red flags
 

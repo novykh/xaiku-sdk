@@ -188,9 +188,8 @@ describe('built packages', () => {
     const tools = c => c.tools_triggered.split(', ')
 
     const subjects = byPrompt('compare two subject lines')
-    expect(tools(subjects).indexOf('xaiku_analyze_variant')).toBeGreaterThan(
-      tools(subjects).indexOf('xaiku_create_variant')
-    )
+    expect(tools(subjects)).toContain('xaiku_create_variant')
+    expect(tools(subjects)).not.toContain('xaiku_analyze_variant')
     expect(byPrompt('Google Ads').expected_behavior).toMatch(/asks for weekly traffic/i)
     positive
       .filter(c => /\bad\b|ads|email/i.test(c.prompt) && /no clear winner/i.test(c.prompt))

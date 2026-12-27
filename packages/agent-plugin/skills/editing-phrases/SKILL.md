@@ -1,79 +1,133 @@
 ---
 name: editing-phrases
-description: 'Use when the user wants to change one phrase in a version of a xaiku experiment: revise it (3 alternatives), shift its emotion, or rewrite it as another gene type.'
+description: 'Use when the user asks what can I change in xaiku versions, says something feels off or too salesy, wants copy warmer or reworded, or one change in all versions. Also checks and snippets.'
 ---
 
 # editing-phrases
 
 ## Preconditions
 
-- Variants exist.
-- The user has named which variant and which phrase to edit (by index or by pointing at the text).
+- Versions exist.
 - The version is not approved or archived. Those are read-only: suggestions and edits are refused, without using an AI action. Offer to unapprove it (`xaiku_unapprove_variant`) or unarchive it (`xaiku_archive_variant` with `archived: false`) first, and to approve it again after.
 
 ## What a phrase is
 
-xaiku breaks each field's text into semantic phrases. Each phrase has:
+xaiku breaks each part's text into phrases. Each phrase has:
 - `text` — the phrase itself.
-- `emotions[]` — 1-3 detected emotions (e.g., urgency, trust, anticipation).
-- `geneType` — one of Emotional / Formatting / Descriptive / Positioning / Functional.
+- `emotions[]` — 1-3 emotions, the strongest first (e.g., urgency, trust, anticipation).
+- `geneType` — the job it does: Emotional (touches a feeling), Formatting (symbols and punctuation), Descriptive (describes the offer), Positioning (where things sit in the message), Functional (gets people to act).
 
-You reference a phrase by `{ attr: "<field_id>", phraseIndex: N }`.
+You reference a phrase by `{ attr: "<part_id>", phraseIndex: N }`.
 
-## Modes
+### In the dashboard
 
-| Mode | Tool | Use when |
-|---|---|---|
-| Revise | `xaiku_generate_phrase_alternatives(orgId, variantId, attr, phraseIndex, query?)` | User wants up to 3 different phrasings of the same phrase. |
-| Emotion | `xaiku_adjust_emotion(orgId, variantId, attr, phraseIndex, emotion)` | User wants this phrase to feel urgent / trusting / exclusive (etc.) instead. |
-| Gene type | `xaiku_rewrite_gene_type(orgId, variantId, attr, phraseIndex, targetGeneTypes[])` | User wants to switch the phrase's rhetorical role — e.g., from descriptive to functional (CTA). |
+Clicking a phrase opens three tabs. **Revise** has a box for the user's own words and 3 suggestions. **Emotion** lists the phrase's feelings, each with More, Less and Different. **Gene type** offers the phrase doing another job. Tools beside the versions change many of them at once. Everything below does the same from chat.
 
-All three take `variantId` (not experimentId) because phrase edits are variant-scoped. Each call uses one AI action from the plan's allowance. Suggestions follow the writing rules of the experiment and its voice, and the text around the phrase stays as it is. Suggestions with a forbidden word or over the limit are left out while others remain, so one can still come back: check before showing it.
+## When something feels off
 
-## Persisting a picked phrase
+When the user asks what they can change, or dislikes a version without knowing why, show them what xaiku sees:
 
-These three tools only *propose* alternatives — they do not mutate the variant. To persist the user's chosen phrase, call:
+1. Read the versions with `xaiku_list_variants`. It has the phrases and emotions of each part.
+2. Show the version they mean phrase by phrase, with the feeling xaiku found for each:
 
-- `xaiku_apply_phrase(orgId, variantId, attr, phraseIndex, phrase, normalize, emotions?, geneType?, confirmLive?)` — replaces the phrase inside the part's text and saves it. Pass the `emotions` and `geneType` exactly as the chosen suggestion returned them; left out, the old phrase's stay. Before another edit in the same field, read the next `phraseIndex` from the result: phrases can move. Ask whether to clean up spacing and punctuation; pass `normalize: true` unless the user declines.
+   > **#1's subhead, phrase by phrase**
+   > "Sign in with email, Google, GitHub or SSO." — reassuring
+   > "I will set up your account" — personal, odd next to the rest
 
-## Replacing a whole field
+3. Say which phrase you suspect and why, in one line.
+4. Close with 2-3 things they could ask for, in their real words and of different kinds: another way to say that phrase, more or less of a feeling, their own words, one change in every version. Ask which one to try. The new wording then comes from xaiku, not from you.
 
-If the user wants their own text for a whole field, call `xaiku_set_field_text(orgId, variantId, field, text, normalize, confirmLive?)`, then `xaiku_analyze_variant(orgId, variantId)` so phrase tools work again. Their text is saved as typed; writing rules are not applied to it.
+## Missing phrases or feelings
 
-## Live experiments and warnings
+If a part has text but no phrases, or a phrase has no emotions, repair it before you show its phrases or offer to change them. This happens with older versions. Say in plain words that xaiku is reading the parts and feelings again, and call `xaiku_analyze_variant(orgId, variantId, changedField?)`, with `changedField` when only one part needs it. It changes no text, so it also works on approved and live versions. If it fails, say so and show the copy without feelings. Never make up emotions. An empty optional part has nothing to repair.
 
-- On a live experiment, ask the user before changing anything, and pass `confirmLive: true` only after they agree.
-- Text over a field's limit or with a forbidden word is still saved, and the tool returns a warning. Tell the user and offer a shorter version or other wording.
-- Refer to versions by their dashboard label (Control, #1, #2…).
+## From what they say to the tool
 
-## Flow
+| The user says | Do this |
+|---|---|
+| "Other ways to say this", "too long", "not how we talk" | `xaiku_generate_phrase_alternatives(orgId, variantId, attr, phraseIndex?, query?)`: up to 3 wordings of the phrase, or of the whole part without `phraseIndex`. xaiku reads `query` as the user's new text, not as an instruction: use it only for words the user gave, and leave it out for wishes like "warmer" or "shorter". Leave out suggestions that don't solve their problem. |
+| "Too salesy", "make it warmer", "more trust", "less pushy" | `xaiku_adjust_emotion(orgId, variantId, attr, phraseIndex, emotion)`: one rewrite. `emotion` is free text, see below. |
+| "This should tell people what to do", "just describe it" | `xaiku_rewrite_gene_type(orgId, variantId, attr, phraseIndex, targetGeneTypes[])` |
+| Their own words for a phrase | `xaiku_apply_phrase` with their words, without `emotions` and `geneType`: xaiku reads them from the new text. |
+| Their own text for a whole part, or a part of another version | `xaiku_set_field_text` |
+| The same change in several versions | "Changing many versions at once" |
+| "Anything wrong with these?" | `xaiku_check_variants` |
+| "Write these again", "all new ones" | `xaiku_regenerate_variants` (`generating-variants`) |
 
-1. Confirm which version, which part, and what should change. Ask in plain words ("the second sentence of the subhead"), never by index.
-2. Call the right proposal tool.
-3. **Show each alternative in context, not as a fragment.** Every alternative comes back with `text`: the full part with the new phrase already swapped in. For each one, show:
-   - the full part as it would read, with the changed words in **bold**;
-   - how it feels, in 1–2 plain words, and what that changes compared with now ("calmer, less salesy");
-   - one line on what it does for the version as a whole ("now the subhead answers 'do I need an account?'").
+The first three only suggest: nothing is saved until the user picks. Each call uses one AI action. Suggestions follow the writing rules, and the text around the phrase stays as it is. One with a forbidden word or over the limit can still come back: check before showing it.
 
-   Start with the current wording as the baseline, then list the options:
+**Turning a feeling up or down.** In `emotion`, send what the dashboard's buttons send, with a feeling the phrase has now:
+- `more <feeling>` for a stronger one,
+- `less <feeling>` for a softer one,
+- `not <feeling>` for a different one.
+
+Or name the feeling the user asked for, such as `warmer`. When they say it about a whole part ("the subhead is too salesy"), pick the phrase that causes it, change that one, and tell them which one you picked. If the full line doesn't read well with the rewrite, don't offer it: ask for suggestions for the whole part, without `phraseIndex` or `query`, and recommend the one closest to the feeling. If the user wants to go further, save that one first, then ask for more again.
+
+**A whole line feels wrong.** Find the phrase that causes it and change that first. If the whole line has to go, ask for suggestions without `phraseIndex`: up to 3 other ways to say all of it. Save the one they pick with `xaiku_set_field_text` and `normalize: false`, since it is xaiku's own text.
+
+## Saving
+
+- `xaiku_apply_phrase(orgId, variantId, attr, phraseIndex, phrase, normalize, emotions?, geneType?, confirmLive?)` — swaps the phrase and saves. For a suggestion, pass its `emotions` and `geneType` exactly as they came back. Before another edit in the same part, read the next `phraseIndex` from the result: phrases can move.
+- `xaiku_set_field_text(orgId, variantId, field, text, normalize, confirmLive?)` — replaces a whole part with the user's text or a whole-line suggestion they picked, exactly as given; writing rules are not applied to it. xaiku finds its phrases and feelings and saves in one step.
+
+For the user's own words, ask whether to clean up spacing and punctuation; pass `normalize: true` unless they decline.
+
+If the tool says nothing was saved, tell the user the old text is still there, and try once more.
+
+On a live experiment, ask before changing anything, and pass `confirmLive: true` only after they agree. Text over a limit or with a forbidden word is still saved and comes back with a warning: tell the user and offer other wording.
+
+## Flow for one phrase
+
+1. Settle which version, which part, and what should change. Ask in plain words ("the second sentence of the subhead"), never by index. If they can't say, start at "When something feels off".
+2. Call the tool that fits.
+3. **Show each suggestion in place, not as a fragment.** Every one comes back with `text`: the full part with the new phrase in it. Start with the part as it is now, then each option with the changed words in **bold**, how it feels, and what that changes:
 
    > **Subhead now:** Use your email, Google, GitHub or SSO. I will set up your account if you're new. — *feels: personal, odd*
    > **a.** Use your email, Google, GitHub or SSO. **First time? We'll create your account.** — *feels: welcoming, clear.* Speaks to new visitors directly.
    > **b.** …
 
    Recommend one and say why in one line.
-4. When the user picks, call `xaiku_apply_phrase` with the chosen phrase, its emotions and its gene type.
-5. Re-read the version with `xaiku_list_variants` and show the **whole version** as it now reads (all parts), so the user sees the edit in place. If the saved text doesn't contain the new phrase, say so plainly and stop editing.
+4. When the user picks, save it with `xaiku_apply_phrase` (a whole line: `xaiku_set_field_text`).
+5. Read the version again with `xaiku_list_variants` and show it whole. If the saved text doesn't have the new phrase, say so plainly and stop editing.
+
+## Changing many versions at once
+
+`xaiku_edit_variants(orgId, experimentId, action, variantIds?, fields?, preview?, confirmLive?)`, plus what the action takes. Leave out `variantIds` for every version that can be edited, and `fields` for every part. Approved versions and the control are skipped. The control is today's live copy, so leave it as it is, also when the user says "all versions", unless the user names it. Say that you left it.
+
+| The user says | `action` and what it takes |
+|---|---|
+| "Title Case on all the buttons" | `change_case`, with `casing`: `sentence`, `title`, `upper` or `lower` |
+| "Tidy up the quotes and dashes" | `clean_up` |
+| "Use our word swaps on these" | `apply_replace_rules`: the replace rules saved in the writing rules |
+| "Make the old ones follow the new rules" | `apply_writing_rules`: casing, punctuation, replace rules and names. It cannot turn "I" into "we" or reword a banned phrase. |
+| "Change 'login' to 'sign in' everywhere" | `find_replace`, with `find`, `replace` (empty deletes the text), `wholeWord?` (default true), `matchCase?` (default false), `preserveCase?` (default true: keeps the capitals of the text it replaces; `false` for a name with exact spelling) |
+| "Add 'No card needed' to every subhead" | `add_text`, with `text`, `position` (`append` or `prepend`), `separator?`. Normally pass one, such as a space: without it the two texts touch. |
+
+1. Call it with `preview: true`. Nothing is saved and no AI action is used. `find_replace` and `add_text` also tidy spacing and punctuation in every part they cover, and the preview shows it.
+2. Show each change before and after, by version name, any `warnings`, and which versions were skipped and why. With many changes, show a few and the total. Point out lines that now read badly. If nothing matched, say so and offer the wording those versions do use.
+3. Ask if you should go ahead.
+4. After a yes, make the same call without `preview`. If it is refused, nothing was changed. If the tool says the change may already be saved, read the versions with `xaiku_list_variants` before trying again.
+
+A change that should also hold for future versions is a writing rule: offer to save it (`setting-writing-rules`).
+
+## Checks
+
+`xaiku_check_variants(orgId, experimentId)` looks for banned words, ALL CAPS, too much punctuation or emoji, a product name or price format that doesn't match the rules, and versions that are almost the same. It changes nothing and gives no score. Tell the user what matters and offer a fix from the tables above.
+
+## Snippets
+
+Snippets are lines the user saved to use again, such as a guarantee or a legal note. They are not code.
+- `xaiku_list_snippets(orgId)` — lists them. Add one to versions with `add_text`.
+- `xaiku_create_snippet(orgId, title, content, tags?)` — saves a line when the user asks to keep it. Changing or deleting one is done in the dashboard.
 
 ## Red flags
 
 | Thought | Reality |
 |---|---|
-| "I'll rewrite a whole field to change one phrase" | No — phrase-level editing preserves the analysis on unchanged phrases. Whole-field rewrites are for whole-field problems (see below). |
-| "I can generate alternatives myself" | No — xaiku's tool respects voice, gene type, and character limits. Your hand-written alternatives don't. |
-| "I'll fix the casing or 'I' → 'we' phrase by phrase" | No. A phrase edit changes one phrase; the rest of the field keeps its old casing. For a whole-field style fix use `xaiku_set_field_text`, or fix the rule (`setting-writing-rules`) and generate again. |
-| "I'll apply phrases, then rewrite the same field anyway" | No. Rewriting a field with `xaiku_set_field_text` throws away the phrase work on it. Pick one route per field. |
+| "I can write the alternatives myself" | No. xaiku's suggestions follow the voice, the rules and the limits, and come with their feelings. |
+| "I'll rewrite the whole part to change one phrase" | No. Change the phrase; the rest keeps its phrases and feelings. |
+| "I'll fix the casing or 'I' → 'we' phrase by phrase" | No. Use `apply_writing_rules` for casing. For "I" → "we", fix the rule (`setting-writing-rules`) and have the versions written again. |
 
 ## Next likely skill
 
-Back to orchestrator routing — often `reading-the-forecast` or another `editing-phrases` call. If the edit was made to fix a phrase AI models misread, run AI reads again (`reading-ai-reads`): the saved reads are about the old copy.
+Often `reading-the-forecast`, or another edit. If the edit was made to fix a phrase AI models misread, run AI reads again (`reading-ai-reads`): the saved reads are about the old copy.

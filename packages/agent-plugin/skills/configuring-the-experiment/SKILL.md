@@ -58,7 +58,7 @@ experiment.samplePlan = {
    - `no_control`: ask which version is their current copy, then call `xaiku_set_variant_control`. If it is not there, ask for the text and add it with `xaiku_create_variant` and `control: true`.
    - `no_approved_variants`: ask which new versions they want in the test, then call `xaiku_approve_variant` for each one they name. The control does not count. With no new version yet, go to `generating-variants`.
 4. Call `xaiku_get_experiment` to read the current `samplePlan`, merge the new values, then call `xaiku_update_experiment` with `patch.samplePlan` set to the merged values.
-5. Re-call `xaiku_get_readiness` to confirm. Report the sample plan in plain English, reading from `stats.estimatedWeeks`: *"With 10k weekly visitors at a 5% baseline, detecting a 10% lift needs ~2 weeks."*
+5. Re-call `xaiku_get_readiness` to confirm. Report the sample plan in plain English, reading from `stats.estimatedWeeks`: *"With 10,000 visitors a week and 5% signing up today, it takes about 2 weeks to spot a 10% improvement."*
 6. Flag any warnings (e.g., `underpowered` → ask if they want to lower MDE or extend timeline).
 
 ## Red flags
