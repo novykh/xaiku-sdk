@@ -1,5 +1,12 @@
 # @xaiku/react
 
+## 1.5.3
+
+### Patch Changes
+
+- Updated dependencies [a9f57a4]
+  - @xaiku/browser@1.3.2
+
 ## 1.5.2
 
 ### Patch Changes
