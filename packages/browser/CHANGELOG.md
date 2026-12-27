@@ -1,5 +1,14 @@
 # @xaiku/browser
 
+## 1.3.2
+
+### Patch Changes
+
+- a9f57a4: A returning Next.js visitor keeps their version when the server cannot reach xaiku. The browser, which then fetches for itself, now knows which versions the visitor already saw. Before, it could pick another one if the traffic shares had changed, and it could drop the versions of experiments that page did not ask for from the `xaiku_variants` cookie.
+- Updated dependencies [a9f57a4]
+  - @xaiku/shared@1.5.2
+  - @xaiku/core@1.0.12
+
 ## 1.3.1
 
 ### Patch Changes
