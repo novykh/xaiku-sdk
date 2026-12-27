@@ -21,6 +21,7 @@ describe('experiments', () => {
   afterEach(() => {
     sdk.storage.delete('__xaiku__experiments__')
     sdk.storage.delete('__xaiku__variants__')
+    sdk.storage.delete('__xaiku__seen_variants__')
   })
 
   it('a variants:select listener can read the selected variant through the sdk', async () => {

@@ -5,6 +5,7 @@ import selectVariant from './selectVariant'
 
 const experimentsKey = '__xaiku__experiments__'
 const variantsKey = '__xaiku__variants__'
+const seenVariantsKey = '__xaiku__seen_variants__'
 
 const checkSize = (experiments, storeName) => {
   switch (storeName) {
@@ -37,6 +38,28 @@ export default async sdk => {
   let localVariants = sdk.options.variants ?? null
 
   let storage = sdk.storage
+  let fetching = 0
+
+  sdk.isFetchingExperiments = () => fetching > 0
+
+  // Another page can ask for other experiments, and must not make this visitor's variants forgotten
+  const readSeenVariants = () => sdk.storage.get(seenVariantsKey) ?? {}
+
+  sdk.getSeenVariant = experimentId => readSeenVariants()[experimentId] ?? null
+
+  const rememberVariants = variants => {
+    const seen = Object.entries(variants)
+      .filter(([, variant]) => variant?.selected?.id != null)
+      .map(([uid, { selected }]) => [uid, { id: selected.id, label: selected.label }])
+    sdk.storage.set(seenVariantsKey, { ...readSeenVariants(), ...Object.fromEntries(seen) })
+  }
+
+  // What the page asked for and did not get has ended or is paused
+  const forgetEnded = (ids, fetched) => {
+    const isRunning = uid => fetched[uid] || (ids.length > 0 && !ids.includes(uid))
+    const running = Object.entries(readSeenVariants()).filter(([uid]) => isRunning(uid))
+    sdk.storage.set(seenVariantsKey, Object.fromEntries(running))
+  }
 
   sdk.setExperiments = experiments => {
     onNextTick(() => {
@@ -59,7 +82,10 @@ export default async sdk => {
 
     ids = ids ? (Array.isArray(ids) ? ids : [ids]) : []
 
+    fetching++
     const fetched = await fetchExperiments(sdk, ids)
+    fetching--
+    if (fetched) forgetEnded(ids, fetched)
     const experiments = fetched ?? storage.get(experimentsKey) ?? {}
 
     sdk.setExperiments(experiments)
@@ -82,6 +108,7 @@ export default async sdk => {
 
   sdk.setVariants = variants => {
     localVariants = variants
+    rememberVariants(variants)
     onNextTick(() => sdk.storage.set(variantsKey, variants))
   }
 
@@ -93,7 +120,10 @@ export default async sdk => {
     if (!force && previous) return previous
 
     const variants = Object.keys(experiments).reduce((h, uid) => {
-      const seenId = previous?.[uid]?.selected?.id ?? sdk.options.selectedVariantIds?.[uid]
+      const seenId =
+        previous?.[uid]?.selected?.id ??
+        sdk.getSeenVariant(uid)?.id ??
+        sdk.options.selectedVariantIds?.[uid]
       h[uid] =
         keepVariant(experiments[uid], seenId) ?? selectVariant(experiments[uid], sdk.guid, uid)
       return h
@@ -126,7 +156,8 @@ export default async sdk => {
     return control ? variant.control : variant.selected
   }
 
-  sdk.getVariantId = experimentId => sdk.getVariant(experimentId)?.id ?? null
+  sdk.getVariantId = experimentId =>
+    sdk.getVariant(experimentId)?.id ?? sdk.getSeenVariant(experimentId)?.id ?? null
 
   sdk.getVariantText = (experimentId, partId, { control = false } = {}) => {
     const variant = sdk.getVariant(experimentId, { control })

@@ -100,6 +100,11 @@ events.trackConversion({
 
 Reported event name: `conversion`
 
+Without a `variantId`, the SDK uses the version this visitor was given:
+
+- If the versions are still loading, the conversion waits for them. If the visitor leaves first, it is sent without a version. Clicks work the same way.
+- On a page whose `experimentIds` list other experiments, the version from the earlier page is used. This stops when a page that asks for the experiment finds it ended or paused.
+
 ### trackTimeToConversion
 
 Records the elapsed time between an initial impression and a later conversion.
