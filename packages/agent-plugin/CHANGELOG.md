@@ -1,5 +1,11 @@
 # @xaiku/agent-plugin
 
+## 0.6.0
+
+### Minor Changes
+
+- 3234356: Your assistant can now also set up sending results to your own Google Analytics 4, and asks for the SDK versions that fix the PostHog option.
+
 ## 0.5.0
 
 ### Minor Changes
