@@ -30,35 +30,44 @@ export const useTrackView = ({ experimentId, variantId, partId }) => {
   }, [sdk, experimentId, variantId, partId])
 }
 
-export const useTrackClick = ({ experimentId, variantId, partId }) => {
+// The function given to runWithSdk must stay the same between renders: a repeated one waits once
+const useTrackEvent = track => {
   const runWithSdk = useRunWithSdk()
 
-  return useCallback(() => {
-    if (!experimentId) return
+  return useCallback(() => runWithSdk(track), [runWithSdk, track])
+}
 
-    runWithSdk(sdk =>
+export const useTrackClick = ({ experimentId, variantId, partId }) => {
+  const track = useCallback(
+    sdk => {
+      if (!experimentId) return
+
       sdk.track.events.trackClick({
         experimentId,
         variantId: variantId || sdk.getVariantId(experimentId),
         partId,
       })
-    )
-  }, [runWithSdk, experimentId, variantId, partId])
+    },
+    [experimentId, variantId, partId]
+  )
+
+  return useTrackEvent(track)
 }
 
 export const useTrackConversion = ({ experimentId, variantId, partId, value }) => {
-  const runWithSdk = useRunWithSdk()
+  const track = useCallback(
+    sdk => {
+      if (!experimentId) return
 
-  return useCallback(() => {
-    if (!experimentId) return
-
-    runWithSdk(sdk =>
       sdk.track.events.trackConversion({
         experimentId,
         variantId: variantId || sdk.getVariantId(experimentId),
         partId,
         value,
       })
-    )
-  }, [runWithSdk, experimentId, variantId, partId, value])
+    },
+    [experimentId, variantId, partId, value]
+  )
+
+  return useTrackEvent(track)
 }
