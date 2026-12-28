@@ -40,11 +40,12 @@ export const useRunWithSdk = () => {
 const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
   const [sdk, setSdk] = useState(sdkProp || null)
   const sdkRef = useRef(sdk)
-  const waitingRef = useRef([])
+  // A Set, because StrictMode runs an effect twice and hands over the same function again
+  const waitingRef = useRef(new Set())
 
   const runWithSdk = useCallback(callback => {
     if (sdkRef.current) callback(sdkRef.current)
-    else waitingRef.current.push(callback)
+    else waitingRef.current.add(callback)
   }, [])
 
   useEffect(() => {
@@ -58,16 +59,16 @@ const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
     })
     setSdk(instance)
 
-    return () => {
-      // StrictMode runs every effect again, so the calls made so far will be repeated
-      waitingRef.current = []
-      instance?.destroy?.()
-    }
+    return () => instance?.destroy?.()
   }, [])
 
   useEffect(() => {
     sdkRef.current = sdk
-    if (sdk) waitingRef.current.splice(0).forEach(callback => callback(sdk))
+    if (!sdk) return
+
+    const waiting = waitingRef.current
+    waitingRef.current = new Set()
+    waiting.forEach(callback => callback(sdk))
   }, [sdk])
 
   return (

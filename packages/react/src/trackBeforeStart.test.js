@@ -1,4 +1,4 @@
-import React, { StrictMode, useEffect, useState } from 'react'
+import React, { StrictMode, useEffect, useRef, useState } from 'react'
 import { render, act } from '@testing-library/react'
 import makeSdk from '@xaiku/browser'
 import XaikuProvider, { XaikuContext } from './provider'
@@ -68,6 +68,36 @@ describe('tracking before the SDK has started', () => {
     ['an effect that follows the callback, in StrictMode', FollowsCallback, StrictMode],
   ])('counts one sale from %s', async (_name, Page, Wrapper) => {
     expect(await visit(<Page />, { Wrapper })).toEqual([['conversion', 'v1', 20]])
+  })
+
+  it.each([
+    ['', React.Fragment],
+    [', in StrictMode', StrictMode],
+  ])(
+    'counts one sale from an effect that guards against running twice%s',
+    async (_name, Wrapper) => {
+      const Page = () => {
+        const isCounted = useRef(false)
+        const trackConversion = useTrackConversion({ experimentId: 'e1' })
+        useEffect(() => {
+          if (isCounted.current) return
+          isCounted.current = true
+          trackConversion()
+        }, [trackConversion])
+        return null
+      }
+      expect(await visit(<Page />, { Wrapper })).toEqual([['conversion', 'v1', undefined]])
+    }
+  )
+
+  it('counts the sales of two components on one page', async () => {
+    const page = (
+      <>
+        <RunsOnce />
+        <RunsOnce />
+      </>
+    )
+    expect(await visit(page, { Wrapper: StrictMode })).toHaveLength(2)
   })
 
   it('sends a click made as the page opens', async () => {
