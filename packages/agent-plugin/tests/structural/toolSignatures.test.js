@@ -80,6 +80,7 @@ const SERVER_PARAMS = {
   xaiku_create_snippet: [...org, 'title', 'content', 'tags'],
   xaiku_approve_variant: [...org, 'id', 'confirmLive'],
   xaiku_unapprove_variant: [...org, 'id', 'confirmLive'],
+  xaiku_like_variant: [...org, 'id', 'liked', 'confirmLive'],
   xaiku_set_variant_weight: [...org, 'id', 'weight'],
   xaiku_set_automatic_traffic: [...org, 'experimentId', 'enabled'],
   xaiku_promote_winner: [...org, 'experimentId', 'winnerId', 'confirmLive'],

@@ -7,7 +7,8 @@ description: 'Use when the user wants the versions of a xaiku experiment forecas
 
 ## Preconditions
 
-- At least 2 versions, counting only the control and the approved ones. A control and one approved version is enough; so are two approved versions with no control.
+- At least 2 versions, counting only the control and the approved ones. A control and one approved version is enough; so are two approved versions with no control. The control needs no approval.
+- A paid plan. `test.canForecast` covers both: when it is false, don't offer a forecast.
 
 ## Tool
 
@@ -33,7 +34,7 @@ description: 'Use when the user wants the versions of a xaiku experiment forecas
 
 ## Not enough variants
 
-If the tool returns `needs_more_variants`, tell the user it takes 2 versions, counting the control and the approved ones, and offer to approve one or add more.
+If the tool returns `needs_more_variants`, tell the user it takes 2 versions, counting the control and the approved ones, and offer to approve one or add more. `test.control` and `test.approved` from `xaiku_list_variants` say what is there already.
 
 ## No forecast on this plan
 

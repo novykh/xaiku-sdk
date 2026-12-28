@@ -131,7 +131,7 @@ A site can send its xaiku views and conversions to its own PostHog or Google Ana
 
 - **The winner comes from xaiku.** Automatic traffic sends more visitors to the better copy, and statistics in other tools usually assume a fixed split. To judge a test there, the user should keep fixed shares ("By hand" on the Integrate page's Traffic split card) from the start of the test. Never switch it without asking.
 - **The counts will not match exactly.** Each tool filters automated visits its own way, ad blockers can stop either one, and visitors who have not agreed to tracking may be missing there.
-- **Match versions by the end of the id,** the `9f3a1c` in `#2 (9f3a1c)`. Archiving a version renumbers the others.
+- **Match versions by the end of the id,** the `9f3a1c` in `#2 (9f3a1c)`. The name in front changes when a version becomes the control, stops being it, or is archived. The end of the id never does.
 
 Unless a tool for it is connected, you cannot read their PostHog or GA4. Ask for the numbers, and never guess them.
 

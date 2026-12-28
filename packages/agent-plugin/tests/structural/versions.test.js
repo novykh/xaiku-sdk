@@ -164,3 +164,89 @@ test('a new experiment comes with a link in the form the other guides use', () =
   expect(section('creating-an-experiment', 'Flow')).toContain(link)
   expect(guide('reading-results')).toContain(link)
 })
+
+describe('who is speaking', () => {
+  const rules = () => guide('setting-writing-rules')
+
+  test.each(['i', 'we', 'third', 'none'])('the guide lists the value "%s"', value =>
+    expect(section('setting-writing-rules', 'The rules that change the writing')).toContain(
+      `| \`'${value}'\` |`
+    )
+  )
+
+  test("the default is 'we', and person is not a switch", () => {
+    expect(rules()).toMatch(/default is `'we'`/)
+    expect(rules()).not.toMatch(/person: (true|false)|\| `person` \|/)
+  })
+
+  test.each(names)('%s has no old switch count and no "I" default', name => {
+    expect(guide(name)).not.toMatch(/\b(7|seven) (style )?switches/i)
+    expect(guide(name)).not.toMatch(/first person \("I"\)|write as "I"|and as "I"/)
+  })
+})
+
+describe('version numbers', () => {
+  test.each(names)('%s never says a number moves', name =>
+    expect(guide(name)).not.toMatch(/renumber/i)
+  )
+
+  test('a number is kept for good and an archived version is named', () => {
+    const talking = section('using-xaiku', 'Talking to the user')
+    expect(talking).toMatch(/keeps its number/)
+    expect(talking).toContain('Archived #2')
+  })
+
+  test('AI reads do not say an archived version has no label', () =>
+    expect(guide('reading-ai-reads')).not.toMatch(/archived[^.\n]*has no `label`/))
+})
+
+describe('where the test stands comes from the tool result', () => {
+  const standing = () => section('using-xaiku', 'Where the test stands')
+
+  test.each(['control', 'approved', 'shown', 'live', 'canForecast', 'next'])(
+    'using-xaiku explains `%s`',
+    field => expect(standing()).toContain(`\`${field}\``)
+  )
+
+  test.each([
+    'generating-variants',
+    'reading-the-forecast',
+    'going-live',
+    'editing-phrases',
+    'creating-an-experiment',
+  ])('%s reads it', name => expect(guide(name)).toMatch(/`test(\.\w+)?`/))
+
+  test('a forecast is offered only when it can run', () => {
+    ;['generating-variants', 'editing-phrases', 'reading-the-forecast'].forEach(name =>
+      expect({ name, text: guide(name) }).toEqual({
+        name,
+        text: expect.stringContaining('`test.canForecast`'),
+      })
+    )
+  })
+
+  test('the current copy in notes is not called the control', () => {
+    const row = guide('creating-an-experiment')
+      .split('\n')
+      .find(line => line.startsWith('| `notes` |'))
+    expect(row).toMatch(/does not make it the control/)
+    expect(row).not.toMatch(/becomes the control/)
+  })
+})
+
+describe('liking is a shortlist', () => {
+  const liking = () =>
+    section('generating-variants', 'Approving, control and archive')
+      .split('\n')
+      .filter(line => /like|shortlist/i.test(line))
+      .join('\n')
+
+  test('it is told apart from approving, with a question only when unclear', () => {
+    expect(liking()).toContain('xaiku_like_variant(orgId, id, liked, confirmLive?)')
+    expect(liking()).toMatch(/visitors see nothing new/i)
+    expect(liking()).toMatch(/only (if|when)[^.]*unclear/i)
+  })
+
+  test('unliking an approved version says the approval goes too', () =>
+    expect(liking()).toMatch(/`liked: false`[^.]*approval/))
+})

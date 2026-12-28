@@ -28,7 +28,7 @@ The tool name says "machine read". To the user it is always "AI reads".
 - `readers`, `readsPerReader`, `question`, `judge`, `createdAt` — which models read, how many times each, what they were asked, which model checked, and when.
 - `stale` — `null` when the run describes the versions as they are now. Otherwise three lists of versions: `changed` (the copy was edited since the run), `unread` (the run did not read them) and `removed` (read then, but gone or no longer the control or approved).
 - `variants[]` — one per version read, with:
-  - `label` and the `copy` that was read. A version archived or removed since the run has no `label`.
+  - `label` and the `copy` that was read. A version that no longer exists has no `label`.
   - `reads` — how many reads the version got: the number of models times the reads per model.
   - `misstatedReads` — how many of those reads got something wrong. A read that got two phrases wrong counts once.
   - `lostPhrases[]` — the phrases most reads left out, each with its `field`, `phraseIndex`, `phrase` and `dropped` (how many reads left it out).

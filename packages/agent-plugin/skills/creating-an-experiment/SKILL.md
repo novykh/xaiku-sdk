@@ -59,7 +59,7 @@ A user may go past advice, never past a hard limit. If the result of `xaiku_crea
 | `name` | Required. The name shown in the dashboard. |
 | `template` | Required. The parts above. |
 | `channel` | One of `web`, `app`, `email`, `social`, `ads`, `sms`, `push`, `other`. |
-| `notes` | The brief the writer reads as context. Put the current copy here (it becomes the control later), the facts that may be claimed, and what must not be said. Only what holds for the whole test: a request for one batch goes in `direction` (`generating-variants`). |
+| `notes` | The brief the writer reads as context. Put the current copy here, the facts that may be claimed, and what must not be said. Only what holds for the whole test: a request for one batch goes in `direction` (`generating-variants`). The current copy in `notes` is for the writer to read; that does not make it the control. |
 | `intent` | The goal, for example "more sign-ups from first-time visitors". |
 | `tone` | How it should sound, in the user's words. |
 | `audience` | Who reads it. |
@@ -69,7 +69,7 @@ A user may go past advice, never past a hard limit. If the result of `xaiku_crea
 | `variants` | How many versions the experiment holds. |
 | `description` | Stored for the dashboard only. The writer does not read it, so put anything the writer needs in `notes`. |
 
-Writing rules (casing, "we" or "I", banned words, exact spellings) go in `toolkit`, for this experiment only, or on a voice that several experiments share. Settle them after the structure: see `setting-writing-rules`.
+Writing rules (who is speaking, casing, banned words, exact spellings) go in `toolkit`, for this experiment only, or on a voice that several experiments share. Settle them after the structure: see `setting-writing-rules`.
 
 ## Optional but recommended: classify the channel
 
@@ -89,9 +89,9 @@ defaults to manual-primary with the SDK still one click away.
 2. Ask **one short question at a time**, and only for what is still missing. Ask where it runs (the channel) first if you cannot tell. Do not ask about tone or voice until the structure is agreed.
 3. Infer the parts, and set their limits from "Character limits".
 4. Propose the name and template in one message, with every limit and with fixed parts marked as fixed. Say whether a limit is the platform's rule or advice: *"I'll create 'Summer sale Google Ads' with one part that gets rewritten, the headline (30 characters, Google's limit). OK?"*
-5. On approval, call `xaiku_create_experiment`. Then give the user the link: `https://xaiku.com/dashboard/{slug}/experiments/{experimentId}`. `{slug}` is the workspace's `slug` from `xaiku_list_orgs` (`personal` for the personal workspace), not its id.
+5. On approval, call `xaiku_create_experiment`. Then give the user the link: `https://xaiku.com/dashboard/{slug}/experiments/{experimentId}`. `{slug}` is the workspace's `slug` from `xaiku_list_orgs` (`personal` for the personal workspace), not its id. `test` in the result shows there is no control yet. If the user wants their current copy as the control, add it with `xaiku_create_variant` and `control: true`.
 6. If the user rejects the proposal, propose again with their correction applied. Don't only apologise, and don't ask which parts to keep.
-7. Hand off to `setting-writing-rules` (settles "we" or "I" and other rules, for this experiment or on a voice), then `generating-variants`.
+7. Hand off to `setting-writing-rules` (settles who is speaking and other rules, for this experiment or on a voice), then `generating-variants`.
 
 ## Red flags
 

@@ -27,7 +27,7 @@ They apply to everything the AI writes from then on: new versions, and phrase su
 
 - **xaiku applies these itself:** casing, punctuation, replace rules, and the spelling of the product name, brand names and acronyms.
 - **Forbidden words** are checked, and a text that has one is rewritten once. One can still remain, so read the new copy for them.
-- **Price format, date format and the style switches** are instructions to the AI. Check the new copy for them too.
+- **Price format, date format, who is speaking and the style switches** are instructions to the AI. Check the new copy for them too.
 - Text the user gives (`xaiku_create_variant`, `xaiku_set_field_text`) is saved as typed, apart from the cleanup they agree to. A forbidden word in it is still saved and comes back in `warnings`: tell the user.
 
 Saved versions keep their text until they are written again, or until the user has the rules applied to them (`editing-phrases`, "Changing many versions at once").
@@ -47,7 +47,8 @@ Saved versions keep their text until they are written again, or until the user h
 | `consistency.dateTimeFormat` | An example date to follow. | `'12 Nov 2026'` |
 | `replace.rules` | `[{ find, replace }]` pairs, swapped in everything the AI writes. | `[{ find: 'login', replace: 'sign in' }]` |
 | `uniqueness.threshold` | How alike two versions may be, 0 to 1 (default 0.7). It guides the writer and sets the `variants_similar` warning. | `{ uniqueness: { threshold: 0.6 } }` |
-| `textStyles` | The 7 style switches below. | `{ textStyles: { person: false } }` |
+| `textStyles.person` | Who is speaking: `'i'`, `'we'`, `'third'` or `'none'`. See below. | `{ textStyles: { person: 'third' } }` |
+| `textStyles` | The six style switches below. | `{ textStyles: { storytelling: true } }` |
 
 ### Lists replace, they never add
 
@@ -55,19 +56,31 @@ Saved versions keep their text until they are written again, or until the user h
 
 A list set on an experiment no longer follows later changes to the same list on its voice.
 
-### The 7 style switches (`toolkit.textStyles`)
+### Who is speaking (`toolkit.textStyles.person`)
+
+One of four values. The default is `'we'`.
+
+| Value | In the dashboard | Who speaks |
+|---|---|---|
+| `'i'` | I | One person: "I check every order." |
+| `'we'` | We | The company: "We check every order." |
+| `'third'` | Third person | The company is named: "Acme checks every order." |
+| `'none'` | Neither | Nobody is named: "Every order, checked." |
+
+Copy may say "you" and "your" to the reader with all four. For `'third'` the writer needs the company's name: if `notes` doesn't have it, ask.
+
+### The six style switches (`toolkit.textStyles`)
 
 | Key | `true` tells the writer | `false` tells the writer | Default |
 |---|---|---|---|
 | `personalize` | Create personalized content to connect with readers directly. | Use a general tone to address a broader audience. | `true` |
 | `storytelling` | Present content as a narrative with characters, setting, and plot. | Present content as a straightforward announcement or argument. | `false` |
 | `active` | Write in active voice for clearer, more engaging text. | Write in passive voice for a more formal tone or to emphasize the action over the subject. | `true` |
-| `person` | Use first person to create an intimate, personal connection. ("I") | Use third person for a more formal and objective approach. (a company speaking as "we") | `true` |
 | `factual` | Base content solely on facts and data. | Include opinions and interpretations to personalize and add perspective. | `true` |
 | `simple` | Use simple sentences for clarity and ease of reading. | Use complex sentences to convey detailed and nuanced information. | `true` |
 | `concise` | Use concise language that sticks to the essentials. | Use detailed descriptions to provide depth and enrich the narrative. | `true` |
 
-**The defaults write in sentence case and in first person ("I").** A brand page almost always needs `textStyles.person: false`. Settle it before the first generation.
+**The defaults write in sentence case, with the company speaking as "we".** That suits most brand copy. Settle who is speaking before the first generation.
 
 ## Tools
 
@@ -81,7 +94,7 @@ A list set on an experiment no longer follows later changes to the same list on 
 ## Flow
 
 1. Read the experiment with `xaiku_get_experiment`: its `voiceId`, its own `toolkit` and `writingSettings`.
-2. Ask at most one question about the writing, and only for what the user has not already said: *"Should it read like the company ('we') or like a person ('I')?"* Mention that it writes in sentence case unless they prefer Title Case. Add words to avoid or exact spellings only when the user mentions them.
+2. Ask at most one question about the writing, and only for what the user has not already said: *"Who's speaking: the company as 'we', one person as 'I', the company by its name, or nobody? It's 'we' unless you say otherwise."* If their current copy already shows it, use that and say so instead of asking. Mention that it writes in sentence case unless they prefer Title Case. Add words to avoid or exact spellings only when the user mentions them.
 3. Unless the user already said, ask where the rule belongs: *"Just this experiment, or every experiment on 'Brand voice'?"* With no voice yet, offer this experiment or a new voice.
    **Just this experiment** (also when creating a voice fails with `Voice profiles start on Starter.`): merge the change into the experiment's own `toolkit`, send the whole object with `xaiku_update_experiment` and `patch.toolkit`, say it applies to this experiment only, and skip steps 4 to 6, which are about voices.
 4. **No voice yet:** ask the user what to call it (never invent a name). Create it with `xaiku_create_voice` and its `toolkit`, attach it with `xaiku_update_experiment` and `patch.voiceId`, then go to step 6.
@@ -97,10 +110,10 @@ A list set on an experiment no longer follows later changes to the same list on 
 | "I'll put the fixed button words in `statics`" | No. `statics` means words every version **must include**. Fixed text is a template part with `editable: false`. |
 | "I'll send only the new banned word" | No. The list replaces the one in effect. Send the full list from `writingSettings` plus the new word. |
 | "I'll copy all of `writingSettings` into `toolkit`" | No. Send what is already saved there plus the user's change. Anything else stops following the voice and the defaults. |
-| "I'll set `textStyles` at the top level of the voice" | That replaces all 7 switches. Send only the changed ones in `toolkit.textStyles`; the voice keeps the rest. |
-| "The rule is saved, so the new copy follows it" | Check the copy. A forbidden word can remain, and formats and style switches are only instructions. |
+| "I'll set `textStyles` at the top level of the voice" | That replaces everything in it: who is speaking and all six switches. Send only what changed in `toolkit.textStyles`; the voice keeps the rest. |
+| "The rule is saved, so the new copy follows it" | Check the copy. A forbidden word can remain, and formats, who is speaking and the style switches are only instructions. |
 | "I'll name the voice 'Default'" | No. Ask the user for the name. |
-| "The defaults are fine" | They write as "I". Check with the user before the first generation. |
+| "They don't want 'I', so it must be 'we'" | There are four choices. The company can also be named, or nobody. |
 
 ## Next likely skill
 

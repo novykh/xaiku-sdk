@@ -95,9 +95,9 @@ digraph routing {
 | `connecting-to-xaiku` | First-run OAuth handshake. |
 | `selecting-an-organization` | Resolve orgId for the session. |
 | `managing-voices` | Create, edit, or pick a brand voice. |
-| `setting-writing-rules` | Casing, "we" or "I", banned words, exact spellings and formats, for one experiment or on a voice. |
+| `setting-writing-rules` | Who is speaking, casing, banned words, exact spellings and formats, for one experiment or on a voice. |
 | `creating-an-experiment` | Turn a user description into an experiment (with template). |
-| `generating-variants` | Have versions written, add the user's own, replace, approve, set the control. |
+| `generating-variants` | Have versions written, add the user's own, replace, shortlist, approve, set the control. |
 | `editing-phrases` | Change a phrase, a feeling or a whole part, make one change across versions, run checks, use saved snippets. |
 | `configuring-the-experiment` | Metric, baseline, MDE, weekly traffic, readiness. |
 | `reading-the-forecast` | 5-dim scoring, leaderboard, compare. |
@@ -154,6 +154,17 @@ The same rules xaiku's own chat follows:
 - When you say you'll change something, make the tool call in the same turn.
 - Agree the structure first (what gets tested). Voice, tone and writing rules come after.
 
+## Where the test stands
+
+`xaiku_list_variants`, `xaiku_create_experiment` and the tools that add, write, approve, archive or change versions return `test`. Speak about the control, approvals, the forecast and the next step only from the latest one, never from memory. If you have none, call `xaiku_list_variants`.
+
+- `control`: `Control`, or `null` when none is set. The user's current copy is the control only once it is saved as one: `xaiku_create_variant` with `control: true`.
+- `approved`: the approved versions, without the control.
+- `shown`: what visitors get, or will get once live. The control is there without approval.
+- `live`: whether visitors get them now.
+- `canForecast`: whether a forecast can run now, plan included. When it is false, don't offer one.
+- `next`: the next step, in one sentence. Say it in your own words when the user is ready to move on, not after every change.
+
 ## Showing versions
 
 A chat can write copy without xaiku. What xaiku adds is that it knows how each phrase feels and can change that one phrase while the rest stays. Let the user see that.
@@ -185,7 +196,7 @@ The user is usually a marketer, not an engineer. They should see copy, not data.
 
 - **Never paste tool output.** No JSON, field names (`parts`, `attr`, `phraseIndex`, `geneType`), hex colours, or raw IDs. Translate every result into plain words.
 - **Say what you're doing, not which tool.** "Writing 3 versions of your banner…", not "Calling xaiku_generate_variants".
-- **Name versions by their dashboard label** (Control, #1, #2…), as the tools return them, so the user can find them in the dashboard. Use IDs only inside tool calls, or if the user asks.
+- **Name versions by their dashboard label** (Control, #1, #2…), as the tools return them, so the user can find them in the dashboard. A version keeps its number for good, so gaps are normal: after #2 is archived it is `Archived #2`, and #3 stays #3. Use IDs only inside tool calls, or if the user asks.
 - **Every choice comes with context.** Before asking the user to pick, show what each option does to the whole version, not the fragment alone.
 - **Flag problems in their terms.** "The button says 'Continue', the same as your SSO button", not "email_cta collides".
 - **Suggest words, not directions.** When a version could be better, show the line you have in mind, as a visitor would read it, and say in one plain sentence why it helps. "Try a different angle" gives the user nothing to picture. Your line is a sample to react to: once they agree, have xaiku write it.

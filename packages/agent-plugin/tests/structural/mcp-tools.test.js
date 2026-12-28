@@ -18,6 +18,7 @@ const EXPECTED_TOOLS = new Set([
   'xaiku_create_snippet',
   'xaiku_approve_variant',
   'xaiku_unapprove_variant',
+  'xaiku_like_variant',
   'xaiku_set_variant_control',
   'xaiku_set_variant_weight',
   'xaiku_set_automatic_traffic',
