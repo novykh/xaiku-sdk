@@ -1,5 +1,11 @@
 # @xaiku/react
 
+## 1.5.4
+
+### Patch Changes
+
+- d2577eb: In development with StrictMode, a conversion tracked as the page opens is no longer lost when your own code makes sure to track it only once. Built sites were not affected.
+
 ## 1.5.3
 
 ### Patch Changes
