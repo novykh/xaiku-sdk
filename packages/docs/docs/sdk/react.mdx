@@ -259,7 +259,7 @@ function ThankYou({ experimentId, orderId, total }) {
   const trackConversion = useTrackConversion({ experimentId, value: total });
 
   useEffect(() => {
-    const key = `counted-order-${orderId}`;
+    const key = `xaiku-counted-${experimentId}-${orderId}`;
     try {
       if (localStorage.getItem(key)) return;
       localStorage.setItem(key, 'true');
