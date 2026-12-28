@@ -43,3 +43,7 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # Uses the Chrome that comes with the runner
+      - name: Test the examples in Chrome
+        run: pnpm test:examples

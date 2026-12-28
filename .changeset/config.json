@@ -6,6 +6,6 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": [],
+  "ignore": ["example-nextjs"],
   "commit": ["@changesets/cli/commit", { "skipCI": false }]
 }
