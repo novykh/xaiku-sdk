@@ -43,3 +43,7 @@ packages/docs/.docusaurus/
 packages/docs/build/
 # local dev builds
 .dev/
+
+# written by next dev
+examples/*/AGENTS.md
+examples/*/CLAUDE.md
