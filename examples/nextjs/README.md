@@ -19,8 +19,6 @@ pnpm dev        # in a second terminal
 
 Open http://localhost:3000. You get one of two versions, and keep it when you come back. Open a private window to be a new visitor.
 
-With `pnpm dev`, clicking through to the thank-you page counts two sales, because React runs effects twice in development. The built site (`pnpm build`, then `pnpm start`) counts one.
-
 ## Use your own experiment
 
 1. In `.env.local`, set your public key and experiment id, and remove `NEXT_PUBLIC_XAIKU_API_URL`.
@@ -36,7 +34,8 @@ To send results to your own PostHog or GA4 too, fill in their ids in `.env.local
 | `proxy.js` | Gives each visitor a stable id |
 | `app/layout.js` | Picks the version on the server, so the page arrives with it |
 | `app/hero.js` | Shows the tested copy. Views are counted for you |
-| `app/thank-you/sale.js` | Counts the sale. A reload counts again, so in a real shop count each order once |
+| `app/placeOrder.js` | Gives each order a number |
+| `app/thank-you/sale.js` | Counts each order once, even if the visitor reloads the page |
 | `instrumentation-client.js` | Starts PostHog, if you use it |
 
 ## Copy it out of this repository

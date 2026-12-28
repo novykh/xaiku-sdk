@@ -5,13 +5,24 @@ import { useTrackConversion } from '@xaiku/nextjs'
 
 const experimentId = process.env.NEXT_PUBLIC_XAIKU_EXPERIMENT_ID
 
-// Counts a sale each time the page is opened, for the version this visitor saw
-const Sale = ({ total }) => {
+// Reloading the page or opening it again must not count the same order twice
+const isCounted = orderId => {
+  const key = `counted-order-${orderId}`
+  try {
+    if (localStorage.getItem(key)) return true
+    localStorage.setItem(key, 'true')
+  } catch {
+    // The browser blocks storage: count the sale anyway
+  }
+  return false
+}
+
+const Sale = ({ orderId, total }) => {
   const trackSale = useTrackConversion({ experimentId, value: total })
 
   useEffect(() => {
-    trackSale()
-  }, [trackSale])
+    if (!isCounted(orderId)) trackSale()
+  }, [orderId, trackSale])
 
   return null
 }

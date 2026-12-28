@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import { Experiment, Text } from '@xaiku/nextjs'
+import { placeOrder } from './placeOrder'
 
 const experimentId = process.env.NEXT_PUBLIC_XAIKU_EXPERIMENT_ID
 
@@ -11,13 +11,11 @@ const Hero = () => (
     <Text id="headline" fallback="Coffee, delivered">
       {text => <h1>{text}</h1>}
     </Text>
-    <Text id="cta" fallback="Order now">
-      {text => (
-        <Link className="button" href="/thank-you">
-          {text}
-        </Link>
-      )}
-    </Text>
+    <form action={placeOrder}>
+      <Text id="cta" fallback="Order now">
+        {text => <button>{text}</button>}
+      </Text>
+    </form>
   </Experiment>
 )
 

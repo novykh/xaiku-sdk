@@ -73,6 +73,11 @@ const versionRemembered = page =>
     )
     .toBe(true)
 
+const order = async page => {
+  await page.getByRole('button', { name: challenger.parts.cta }).click()
+  await expect(headline(page)).toHaveText('Thank you!')
+}
+
 test('the page arrives with the version, and its view is counted once', async ({ page, xaiku }) => {
   xaiku.serve(0, 100)
 
@@ -88,8 +93,7 @@ test('the page arrives with the version, and its view is counted once', async ({
 test('a sale is counted once when the visitor clicks through', async ({ page, xaiku }) => {
   xaiku.serve(0, 100)
   await page.goto('/')
-  await page.getByRole('link', { name: challenger.parts.cta }).click()
-  await expect(headline(page)).toHaveText('Thank you!')
+  await order(page)
   await waitFor(xaiku, 'conversion')
   expect(xaiku.recorded('conversion')).toEqual([
     expect.objectContaining({ variantId: challenger.id, value: 20 }),
@@ -105,11 +109,63 @@ test('a sale is counted once when the thank-you page is opened directly', async 
   await versionRemembered(page)
   xaiku.serve(100, 0)
 
-  await page.goto('/thank-you')
+  await page.goto('/thank-you?order=1001')
   await waitFor(xaiku, 'conversion')
   expect(xaiku.recorded('conversion')).toEqual([
     expect.objectContaining({ variantId: challenger.id, value: 20 }),
   ])
+})
+
+test('reloading the thank-you page does not count the sale again, a new order does', async ({
+  page,
+  xaiku,
+}) => {
+  xaiku.serve(0, 100)
+  await page.goto('/')
+  await order(page)
+  await waitFor(xaiku, 'conversion')
+
+  await page.reload()
+  await page.goto(page.url())
+  await page.goto('/')
+  await order(page)
+
+  await expect
+    .poll(() => xaiku.recorded('conversion').length, { timeout: 15_000 })
+    .toBeGreaterThan(1)
+  expect(xaiku.recorded('conversion')).toHaveLength(2)
+})
+
+test('going back and forth counts no extra view or sale', async ({ page, xaiku }) => {
+  xaiku.serve(0, 100)
+  await page.goto('/')
+  await order(page)
+  for (let i = 0; i < 2; i++) {
+    await page.goBack()
+    await expect(headline(page)).toHaveText(challenger.parts.headline)
+    await page.goForward()
+    await expect(headline(page)).toHaveText('Thank you!')
+  }
+  // Leaving makes the SDK send what it still holds
+  await page.goto('about:blank')
+
+  await waitFor(xaiku, 'conversion')
+  expect(xaiku.recorded('conversion')).toHaveLength(1)
+  expect(xaiku.recorded('impression').filter(({ partId }) => !partId)).toHaveLength(1)
+})
+
+test('the thank-you page counts nothing without an order', async ({ page, xaiku }) => {
+  xaiku.serve(0, 100)
+  await page.goto('/thank-you')
+  await versionRemembered(page)
+  await page.goto('about:blank')
+
+  await page.goto('/')
+  await waitFor(xaiku, 'impression')
+  expect(xaiku.recorded('conversion')).toEqual([])
+  expect(xaiku.recorded('impression').filter(({ pathname }) => pathname === '/thank-you')).toEqual(
+    []
+  )
 })
 
 test('a returning visitor keeps their version when the server cannot reach xaiku', async ({
@@ -140,7 +196,7 @@ test('visitors see the original copy when the experiment is not running', async 
   await page.goto('/')
 
   await expect(headline(page)).toHaveText('Coffee, delivered')
-  await expect(page.getByRole('link', { name: 'Order now' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Order now' })).toBeVisible()
 })
 
 test('PostHog and GA4 get the view and the sale, with the version', async ({
@@ -158,8 +214,7 @@ test('PostHog and GA4 get the view and the sale, with the version', async ({
   })
   xaiku.serve(0, 100)
   await page.goto('/')
-  await page.getByRole('link', { name: challenger.parts.cta }).click()
-  await expect(headline(page)).toHaveText('Thank you!')
+  await order(page)
 
   const ga4Events = () =>
     page.evaluate(() =>
