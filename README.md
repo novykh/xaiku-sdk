@@ -55,6 +55,8 @@ const App = () => (
 )
 ```
 
+Want to see it working first? The [Next.js example](./examples/nextjs/README.md) runs without a Xaiku account.
+
 Always set `fallback`. Visitors see it while the experiment loads, or when it isn't running.
 
 ## What happens while a test runs

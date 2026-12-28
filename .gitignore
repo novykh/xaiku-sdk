@@ -6,9 +6,12 @@ node_modules/
 
 # testing
 coverage/
+test-results/
+playwright-report/
 
 # production
 dist/
+.next/
 
 # misc
 .DS_Store
@@ -40,3 +43,7 @@ packages/docs/.docusaurus/
 packages/docs/build/
 # local dev builds
 .dev/
+
+# written by next dev
+examples/*/AGENTS.md
+examples/*/CLAUDE.md

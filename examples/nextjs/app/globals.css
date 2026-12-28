@@ -1,0 +1,26 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1c1c1c;
+}
+
+main {
+  max-width: 40rem;
+  margin: 20vh auto 0;
+  padding: 0 1.5rem;
+}
+
+h1 {
+  font-size: 2.5rem;
+  line-height: 1.15;
+}
+
+button {
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: #1c1c1c;
+  font: inherit;
+  cursor: pointer;
+}

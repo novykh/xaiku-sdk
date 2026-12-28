@@ -255,18 +255,25 @@ function CheckoutButton({ experimentId }) {
 To count a sale when a thank-you page opens, call it in an effect. If the SDK has not started yet, the call waits for it:
 
 ```jsx
-function ThankYou({ experimentId, total }) {
+function ThankYou({ experimentId, orderId, total }) {
   const trackConversion = useTrackConversion({ experimentId, value: total });
 
   useEffect(() => {
+    const key = `counted-order-${orderId}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, 'true');
+    } catch {
+      // The browser blocks storage: count the sale anyway
+    }
     trackConversion();
-  }, [trackConversion]);
+  }, [orderId, trackConversion]);
 
   return <h1>Thank you!</h1>;
 }
 ```
 
-Every call sends one event, so render this page once `total` is known. In `@xaiku/react` and `@xaiku/nextjs` 1.5.1 and earlier, a call made before the SDK had started was lost.
+Every call sends one event, so a reload would count the sale again. The order number prevents that. Render this page once `orderId` and `total` are known. In `@xaiku/react` and `@xaiku/nextjs` 1.5.1 and earlier, a call made before the SDK had started was lost.
 
 ## Contexts
 

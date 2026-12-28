@@ -1,5 +1,6 @@
 packages:
   - 'packages/*'
+  - 'examples/*'
 
 catalogMode: strict
 
@@ -7,6 +8,7 @@ catalogMode: strict
 catalog:
     "@babel/cli": 7.29.17
     typescript: 5.9.3
+    "@next/third-parties": 16.5.1
     next: 16.5.1
     react: 19.3.1
     react-dom: 19.3.1
@@ -31,6 +33,7 @@ catalogs:
 
   # catalog:test
   test:
+    "@playwright/test": 1.66.1
     "@testing-library/dom": 10.4.2
     "@testing-library/jest-dom": 8.0.0
     "@testing-library/react": 16.3.3
