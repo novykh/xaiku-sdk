@@ -206,6 +206,27 @@ describe('plans without voices keep their writing rules on the experiment', () =
   })
 })
 
+describe('a win on a later page is counted once', () => {
+  const sdk = guide('integrating-the-sdk')
+
+  test.each(['Flow', 'Developer handoff'])(
+    "%s uses the confirmation page code with the site's own order number",
+    heading => {
+      const text = section(sdk, heading)
+      expect(text).toMatch(/later page[^\n]*`records\.confirmationPage`/)
+      expect(text).toMatch(
+        /`goalId`[^\n]*order or sign-up number|order or sign-up number as `goalId`/
+      )
+    }
+  )
+
+  test('it names the versions the code needs, and warns against a random number', () => {
+    const flow = section(sdk, 'Flow')
+    expect(flow).toMatch(/`records\.confirmationPage` needs [^\n]*1\.5\.4[^\n]*1\.3\.1/)
+    expect(flow).toMatch(/Never make up a random one/)
+  })
+})
+
 describe('a new install is confirmed only on enough evidence', () => {
   const sdk = () => guide('integrating-the-sdk')
   const FLOWS = ['Flow', 'Developer handoff']
