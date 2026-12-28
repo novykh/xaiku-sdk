@@ -99,7 +99,7 @@ On a live experiment, ask before changing anything, and pass `confirmLive: true`
 | "Title Case on all the buttons" | `change_case`, with `casing`: `sentence`, `title`, `upper` or `lower` |
 | "Tidy up the quotes and dashes" | `clean_up` |
 | "Use our word swaps on these" | `apply_replace_rules`: the replace rules saved in the writing rules |
-| "Make the old ones follow the new rules" | `apply_writing_rules`: casing, punctuation, replace rules and names. It cannot turn "I" into "we" or reword a banned phrase. |
+| "Make the old ones follow the new rules" | `apply_writing_rules`: casing, punctuation, replace rules and names. It cannot change who is speaking or reword a banned phrase. |
 | "Change 'login' to 'sign in' everywhere" | `find_replace`, with `find`, `replace` (empty deletes the text), `wholeWord?` (default true), `matchCase?` (default false), `preserveCase?` (default true: keeps the capitals of the text it replaces; `false` for a name with exact spelling) |
 | "Add 'No card needed' to every subhead" | `add_text`, with `text`, `position` (`append` or `prepend`), `separator?`. Normally pass one, such as a space: without it the two texts touch. |
 
@@ -130,4 +130,4 @@ Snippets are lines the user saved to use again, such as a guarantee or a legal n
 
 ## Next likely skill
 
-Often `reading-the-forecast`, or another edit. If the edit was made to fix a phrase AI models misread, run AI reads again (`reading-ai-reads`): the saved reads are about the old copy.
+Another edit, or approving the version if the user is happy with it: an edit doesn't approve it. Then `reading-the-forecast` if `test.canForecast` is true, otherwise what `test.next` says. If the edit was made to fix a phrase AI models misread, run AI reads again (`reading-ai-reads`): the saved reads are about the old copy.

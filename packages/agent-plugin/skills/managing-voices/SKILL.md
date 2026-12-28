@@ -15,10 +15,10 @@ A voice holds writing rules that several experiments share. Every experiment tha
 
 | Field | What it does |
 |---|---|
-| `toolkit` | The writing rules: casing, punctuation, the 7 style switches (`personalize`, `storytelling`, `active`, `person`, `factual`, `simple`, `concise`), banned words, exact spellings and formats. `setting-writing-rules` explains every key. |
+| `toolkit` | The writing rules: who is speaking (`person`: `'i'`, `'we'`, `'third'` or `'none'`), casing, punctuation, the six style switches (`personalize`, `storytelling`, `active`, `factual`, `simple`, `concise`), banned words, exact spellings and formats. `setting-writing-rules` explains every key. |
 | `acceptedExcerpts` | Real examples of copy the user likes. The AI writes like them. |
 | `avoidedExcerpts` | Examples of copy they don't want. The AI stays away from them. |
-| `textStyles` | Where a voice keeps the 7 switches, also when you send them in `toolkit.textStyles`. Sending `textStyles` replaces them all; `toolkit.textStyles` changes only the switches you send. |
+| `textStyles` | Where a voice keeps `person` and the six switches, also when you send them in `toolkit.textStyles`. Sending `textStyles` replaces them all; `toolkit.textStyles` changes only what you send. |
 
 ## Tools
 
@@ -31,11 +31,11 @@ A voice holds writing rules that several experiments share. Every experiment tha
 
 ## Flows
 
-**Picking a voice for an experiment**: call `xaiku_list_voices`. If there is one, offer it. If there are several, ask which by name. If there are none, ask whether to create one now. If creating fails with `Voice profiles start on Starter.`, voices are not on the plan: carry on without one, and keep any writing rules on the experiment (`xaiku_update_experiment` with `patch.toolkit`, see `setting-writing-rules`). Set it with `xaiku_update_experiment` and `patch.voiceId`. Without a voice, xaiku writes with its defaults: sentence case and first person ("I").
+**Picking a voice for an experiment**: call `xaiku_list_voices`. If there is one, offer it. If there are several, ask which by name. If there are none, ask whether to create one now. If creating fails with `Voice profiles start on Starter.`, voices are not on the plan: carry on without one, and keep any writing rules on the experiment (`xaiku_update_experiment` with `patch.toolkit`, see `setting-writing-rules`). Set it with `xaiku_update_experiment` and `patch.voiceId`. Without a voice, xaiku writes with its defaults: sentence case, with the company speaking as "we".
 
 **Creating a voice**:
 1. Ask the user for a name. Never invent one.
-2. Ask how it should read, in plain trade-offs, not switch names: "the company ('we') or a person ('I')?", "sentence case or Title Case?", "short and plain, or detailed?". One question at a time. Skip anything they already said.
+2. Ask how it should read, in plain trade-offs, not switch names: "who's speaking: 'we', 'I', the company by its name, or nobody?", "sentence case or Title Case?", "short and plain, or detailed?". One question at a time. Skip anything they already said.
 3. If they have copy they like or dislike, take it word for word as `acceptedExcerpts` or `avoidedExcerpts`. Never write the examples yourself.
 4. Call `xaiku_create_voice` with the name, and a `toolkit` holding only what the user expressed (see `setting-writing-rules`).
 
@@ -46,9 +46,9 @@ A voice holds writing rules that several experiments share. Every experiment tha
 | Thought | Reality |
 |---|---|
 | "Let me suggest 'professional but friendly' as a voice" | No — that's marketing fluff. Ask the user how it should read and for real examples of copy they like. |
-| "I'll fill in all 7 switches with defaults" | No — unset switches keep xaiku's defaults. Only set what the user expresses. |
+| "I'll fill in every setting with its default" | No — unset ones keep xaiku's defaults. Only set what the user expresses. |
 | "I'll send only the changed setting" | `patch.toolkit` replaces the whole toolkit. Read, merge, then send it all. |
-| "There's a 'headline' switch" | No. There are 7 switches; `headline` is not one of them. |
+| "There's a 'headline' switch" | No. There are six switches; `headline` is not one of them. |
 
 ## Next likely skill
 
