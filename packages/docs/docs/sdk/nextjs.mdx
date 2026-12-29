@@ -84,20 +84,24 @@ An async React Server Component that initializes the SDK on the server, fetches 
 
 ```jsx
 // app/layout.js
+// No cacheComponents in your next.config? Leave Suspense out
+import { Suspense } from 'react';
 import { XaikuProvider } from '@xaiku/nextjs/server';
 
 export default function RootLayout({ children }) {
   return (
     <html>
       <body>
-        <XaikuProvider>
-          {children}
-        </XaikuProvider>
+        <Suspense>
+          <XaikuProvider>{children}</XaikuProvider>
+        </Suspense>
       </body>
     </html>
   );
 }
 ```
+
+Use `<Suspense>` only if your `next.config` turns on [`cacheComponents`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents). Then the build fails without it, because the provider reads cookies. Without `cacheComponents`, leave it out: with it, a missing page or a redirect answers with status 200.
 
 **Props:**
 
@@ -125,7 +129,7 @@ Every visitor, human or automated, is assigned a variant the same way: by these 
 An async middleware function that ensures a GUID cookie is set for every request. Use it in your Next.js middleware to establish visitor identity before any page renders. The cookie is set on the response, so the browser stores it and the page render of the same request reads it. It lasts 365 days, and every request that runs the middleware renews it.
 
 ```js
-// proxy.js (middleware.js before Next.js 16)
+// proxy.js
 import { xaikuMiddleware } from '@xaiku/nextjs/server';
 
 export const proxy = request => xaikuMiddleware(request);
@@ -228,19 +232,23 @@ For the best experience with Next.js App Router:
 4. Use `Text`, `Experiment`, and tracking hooks in client components.
 
 ```jsx
-// proxy.js (middleware.js before Next.js 16)
+// proxy.js
 import { xaikuMiddleware } from '@xaiku/nextjs/server';
 
 export const proxy = request => xaikuMiddleware(request);
 
 // app/layout.js
+// No cacheComponents in your next.config? Leave Suspense out
+import { Suspense } from 'react';
 import { XaikuProvider } from '@xaiku/nextjs/server';
 
 export default function RootLayout({ children }) {
   return (
     <html>
       <body>
-        <XaikuProvider>{children}</XaikuProvider>
+        <Suspense>
+          <XaikuProvider>{children}</XaikuProvider>
+        </Suspense>
       </body>
     </html>
   );

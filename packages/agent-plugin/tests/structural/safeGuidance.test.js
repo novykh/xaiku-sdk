@@ -13,17 +13,100 @@ const failureRows = () =>
     .split('\n')
     .filter(line => line.startsWith('| '))
 
-describe('a live experiment stays live unless the user agrees', () => {
+describe('setup saves only the method, so the dashboard keeps showing the setup code', () => {
   test.each([
-    ['integrating-the-sdk', 'Flow'],
-    ['integrating-the-sdk', 'Developer handoff'],
-    ['publishing-manually', 'Flow'],
-  ])('%s %s reads the integration before setting testing', (name, heading) => {
-    const text = section(guide(name), heading)
-    expect(text).toContain('xaiku_get_integration')
-    expect(text).toMatch(/already live/)
-    expect(text.indexOf('xaiku_get_integration')).toBeLessThan(text.indexOf('status: "testing"'))
+    ['integrating-the-sdk', 'Flow', 'sdk'],
+    ['integrating-the-sdk', 'Developer handoff', 'sdk'],
+    ['publishing-manually', 'Flow', 'manual'],
+  ])('%s %s reads the integration first, then saves the method alone', (name, heading, method) => {
+    const step = section(guide(name), heading)
+      .split('\n')
+      .find(line => line.includes('xaiku_get_integration'))
+    expect(step).toMatch(/already live/)
+    expect(step).toContain(`only \`method: "${method}"\``)
+    expect(step.indexOf('xaiku_get_integration')).toBeLessThan(step.indexOf('only `method'))
   })
+
+  test.each(fs.readdirSync(SKILLS_DIR))('%s never sets the status to testing', name =>
+    expect(guide(name)).not.toMatch(/`status: "testing"`|back in testing/)
+  )
+})
+
+describe('going live on a site xaiku has not heard from', () => {
+  const sdk = () => guide('integrating-the-sdk')
+  const flowStep = number =>
+    section(sdk(), 'Flow')
+      .split('\n')
+      .find(line => line.startsWith(`${number}. `))
+
+  test('says visitors see only the control, and asks before confirming', () => {
+    expect(flowStep(8)).toMatch(/visitors see only the control/)
+    expect(flowStep(8)).toMatch(/ask[^.]*confirmNotConnected: true/)
+  })
+
+  test('visitors see the versions only when the install is confirmed', () => {
+    const closing = section(sdk(), 'Flow').split(/\n(?=9\. )/)[1]
+    expect(closing).toMatch(/install is confirmed[^\n]*Visitors now see your versions/)
+    expect(closing).toMatch(/not confirmed[^\n]*only the control/)
+  })
+
+  test('the refusal has a row in the failure table', () => {
+    const row = failureRows().find(line => line.includes("The user's site isn't connected yet."))
+    expect(row).toMatch(/integrating-the-sdk/)
+    expect(row).toMatch(/confirmNotConnected: true/)
+  })
+})
+
+describe('a test visit', () => {
+  test.each(['Flow', 'Developer handoff'])('%s also says how to leave test mode', heading => {
+    const text = section(guide('integrating-the-sdk'), heading)
+    expect(text).toContain("localStorage.setItem('xaiku_test', 'true')")
+    expect(text).toContain("localStorage.removeItem('xaiku_test')")
+    expect(text).toMatch(/private window/)
+    expect(text).toMatch(/control is one of the versions/i)
+  })
+
+  test("an assistant's own visit is looked for in automatedViews", () => {
+    expect(guide('integrating-the-sdk')).toMatch(/automated browser[^\n]*`automatedViews`, not/)
+  })
+})
+
+test('the Next.js proxy code lives in the snippet only', () => {
+  const text = guide('integrating-the-sdk')
+  expect(text).not.toContain('NextResponse')
+  expect(text).not.toMatch(/one addition|one exception|Before Next\.js 16/)
+  expect(text).toMatch(/Suspense[^\n]*only for a site with `cacheComponents`/)
+  expect(text).toMatch(/`warnings`/)
+})
+
+describe('stopping a test', () => {
+  const stopping = () => section(guide('going-live'), 'Stopping a test')
+
+  test('asks first, then sets pending', () => {
+    expect(stopping().search(/\bask\b/i)).toBeGreaterThan(-1)
+    expect(stopping().search(/\bask\b/i)).toBeLessThan(stopping().indexOf('confirmLive: true'))
+    expect(stopping()).toContain('status: "pending"')
+  })
+
+  test('says what happens to the copy and the results in both kinds of test', () => {
+    expect(stopping()).toMatch(/SDK[^\n]*control again[^\n]*results stay/i)
+    expect(stopping()).toMatch(/by hand[^\n]*stays where[^\n]*results stay/i)
+  })
+
+  test('using-xaiku leads there', () =>
+    expect(guide('using-xaiku')).toMatch(/stop[^\n]*`going-live`, "Stopping a test"/i))
+})
+
+test('weights are explained as relative wherever they are set', () => {
+  fs.readdirSync(SKILLS_DIR)
+    .filter(name => guide(name).includes('xaiku_set_variant_weight'))
+    .filter(name => name !== 'using-xaiku')
+    .forEach(name =>
+      expect({ name, text: guide(name) }).toEqual({
+        name,
+        text: expect.stringMatching(/relative[\s\S]*67%[\s\S]*`shares`/),
+      })
+    )
 })
 
 test('node alone is never sent round the connection check', () => {
@@ -389,4 +472,99 @@ describe('a blocked launch has a way forward', () => {
   test('the guide can be entered without an approved version', () => {
     expect(section(configuring(), 'Preconditions')).not.toMatch(/approved/)
   })
+})
+
+describe('planning a test in the numbers the results will use', () => {
+  const configuring = () => guide('configuring-the-experiment')
+
+  test('a test that takes too long needs a bigger lift, never a smaller one', () => {
+    expect(configuring()).not.toMatch(/lower (the )?MDE/i)
+    expect(configuring()).toMatch(/smaller lift makes (the|a) test longer/i)
+    expect(configuring()).toMatch(/bigger lift/)
+  })
+
+  // From calcRequiredSamplePerVariant and calcExperimentDuration in xaiku helpers/sampleSize.js.
+  test('the example durations are the ones xaiku works out', () => {
+    expect(configuring()).toMatch(/10,000 visitors a week and 5%[^*]*7 weeks[^*]*10%/)
+    expect(configuring()).toMatch(/5% lift takes 64 weeks, 10% takes 17 and 20% takes 5/)
+  })
+
+  test("the user's own guess is fine, the assistant's is not", () => {
+    expect(configuring()).toMatch(/rough guess/)
+    expect(configuring()).toMatch(/never (invent|guess)/i)
+    expect(configuring()).toMatch(/per delivered email/)
+    expect(configuring()).toMatch(/per impression/)
+  })
+
+  test('without a rate the test can run, but nobody is named the winner', () =>
+    expect(configuring()).toMatch(/who is ahead[^.]*cannot name a winner/))
+
+  test('a one-off send is compared with the sample, not with weeks', () =>
+    expect(configuring()).toMatch(/one-off send[^\n]*stats\.totalSampleNeeded/i))
+})
+
+describe('versions published by hand can be matched to their numbers later', () => {
+  const flow = () => section(guide('publishing-manually'), 'Flow')
+
+  test('every block carries the label, and the user names their ads the same way', () => {
+    expect(flow()).toMatch(/Control, #1, #2/)
+    expect(flow()).toMatch(/same names/)
+    expect(guide('publishing-manually')).not.toMatch(/reference table/)
+  })
+
+  test('the split is done in their own tool', () => {
+    expect(flow()).toMatch(/xaiku cannot split traffic/)
+    expect(flow()).toMatch(/own A\/B test/)
+  })
+})
+
+describe('a missing smallest lift is explained and never filled in unasked', () => {
+  const configuring = () => guide('configuring-the-experiment')
+  const line = start =>
+    configuring()
+      .split('\n')
+      .find(l => l.startsWith(start))
+
+  test('the warning has a row saying what is lost', () => {
+    const row = line('| `no_smallest_lift` |')
+    expect(row).toMatch(/warning/)
+    expect(row).toMatch(/how long/)
+    expect(row).toMatch(/automatic[^|]*winner/i)
+  })
+
+  test('20% is a suggestion, saved only on agreement, and blocks nothing', () => {
+    const row = line('| `mde` |')
+    expect(row).toMatch(/20% \(0\.2\)/)
+    expect(row).toMatch(/only (if|when) they agree/i)
+    expect(row).toMatch(/blocks nothing/)
+    expect(configuring()).not.toMatch(/default to 0\.1/i)
+  })
+
+  test('the flow asks for it even though readiness stays at 100%', () =>
+    expect(line('2. ')).toMatch(/no_smallest_lift/))
+})
+
+describe('the rate and the traffic are counted the way each channel counts', () => {
+  const configuring = () => guide('configuring-the-experiment')
+
+  test.each([
+    ['Ads', /not (by|per) clicks?/],
+    ['Social', /per impression/],
+    ['SMS', /unique clicks per delivered text/],
+    ['Push', /taps per delivered notification/],
+    ['App', /weekly visitors to the screen/],
+  ])('%s', (channel, definition) => {
+    const row = configuring()
+      .split('\n')
+      .find(l => l.startsWith(`- **${channel}`))
+    expect(row).toMatch(definition)
+  })
+
+  test('traffic counts all versions together', () =>
+    expect(configuring()).toMatch(/all versions together\./))
+
+  test('a click that is the win is recorded with the conversion code', () =>
+    expect(guide('integrating-the-sdk')).toMatch(
+      /`records\.click`[^\n]*not count as wins[^\n]*`records\.conversion`/
+    ))
 })

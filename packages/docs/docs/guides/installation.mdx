@@ -166,8 +166,11 @@ import xaiku from '@xaiku/node'
 const sdk = await xaiku({
   pkey: 'pk_your_public_key',
   experimentIds: ['your_experiment_id'],
+  guid: visitorId, // from your cookie or session
 })
 ```
+
+Create one SDK for each visitor. A shared one gives every visitor the same version.
 
 The Node.js factory is `async` because it fetches experiment variants during initialization.
 

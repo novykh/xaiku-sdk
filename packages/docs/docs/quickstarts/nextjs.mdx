@@ -52,7 +52,7 @@ NEXT_PUBLIC_XAIKU_API_KEY=pk_your_public_key
 
 ## 3. Add the proxy
 
-It manages a GUID cookie for consistent variant assignment. Before Next.js 16, name the file and the function `middleware`.
+It manages a GUID cookie for consistent variant assignment.
 
 ```js title="proxy.js"
 import { xaikuMiddleware } from '@xaiku/nextjs/server'
@@ -67,18 +67,24 @@ The cookie is on the response `xaikuMiddleware` returns, so return that response
 Use the server-side provider in your root layout. It fetches experiment variants on the server and hydrates the client.
 
 ```jsx title="app/layout.js"
+// No cacheComponents in your next.config? Leave Suspense out
+import { Suspense } from 'react'
 import { XaikuProvider } from '@xaiku/nextjs/server'
 
 export default async function RootLayout({ children }) {
   return (
     <html>
       <body>
-        <XaikuProvider>{children}</XaikuProvider>
+        <Suspense>
+          <XaikuProvider>{children}</XaikuProvider>
+        </Suspense>
       </body>
     </html>
   )
 }
 ```
+
+Use `<Suspense>` only if your `next.config` turns on [`cacheComponents`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents). Then the build fails without it, because the provider reads cookies. Without `cacheComponents`, leave it out: with it, a missing page or a redirect answers with status 200.
 
 ## 5. Display variant text
 

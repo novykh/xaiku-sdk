@@ -123,7 +123,7 @@ It is also refused when new results changed the suggested winner since you read 
 
 ### Setting shares by hand
 
-`xaiku_set_variant_weight` is refused while automatic traffic is on. If the user wants fixed shares, ask first, then call `xaiku_set_automatic_traffic` with `enabled: false`. Ask before turning it back on too: that replaces the shares they set. With it off, `leading`, `winner` and `significance` come back and steps 3 to 6 apply again. The user can also switch it themselves on the experiment's Integrate page: the Traffic split card has an `Automatic | By hand` switch. It asks first, and switching to By hand keeps every version's current share. A Manual publish experiment is always set by hand: it has no switch, and `xaiku_set_automatic_traffic` leaves it off.
+`xaiku_set_variant_weight` is refused while automatic traffic is on. If the user wants fixed shares, ask first, then call `xaiku_set_automatic_traffic` with `enabled: false`. Ask before turning it back on too: that replaces the shares they set. With it off, `leading`, `winner` and `significance` come back and steps 3 to 6 apply again. Weights are relative: a version's share is its weight divided by the sum of the weights of all versions shown, and the default is 5. So 20 beside two 5s is 67%, not 20%. Check the returned `shares` and tell the user those. The user can also switch it themselves on the experiment's Integrate page: the Traffic split card has an `Automatic | By hand` switch. It asks first, and switching to By hand keeps every version's current share. A Manual publish experiment is always set by hand: it has no switch, and `xaiku_set_automatic_traffic` leaves it off.
 
 ## When PostHog or GA4 shows something else
 
