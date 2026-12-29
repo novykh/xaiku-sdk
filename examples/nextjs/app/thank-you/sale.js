@@ -7,7 +7,7 @@ const experimentId = process.env.NEXT_PUBLIC_XAIKU_EXPERIMENT_ID
 
 // Reloading the page or opening it again must not count the same order twice
 const isCounted = orderId => {
-  const key = `counted-order-${orderId}`
+  const key = `xaiku-counted-${experimentId}-${orderId}`
   try {
     if (localStorage.getItem(key)) return true
     localStorage.setItem(key, 'true')

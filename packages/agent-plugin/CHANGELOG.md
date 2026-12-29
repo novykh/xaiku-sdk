@@ -1,5 +1,11 @@
 # @xaiku/agent-plugin
 
+## 0.9.0
+
+### Minor Changes
+
+- 56deec2: A sale or sign-up on a confirmation page is counted once. Your assistant now uses code that remembers each order or sign-up number, so a visitor who opens the page again is not counted twice.
+
 ## 0.8.0
 
 ### Minor Changes
