@@ -19,6 +19,7 @@ import xaiku from '@xaiku/node'
 const sdk = await xaiku({
   pkey: 'pk_your_public_key',
   experimentIds: ['experiment_abc'],
+  guid: visitorId, // from your cookie or session
 })
 ```
 
@@ -90,14 +91,7 @@ One instance has one GUID and one selection. If you create the SDK once at start
 
 ### Cleanup
 
-Always call `sdk.destroy()` when the SDK instance is no longer needed. This cleans up internal state:
-
-```js
-process.on('SIGTERM', () => {
-  sdk.destroy()
-  process.exit(0)
-})
-```
+Call `sdk.destroy()` once you have read the text for that visitor, as the Express example does.
 
 ## Next.js (App Router)
 
@@ -111,7 +105,7 @@ process.on('SIGTERM', () => {
 
 ### Middleware
 
-The middleware reads or creates a GUID cookie and initializes the SDK to validate the key. Place it in your `proxy.js` (`middleware.js` before Next.js 16, with the function named `middleware`):
+The middleware reads or creates a GUID cookie and initializes the SDK to validate the key. Place it in your `proxy.js`:
 
 ```js title="proxy.js"
 import { xaikuMiddleware } from '@xaiku/nextjs/server'
@@ -150,18 +144,24 @@ This ensures every visitor gets a stable GUID before any page renders, which is 
 The `XaikuProvider` from `@xaiku/nextjs/server` is an async React Server Component. It selects the visitor's variant of each experiment on the server and passes that selection to the client-side provider from `@xaiku/react`:
 
 ```jsx title="app/layout.js"
+// No cacheComponents in your next.config? Leave Suspense out
+import { Suspense } from 'react'
 import { XaikuProvider } from '@xaiku/nextjs/server'
 
 export default async function RootLayout({ children }) {
   return (
     <html>
       <body>
-        <XaikuProvider>{children}</XaikuProvider>
+        <Suspense>
+          <XaikuProvider>{children}</XaikuProvider>
+        </Suspense>
       </body>
     </html>
   )
 }
 ```
+
+Use `<Suspense>` only if your `next.config` turns on [`cacheComponents`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents). Then the build fails without it, because the provider reads cookies. Without `cacheComponents`, leave it out: with it, a missing page or a redirect answers with status 200.
 
 The provider:
 
@@ -171,7 +171,9 @@ The provider:
 
 ### What the server HTML contains
 
-`<Text>` and `useText` render the selected variant's text on the server. The HTML that leaves the server already holds the copy this visitor was assigned, and the first render in the browser shows the same text. There is no switch from the original copy to the variant after hydration. A reader that does not run JavaScript, such as an AI assistant fetching the page, reads the assigned variant.
+`<Text>` and `useText` render the selected variant's text on the server. The HTML that leaves the server already holds the copy this visitor was assigned, and the first render in the browser shows the same text. There is no switch from the original copy to the variant after hydration.
+
+Inside `<Suspense>`, Next.js can send the page in two steps: first the empty layout, then the page with the variant text, which a small inline script puts in place. Both come in the same response, so the text is in the HTML source, but a reader that runs no JavaScript may not show it. Without `<Suspense>`, the page arrives complete.
 
 The browser SDK starts after hydration with the server's selection. It does not select again and does not fetch experiments. Impressions, clicks and conversions are tracked against the variant the server chose.
 

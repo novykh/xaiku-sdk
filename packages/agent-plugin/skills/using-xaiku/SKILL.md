@@ -79,6 +79,7 @@ digraph routing {
 | Channel is website, app, landing page | `integrating-the-sdk`. With no access to the site's code, use its developer handoff. |
 | User pastes a draft they want to test | `creating-an-experiment` with the draft as seed, then `generating-variants`. |
 | User asks "how will AI describe this?", "will ChatGPT get my price right?" | `reading-ai-reads`. It needs a control or an approved version. |
+| User wants to stop or pause a live test | `going-live`, "Stopping a test". |
 | User says "my last test…" or "how is my test doing" | Find it with `xaiku_list_experiments(orgId)` first, then `reading-results` or `iterating-on-an-experiment`. |
 
 ## Entry-point shortcuts
@@ -102,7 +103,7 @@ digraph routing {
 | `configuring-the-experiment` | Metric, baseline, MDE, weekly traffic, readiness. |
 | `reading-the-forecast` | 5-dim scoring, leaderboard, compare. |
 | `reading-ai-reads` | AI reads: what AI models said back about each version's copy. Counts, never a score. |
-| `going-live` | Pre-flight gate, then branch SDK or manual. |
+| `going-live` | Pre-flight gate, then branch SDK or manual. Also stopping a live test. |
 | `integrating-the-sdk` | Dev path: framework snippets, test mode, connection check. |
 | `publishing-manually` | Maya path: per-variant text to paste into ads or email, then saving the numbers she brings back. |
 | `reading-results` | Aggregated analytics, automatic traffic shares, winner, promoting the winner. |
@@ -126,6 +127,7 @@ digraph routing {
 | JSON with `"machineRead":null` and a `reason` | AI reads did not run and nothing was read. `reading-ai-reads` says what to do for each reason. |
 | `The run didn't finish. Nothing was saved. Try again; if it keeps happening, see xaiku.com/support.` | An AI reads run failed part way. Nothing was saved. Ask the user before running again (`reading-ai-reads`). |
 | JSON with `"error":"not_ready"` and `blockers` | Hand the blockers to `configuring-the-experiment`. |
+| `The user's site isn't connected yet. Until the code is on the page, visitors only see the control…` | Say that in plain words and ask if they want to go live anyway. Retry with `confirmNotConnected: true` only after a yes, or finish the setup first (`integrating-the-sdk`). If they publish the copy themselves, use `publishing-manually`. |
 | A message about a live, approved or archived version | Follow what the message says. An approved version is read-only: offer to unapprove it, make the edit, then approve it again. On a live experiment, ask the user first, then retry with `confirmLive: true`. |
 | `This experiment changed while the update was being saved, so nothing was saved.` | Someone else changed it at the same moment. Read it again with `xaiku_get_experiment`, then repeat the change once if it is still needed. Do not pass `confirmLive` for this. |
 | `Traffic shares for this experiment are set automatically.` | Automatic traffic is on. Explain it, and turn it off only if the user wants fixed shares (`reading-results`, "Setting shares by hand"). The user can also switch it on the Integrate page's Traffic split card (`Automatic \| By hand`). |
@@ -160,8 +162,8 @@ The same rules xaiku's own chat follows:
 
 - `control`: `Control`, or `null` when none is set. The user's current copy is the control only once it is saved as one: `xaiku_create_variant` with `control: true`.
 - `approved`: the approved versions, without the control.
-- `shown`: what visitors get, or will get once live. The control is there without approval.
-- `live`: whether visitors get them now.
+- `shown`: the versions in the test. The control is there without approval.
+- `live`: whether the test is on. With the SDK, visitors then get the versions in `shown`, once the site is connected. For a test published by hand, both describe what the user publishes in their own tool: xaiku shows visitors nothing.
 - `canForecast`: whether a forecast can run now, plan included. When it is false, don't offer one.
 - `next`: the next step, in one sentence. Say it in your own words when the user is ready to move on, not after every change.
 

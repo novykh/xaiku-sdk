@@ -8,6 +8,8 @@ Test your copy in a Next.js app. Versions are fetched on the server, so the page
 npm install @xaiku/nextjs
 ```
 
+It needs Next.js 16.
+
 ## Set up the App Router
 
 **1. Add your public key**
@@ -20,7 +22,7 @@ NEXT_PUBLIC_XAIKU_API_KEY=pk_your_public_key
 **2. Give each visitor a stable ID**
 
 ```js
-// proxy.js (Next.js 16) — name the file and the function `middleware` before Next.js 16
+// proxy.js
 import { xaikuMiddleware } from '@xaiku/nextjs/server'
 
 export const proxy = request => xaikuMiddleware(request)
@@ -52,18 +54,24 @@ This works for `NextResponse.next()`, `NextResponse.rewrite()` and `NextResponse
 
 ```jsx
 // app/layout.js
+// No cacheComponents in your next.config? Leave Suspense out
+import { Suspense } from 'react'
 import { XaikuProvider } from '@xaiku/nextjs/server'
 
 const RootLayout = ({ children }) => (
   <html lang="en">
     <body>
-      <XaikuProvider>{children}</XaikuProvider>
+      <Suspense>
+        <XaikuProvider>{children}</XaikuProvider>
+      </Suspense>
     </body>
   </html>
 )
 
 export default RootLayout
 ```
+
+Use `<Suspense>` only if your `next.config` turns on [`cacheComponents`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents). Then the build fails without it, because the provider reads cookies. Without `cacheComponents`, leave it out: with it, a missing page or a redirect answers with status 200.
 
 **4. Show the copy and mark the conversion**
 

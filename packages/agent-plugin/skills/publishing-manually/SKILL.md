@@ -21,11 +21,13 @@ description: 'Use when a copy test is published by hand (ads, email, social, pus
 
 1. Fetch the control and the approved versions.
 2. Present them in a clean format appropriate for the channel:
-   - **Ads**: one block per variant, each field labeled, character count shown.
-   - **Email subjects**: a bulleted list of subjects.
-   - **Social posts**: one post per variant, ready to paste.
-3. Explain traffic split: "Run each version for the same time with equal weight."
-4. Call `xaiku_get_integration` first. If the experiment is already live, do not change its status or its method: setting "testing" takes it offline for visitors, and switching between the SDK and publishing by hand turns xaiku's automatic traffic and suggested winner on or off. If its saved method is already `"manual"`, leave it as it is. If the user wants it back in testing, or wants to switch the method, say what changes in plain words, ask, and only then retry with `confirmLive: true`. Otherwise call `xaiku_update_integration` with `method: "manual"` and `status: "testing"`, then `xaiku_go_live`.
+   - **Ads**: one block per version, each field labeled, character count shown.
+   - **Email subjects**: a list of subjects, one per version.
+   - **Social posts**: one post per version, ready to paste.
+
+   Head each one with the version's label (Control, #1, #2). Suggest the user gives the ads or emails the same names in their tool, so the numbers are easy to match later.
+3. Say how to split the audience: xaiku cannot split traffic in another tool. If their tool has its own A/B test, use that. If not, run every version at the same time, for the same time, with the same budget or audience size. Ad tools may still show one version more than another by themselves.
+4. Call `xaiku_get_integration` first. If the experiment is already live, do not change its status or its method: setting "testing" or "pending" marks it as stopped, and switching between the SDK and publishing by hand turns xaiku's automatic traffic and suggested winner on or off. If its saved method is already `"manual"`, leave it as it is. If the user wants to stop it (`going-live`, "Stopping a test") or switch the method, say what changes in plain words, ask, and only then retry with `confirmLive: true`. Otherwise call `xaiku_update_integration` with only `method: "manual"`, then `xaiku_go_live`. Live here means the user publishes the versions themselves: xaiku publishes nothing.
 5. Say how results work: xaiku does not connect to ad or email tools and measures nothing there by itself. When the test has run, the user brings two numbers per version and you save them ("Adding results"). Tell them now which two to note, so every version has the same pair.
 
 ## Adding results
@@ -55,7 +57,7 @@ If the call is refused because more people acted than saw a version, or a number
 ## Rendering tips
 
 - Maya sees markdown. Make tables tidy. Show character counts inline (`Headline: "Summer sale — 50% off" (22/30)`).
-- Never show variant IDs in the copy block; show them in a separate reference table so she can tell you which one flopped.
+- Never show variant IDs. The label is how she tells you which one flopped.
 
 ## Red flags
 
