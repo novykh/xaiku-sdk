@@ -19,6 +19,27 @@ const { events } = sdk.track
 
 Every tracking function accepts an optional `extraData` object that is merged into the event payload. Always include `experimentId`: xaiku does not save an event without it. Add `variantId` and `partId` for attribution.
 
+## What xaiku keeps
+
+xaiku saves the event and these fields:
+
+- `experimentId`, `variantId`, `partId`, `clickTarget` and `conversion`
+- `timeOnPage`, `scrollDepth`, `loadTime` and `interactionDelay`
+- the visitor and page details the SDK adds by itself, `utm_source`, `utm_medium` and `utm_campaign`, and `test`
+
+Any other field is dropped, including the ones you add in `extraData`. So xaiku counts these events but does not store their number or text:
+
+| Event | Not stored |
+|-------|------------|
+| `conversion` | `value` |
+| `time_to_conversion` | `timeToConversion` |
+| `hover` | `hoverDuration` |
+| `feedback` | `rating` |
+| `error` | `errorMessage`, `stack` |
+| `trackNumericMetric` | `value` |
+
+The `value` of a conversion does reach [PostHog](/docs/guides/posthog) and [GA4](/docs/guides/ga4), if you turned those on. The others reach neither. To keep them, read the events in the [`onReport` callback](/docs/guides/configuration#the-onreport-callback) and send them to your own tool.
+
 ## Event reference
 
 ### trackView
@@ -26,7 +47,7 @@ Every tracking function accepts an optional `extraData` object that is merged in
 Tracks a page or component impression.
 
 ```js
-events.trackView({ experimentId: 'exp_1', variantId: 'var_a' })
+events.trackView({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01' })
 ```
 
 | Parameter | Type | Description |
@@ -40,7 +61,7 @@ Reported event name: `impression`
 Tracks a click interaction.
 
 ```js
-events.trackClick({ experimentId: 'exp_1', variantId: 'var_a', partId: 'cta' })
+events.trackClick({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01', partId: 'cta' })
 ```
 
 | Parameter | Type | Description |
@@ -54,7 +75,7 @@ Reported event name: `click`
 Measures how long a user spends viewing content. Returns `start` and `stop` functions so you control when timing begins and ends.
 
 ```js
-const timer = events.trackDwellTime({ experimentId: 'exp_1' })
+const timer = events.trackDwellTime({ experimentId: '65abc0000000000000000001' })
 
 timer.start()
 
@@ -73,7 +94,7 @@ Calling `stop()` reports a `dwell_time` event with a `timeOnPage` field (seconds
 Tracks the maximum scroll percentage reached on the page. Attaches a `scroll` listener and reports the value on `beforeunload`. A page that cannot scroll reports 100.
 
 ```js
-events.trackScrollDepth({ experimentId: 'exp_1' })
+events.trackScrollDepth({ experimentId: '65abc0000000000000000001' })
 ```
 
 | Parameter | Type | Description |
@@ -88,8 +109,8 @@ Tracks a conversion action such as a form submission, purchase, or sign-up.
 
 ```js
 events.trackConversion({
-  experimentId: 'exp_1',
-  variantId: 'var_a',
+  experimentId: '65abc0000000000000000001',
+  variantId: '65abc0000000000000000a01',
   value: 49.99,
 })
 ```
@@ -98,7 +119,7 @@ events.trackConversion({
 |-----------|------|-------------|
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Reported event name: `conversion`
+Reported event name: `conversion`. A `value` goes to PostHog and GA4 only: [xaiku does not store it](#what-xaiku-keeps).
 
 Without a `variantId`, the SDK uses the version this visitor was given:
 
@@ -115,8 +136,8 @@ const impressionTime = Date.now()
 // ... user interacts with the page ...
 
 events.trackTimeToConversion(impressionTime, {
-  experimentId: 'exp_1',
-  variantId: 'var_a',
+  experimentId: '65abc0000000000000000001',
+  variantId: '65abc0000000000000000a01',
 })
 ```
 
@@ -125,14 +146,14 @@ events.trackTimeToConversion(impressionTime, {
 | `impressionTimestamp` | `number \| string` | Timestamp of the original impression. Parsed with `new Date()`. |
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Reported event name: `time_to_conversion`. The payload includes `timeToConversion` (milliseconds).
+Reported event name: `time_to_conversion`. The payload includes `timeToConversion` (milliseconds), which [xaiku does not store](#what-xaiku-keeps).
 
 ### trackBounce
 
 Detects if a user leaves the page quickly. A `beforeunload` listener fires and reports a `bounce` event if the user spent less than 5 seconds on the page.
 
 ```js
-events.trackBounce({ experimentId: 'exp_1' })
+events.trackBounce({ experimentId: '65abc0000000000000000001' })
 ```
 
 | Parameter | Type | Description |
@@ -147,7 +168,7 @@ Measures hover duration on a specific DOM element. Attaches `mouseenter` and `mo
 
 ```js
 const element = document.getElementById('pricing-card')
-events.trackHover(element, { experimentId: 'exp_1' })
+events.trackHover(element, { experimentId: '65abc0000000000000000001' })
 ```
 
 | Parameter | Type | Description |
@@ -155,14 +176,14 @@ events.trackHover(element, { experimentId: 'exp_1' })
 | `element` | `HTMLElement` | **Required.** The DOM element to observe. |
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Reported event name: `hover`. The payload includes `hoverDuration` (milliseconds). A new event is sent each time the user hovers and then leaves the element.
+Reported event name: `hover`. The payload includes `hoverDuration` (milliseconds), which [xaiku does not store](#what-xaiku-keeps). A new event is sent each time the user hovers and then leaves the element.
 
 ### trackFeedback
 
 Captures a user-submitted rating or sentiment score.
 
 ```js
-events.trackFeedback(4, { experimentId: 'exp_1', comment: 'Great experience' })
+events.trackFeedback(4, { experimentId: '65abc0000000000000000001', comment: 'Great experience' })
 ```
 
 | Parameter | Type | Description |
@@ -170,14 +191,14 @@ events.trackFeedback(4, { experimentId: 'exp_1', comment: 'Great experience' })
 | `rating` | `number` | **Required.** The rating value (e.g., 1--5). |
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Reported event name: `feedback`. The payload includes `rating`.
+Reported event name: `feedback`. The payload includes `rating`, which [xaiku does not store](#what-xaiku-keeps).
 
 ### trackPerformanceMetrics
 
 Captures page load timing from the Navigation Timing API (`performance.getEntriesByType('navigation')`).
 
 ```js
-events.trackPerformanceMetrics({ experimentId: 'exp_1' })
+events.trackPerformanceMetrics({ experimentId: '65abc0000000000000000001' })
 ```
 
 | Parameter | Type | Description |
@@ -194,7 +215,7 @@ Captures a JavaScript error as an event.
 try {
   riskyOperation()
 } catch (err) {
-  events.trackError(err, { experimentId: 'exp_1', context: 'checkout' })
+  events.trackError(err, { experimentId: '65abc0000000000000000001', context: 'checkout' })
 }
 ```
 
@@ -203,21 +224,21 @@ try {
 | `error` | `Error` | **Required.** The error object. |
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Reported event name: `error`. The payload includes `errorMessage` and `stack`.
+Reported event name: `error`. The payload includes `errorMessage` and `stack`, which [xaiku does not store](#what-xaiku-keeps).
 
 ### trackNumericMetric
 
-Records an arbitrary numeric value under a custom metric name. Use this for any measurement not covered by the built-in functions.
+Reports a number under a custom metric name. xaiku counts the event but [does not store the number](#what-xaiku-keeps). Use this for any measurement not covered by the built-in functions.
 
 ```js
-events.trackNumericMetric('checkout_items', 3, { experimentId: 'exp_1' })
-events.trackNumericMetric('load_time_ms', 842, { experimentId: 'exp_1', page: '/dashboard' })
+events.trackNumericMetric('checkout_items', 3, { experimentId: '65abc0000000000000000001' })
+events.trackNumericMetric('load_time_ms', 842, { experimentId: '65abc0000000000000000001', page: '/dashboard' })
 ```
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `metricName` | `string` | **Required.** The name used as the event name. |
-| `value` | `number` | **Required.** The numeric value to record. |
+| `value` | `number` | **Required.** The numeric value to report. |
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
 The `metricName` becomes the reported event name. The payload includes `value`.
@@ -228,7 +249,7 @@ Events are not sent to the API individually. Instead they are buffered and flush
 
 - **Batch size:** The buffer flushes when it reaches **5 events**.
 - **Flush interval:** A timer flushes the buffer every **5 seconds**, even if fewer than 5 events have accumulated.
-- **Leaving the page:** On `pagehide`, the remaining buffer is sent via `navigator.sendBeacon` to avoid data loss.
+- **Hiding or leaving the page:** On `visibilitychange` to hidden and on `pagehide`, the remaining buffer is sent via `navigator.sendBeacon` to avoid data loss.
 
 Each event is automatically enriched, when it is tracked, with client attributes including `sessionId`, `userId`, `pathname`, `referrer`, `userAgent`, `webdriver`, `domain`, and any `searchParams` configured on the SDK.
 
@@ -275,6 +296,8 @@ Each event carries `experimentId` and `variantId`, and the `pathname` the experi
 To turn it off, set `skipPageMeasures: true` in the SDK options.
 
 ## Summary table
+
+Not every payload field is stored. See [What xaiku keeps](#what-xaiku-keeps).
 
 | Function | Event name | Key payload fields | Auto-listener? |
 |----------|-----------|-------------------|----------------|

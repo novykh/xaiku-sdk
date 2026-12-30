@@ -1,4 +1,4 @@
-import { buildCookie, expiresInDays, writeCookie } from './setTestMode'
+import { buildSharedCookie, expiresInDays, writeCookie } from './cookies'
 
 export const selectedVariantsCookieKey = 'xaiku_variants'
 
@@ -28,7 +28,7 @@ export const syncSelectedVariantsCookie = (variants, seenVariantIds) => {
   const ids = { ...seenVariantIds, ...selectedIds }
 
   writeCookie(() =>
-    buildCookie(
+    buildSharedCookie(
       selectedVariantsCookieKey,
       encodeURIComponent(JSON.stringify(ids)),
       expiresInDays(daysKept)

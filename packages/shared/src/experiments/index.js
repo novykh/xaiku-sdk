@@ -1,11 +1,10 @@
 import onNextTick from '~/onNextTick'
 import { stores, storeNames, checkSizeForCookie, checkSizeForLocalStorage } from '~/storage'
 import fetchExperiments from './fetchExperiments'
+import getPartText from './getPartText'
 import selectVariant from './selectVariant'
 
-const experimentsKey = '__xaiku__experiments__'
-const variantsKey = '__xaiku__variants__'
-const seenVariantsKey = '__xaiku__seen_variants__'
+const toList = ids => (ids ? (Array.isArray(ids) ? ids : [ids]).map(String) : [])
 
 const checkSize = (experiments, storeName) => {
   switch (storeName) {
@@ -35,12 +34,23 @@ const keepVariant = (variants, seenIds) => {
 }
 
 export default async sdk => {
+  // Drafts are stored apart, so a real visit never shows one or credits it with a conversion
+  const suffix = sdk.options.testMode ? 'test__' : ''
+  const experimentsKey = `__xaiku__experiments__${suffix}`
+  const variantsKey = `__xaiku__variants__${suffix}`
+  const seenVariantsKey = `__xaiku__seen_variants__${suffix}`
+
   let localVariants = sdk.options.variants ?? null
 
   let storage = sdk.storage
   let fetching = 0
+  let hasFetched = false
+  let keep = {}
 
   sdk.isFetchingExperiments = () => fetching > 0
+
+  // Tells "nothing is running" from "xaiku did not answer": both leave the page without variants
+  sdk.hasFetchedExperiments = () => hasFetched
 
   // Another page can ask for other experiments, and must not make this visitor's variants forgotten
   const readSeenVariants = () => sdk.storage.get(seenVariantsKey) ?? {}
@@ -80,15 +90,19 @@ export default async sdk => {
       return sdk.options.experiments
     }
 
-    ids = ids ? (Array.isArray(ids) ? ids : [ids]) : []
+    ids = toList(ids)
 
     fetching++
     const fetched = await fetchExperiments(sdk, ids)
     fetching--
-    if (fetched) forgetEnded(ids, fetched)
+    if (fetched) {
+      hasFetched = true
+      forgetEnded(ids, fetched)
+    }
     const experiments = fetched ?? storage.get(experimentsKey) ?? {}
 
     sdk.setExperiments(experiments)
+    keep = fetched ? shownBesides(ids) : (localVariants ?? {})
     sdk.trigger('experiments:fetched', experiments)
 
     return experiments
@@ -112,7 +126,7 @@ export default async sdk => {
     onNextTick(() => sdk.storage.set(variantsKey, variants))
   }
 
-  sdk.selectVariants = (experiments, { force } = {}) => {
+  sdk.selectVariants = (experiments, { force, keep = {} } = {}) => {
     if (!experiments) return null
 
     const previous = sdk.getVariants()
@@ -132,14 +146,24 @@ export default async sdk => {
       return h
     }, {})
 
-    sdk.setVariants(variants)
+    sdk.setVariants({ ...keep, ...variants })
 
     Object.values(variants).forEach(variant => sdk.trigger('variants:select', variant))
 
     return variants
   }
 
-  sdk.on('experiments:fetched', experiments => sdk.selectVariants(experiments, { force: true }))
+  // Asking for some experiments says nothing about the others this page already shows
+  const shownBesides = ids =>
+    ids.length
+      ? Object.fromEntries(
+          Object.entries(localVariants ?? {}).filter(([uid]) => !ids.includes(uid))
+        )
+      : {}
+
+  sdk.on('experiments:fetched', experiments =>
+    sdk.selectVariants(experiments, { force: true, keep })
+  )
 
   sdk.getVariant = (experimentId, { control = false } = {}) => {
     const variants = sdk.getVariants()
@@ -165,15 +189,18 @@ export default async sdk => {
   sdk.getVariantText = (experimentId, partId, { control = false } = {}) => {
     const variant = sdk.getVariant(experimentId, { control })
 
-    if (!variant) return null
-    if (!variant?.parts || typeof variant.parts !== 'object') return variant
+    const text = getPartText(variant, partId)
 
-    if (!variant.parts[partId]) {
-      if (sdk.options.dev) console.warn('Variant text not found', experimentId, partId)
-      return null
-    }
+    if (variant && !text && sdk.options.dev)
+      console.warn('Variant text not found', experimentId, partId)
 
-    return variant.parts[partId]
+    return text
+  }
+
+  // A server render already asked xaiku, so the browser does not hear about them from a fetch
+  if (localVariants && sdk.options.skipExperiments) {
+    forgetEnded(toList(sdk.experimentIds), localVariants)
+    rememberVariants(localVariants)
   }
 
   if (!sdk.options.skipExperiments) await sdk.getExperiments(sdk.experimentIds)

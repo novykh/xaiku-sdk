@@ -26,7 +26,7 @@ A voice holds writing rules that several experiments share. Every experiment tha
 - `xaiku_get_voice(orgId, id)` — `voice`, including its `toolkit`, and `writingSettings`, the rules in effect with xaiku's defaults filled in.
 - `xaiku_create_voice(orgId, name, toolkit?, textStyles?, acceptedExcerpts?, avoidedExcerpts?)` — creates a voice with its rules.
 - `xaiku_update_voice(orgId, id, patch)` — `patch.toolkit` **replaces the whole toolkit**, and each list in it replaces the default list: read first, merge, send it all. `patch.acceptedExcerpts` and `patch.avoidedExcerpts` replace their list too. `patch.name` renames.
-- `xaiku_archive_voice(orgId, id)`
+- `xaiku_archive_voice(orgId, id)` — ask the user first, and say how many experiments use it (`experimentCount` in `xaiku_list_voices`).
 - `xaiku_update_experiment(orgId, id, patch)` — `patch.voiceId` points an experiment at a voice.
 
 ## Flows

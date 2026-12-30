@@ -147,9 +147,58 @@ describe('init in browser', () => {
       expect(sdk.options.testMode).toBe(true)
     })
 
+    it('counts a page the server rendered in test mode as test, and still turns the cookie off', () => {
+      document.cookie = 'xaiku_test=true; path=/'
+      const sdk = init({
+        pkey: 'pk_test_123',
+        skipExperiments: true,
+        isRenderedInTestMode: true,
+      })
+      expect(sdk.options.testMode).toBe(true)
+      expect(document.cookie).not.toContain('xaiku_test')
+    })
+
+    it('counts that page as test also when test mode is switched off by option', () => {
+      const sdk = init({
+        pkey: 'pk_test_123',
+        skipExperiments: true,
+        testMode: false,
+        isRenderedInTestMode: true,
+      })
+      expect(sdk.options.testMode).toBe(true)
+      expect(document.cookie).not.toContain('xaiku_test')
+    })
+
+    it('keeps the flag on a page the server rendered without test mode', () => {
+      localStorage.setItem('xaiku_test', 'true')
+      const sdk = init({
+        pkey: 'pk_test_123',
+        skipExperiments: true,
+        isRenderedInTestMode: false,
+      })
+      expect(sdk.options.testMode).toBe(true)
+    })
+
     it('does not set sdk.options.testMode when localStorage has no xaiku_test', () => {
       const sdk = init({ pkey: 'pk_test_123', experimentIds: ['experimentId'] })
       expect(sdk.options.testMode).toBeFalsy()
+    })
+
+    it.each([
+      [true, null],
+      [false, 'true'],
+    ])('a passed %p wins over the flag, in the cookie too', (testMode, flag) => {
+      if (flag) localStorage.setItem('xaiku_test', flag)
+
+      const sdk = init({ pkey: 'pk_test_123', skipExperiments: true, testMode })
+      let sent
+      sdk.options.onReport = events => (sent = events)
+      sdk.track.events.trackConversion({ experimentId: 'e1', variantId: 'v1' })
+      sdk.track.flush()
+
+      expect(sdk.options.testMode).toBe(testMode)
+      expect(document.cookie.includes('xaiku_test=true')).toBe(testMode)
+      expect(sent[0].test).toBe(testMode ? true : undefined)
     })
   })
 })

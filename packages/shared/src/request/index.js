@@ -1,4 +1,3 @@
-import ErrorHandler from './errorHandler'
 /**
  * Parses the JSON returned by a network request
  * @param  {object} response A response from a network request
@@ -16,7 +15,6 @@ const checkStatus = response => {
 
   const error = new Error(response.statusText)
   error.response = response
-  error.asyncHandler = ErrorHandler.init(response)
 
   throw error
 }

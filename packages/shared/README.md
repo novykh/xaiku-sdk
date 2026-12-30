@@ -17,13 +17,14 @@ npm install @xaiku/shared
 | `makeListeners()` | Event emitter: `on`, `once`, `off`, `trigger`, `offAll` |
 | `makeFnProxy(trigger)` | Wraps functions and triggers events around each call |
 | `makeExperiments(sdk)` | Adds experiment and variant methods to `sdk` |
+| `getPartText(variant, partId)` | The text of one part of a variant, or `null` |
 | `makeTrack(sdk)` | Event buffer and tracking methods (browser only) |
 | `makePerformanceObserver(trigger, options)` | `PerformanceObserver` wrapper: `connect`, `disconnect`, `get`, `all` |
 | `getGuid(sdk)`, `guidStorageKey` | Visitor ID and its storage key |
 | `parsePublicKey(sdk)` | Checks `sdk.pkey`, returns `{ apiUrl, token }` |
 | `errorMissingKeyMessage`, `errorInvalidKeyMessage` | Messages thrown by `parsePublicKey` |
 | `setTestMode(enabled = true)`, `testModeStorageKey` | Turns test mode on or off |
-| `syncTestModeCookie()` | Copies the test mode setting to its cookie |
+| `syncTestModeCookie(testMode = isTestMode())` | Writes the test mode setting to its cookie |
 | `isTestMode()` | Deprecated. Use `sdk.options.testMode` |
 | `syncSelectedVariantsCookie(variants)` | Writes selected variant IDs to a cookie |
 | `readSelectedVariantIds(value)`, `selectedVariantsCookieKey` | Parses that cookie's value, and its name |

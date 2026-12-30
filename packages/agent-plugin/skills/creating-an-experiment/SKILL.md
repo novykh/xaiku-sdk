@@ -25,13 +25,14 @@ Before calling `xaiku_create_experiment`, you must extract a **template**. A tem
 | `maxLength` | for buttons, and wherever "Character limits" has a number | character limit — positive integer |
 
 Only `editable: true` parts get rewritten during generation. Mark the surrounding
-fixed copy `editable: false` so the model can see it without changing it.
+fixed copy `editable: false` so it stays as it is. The writer does not see those parts, so
+also put their text in `notes` ("The button says Start free"), or a new headline can repeat it.
 
 **Examples:**
 
 - Google Ads headline → `{ id: 'headline', role: 'mainText', kind: 'text', editable: true, maxLength: 30 }`
 - Facebook ad → `{ id: 'headline', role: 'mainText', kind: 'text', editable: true, maxLength: 27 }` and `{ id: 'post_text', role: 'subText', kind: 'text', editable: true, maxLength: 150 }`
-- Landing hero with a 40-character headline and the button "Start free" → `{ id: 'headline', role: 'mainText', kind: 'text', editable: true, maxLength: 48 }`, `{ id: 'cta', role: 'cta', kind: 'cta', editable: true, maxLength: 20 }`
+- Landing hero with a 40-character headline and the button "Start free" → `{ id: 'headline', role: 'mainText', kind: 'text', editable: true, maxLength: 55 }`, `{ id: 'cta', role: 'cta', kind: 'cta', editable: true, maxLength: 20 }`
 - Email subject → `{ id: 'subject', role: 'mainText', kind: 'text', editable: true }`
 
 ## Character limits
@@ -44,7 +45,7 @@ fixed copy `editable: false` so the model can see it without changing it.
 | Meta feed ad | headline 27, primary text 150 | Advice. |
 | Meta stories ad | headline 40, primary text 125 | Advice. |
 | SMS | 160, or 70 with an emoji | Advice: longer goes out as more than one message. |
-| Website or app text | the current text's length plus 20%, rounded up | Keeps the layout. With no current text, leave it without a limit. |
+| Website or app text | the current text's length plus 20%, rounded up, or plus 15 characters when that is more | Keeps the layout. With no current text, leave it without a limit. |
 | Button, on any channel | 20, or the current label's length plus 20%, rounded up, when that is more | Always set one. |
 | Email, push, anything else | none | Ask if they have a limit. Never invent one. |
 

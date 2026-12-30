@@ -13,7 +13,7 @@
   "privacyUrl": "https://xaiku.com/privacy-policy",
   "supportContact": "halo@xaiku.com",
   "access": "read and write",
-  "prerequisites": "A xaiku account, personal or in an organization. A free account is enough to connect, create one experiment and generate versions. Forecasts and AI reads need a paid xaiku plan. To measure a test on a website or app, a developer adds the xaiku SDK once.",
+  "prerequisites": "A xaiku account, personal or in an organization. A free account is enough to connect, create one experiment and generate versions. Forecasts and AI reads need a paid xaiku plan. To measure a test on a website or app, a developer adds the xaiku SDK once and a small piece of code for each new test.",
   "useCases": [
     "Write and compare versions of marketing copy before launch",
     "Launch a copy test on a website, an ad or an email",

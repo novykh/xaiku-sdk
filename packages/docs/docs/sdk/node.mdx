@@ -43,7 +43,7 @@ const sdk = await makeSdk({
 });
 
 const experiments = await sdk.getExperiments();
-const variant = sdk.getVariant('exp_1');
+const variant = sdk.getVariant('65abc0000000000000000001');
 ```
 
 ## Factory Function
@@ -120,7 +120,7 @@ app.get('/api/variant', async (req, res) => {
     guid: req.cookies['__xaiku__guid__'] || req.sessionID,
   });
 
-  const variant = sdk.getVariant('exp_1');
+  const variant = sdk.getVariant('65abc0000000000000000001');
 
   res.json({ variant });
 

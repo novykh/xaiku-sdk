@@ -117,4 +117,21 @@ describe('server render with the selection the server made', () => {
       { experimentId: 'e1', variantId: 'v2', partId: 'headline' },
     ])
   })
+
+  it('does not flash the version of a stopped experiment', async () => {
+    localStorage.setItem('__xaiku__variants__', JSON.stringify({ e1: { selected, control } }))
+    fetch.mockImplementation(() => new Promise(() => {}))
+    const stopped = { variants: {}, skipExperiments: false, store: { name: 'localStorage' } }
+    container.innerHTML = renderToString(<App {...stopped} />)
+    const serverHtml = container.innerHTML
+
+    await act(async () => {
+      root = hydrateRoot(container, <App {...stopped} />)
+    })
+
+    expect(sdk).not.toBeNull()
+    expect(serverHtml).toContain('Original headline')
+    expect(container.innerHTML).toBe(serverHtml)
+    localStorage.clear()
+  })
 })

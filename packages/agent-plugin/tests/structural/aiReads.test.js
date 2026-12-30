@@ -33,7 +33,7 @@ describe('reading-ai-reads', () => {
     expect(skill).toContain('`xaiku_get_experiment(orgId, id)`')
   })
 
-  // Reasons copied from notRunMessages in xaiku lib/generation/machineRead.js
+  // Reasons copied from notRunMessages in xaiku services/machineRead.js
   test.each([
     ['needs_variants', /xaiku_set_variant_control.*xaiku_approve_variant/],
     ['too_many_variants', /ask the user which to read.*`variantIds`/],
@@ -59,9 +59,7 @@ describe('reading-ai-reads', () => {
     expect(row).toMatch(/Never urge/)
   })
 
-  // The message of a failed run, copied from xaiku app/api/mcp/respond.js
-  const RUN_FAILED =
-    "The run didn't finish. Nothing was saved. Try again; if it keeps happening, see xaiku.com/support."
+  const RUN_FAILED = require('./contract.json').unexpected.nothingSaved
 
   test('a failed run saved nothing and is not run again without asking', () => {
     const row = rows(skill).find(line => line.includes(RUN_FAILED))

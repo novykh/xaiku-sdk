@@ -43,7 +43,7 @@ The rate must be counted the way the results will be, or the plan is off. Weekly
 
 - `xaiku_get_readiness(orgId, experimentId)` — returns `{ blockers, warnings, readiness, isBlocked, stats: { requiredSamplePerVariant, totalSampleNeeded, estimatedDays, estimatedWeeks }, traffic }`. When `traffic.state` is `paused` and the SDK shows the test, say that visitors see the original copy until `traffic.resumesAt`, even on a live test. A test published by hand is not affected.
 - `xaiku_get_experiment(orgId, id)` — reads the experiment. It takes `id`; the readiness tool takes `experimentId`.
-- `xaiku_update_experiment(orgId, id, patch)` — `id` is the experiment id. Nest the four fields inside `samplePlan` in the patch. `samplePlan` replaces the whole saved plan, so read it with `xaiku_get_experiment`, merge, and send every field. A `baselineRate` of 1 or more is not saved and comes back `null`, and so does an `mde` that would lift the rate to 100% or more. A new experiment may have no `samplePlan` yet: start from an empty one, and never send `samplePlan: null`.
+- `xaiku_update_experiment(orgId, id, patch)` — `id` is the experiment id. Nest the four fields inside `samplePlan` in the patch. `samplePlan` replaces the whole saved plan, so read it with `xaiku_get_experiment`, merge, and send every field. A `baselineRate` of 1 or more is refused, and so is an `mde` that would lift the rate to 100% or more: tell the user why and ask for another number. A new experiment may have no `samplePlan` yet: start from an empty one, and never send `samplePlan: null`.
 
 ## What readiness codes mean
 
@@ -52,6 +52,7 @@ The rate must be counted the way the results will be, or the plan is off. Weekly
 | `no_primary_metric` | blocker | xaiku doesn't know what counts as a win yet. |
 | `no_control` | blocker | There is no version to compare against. |
 | `no_approved_variants` | blocker | No new version is approved yet. |
+| `archived` | blocker | The experiment is archived, so visitors can't see it. Offer to restore it with `xaiku_update_experiment` (`patch.archived: false`); its versions and results are still there. It takes a place in the plan again. If it is still marked live, restoring shows it to visitors: do it only after the user confirms, with `confirmLive: true`. |
 | `no_traffic_estimate` | warning | No weekly visitor estimate, so no time estimate. |
 | `no_baseline` | warning | No current rate, so no time estimate, and no winner for some tests (see Flow step 2). |
 | `no_smallest_lift` | warning | No smallest lift is set. Without it, xaiku can't estimate how long the experiment takes. Unless traffic is automatic, it can't name a winner either. Readiness stays at 100%. |

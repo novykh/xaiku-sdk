@@ -37,8 +37,8 @@ Saved versions keep their text until they are written again, or until the user h
 | Key in `toolkit` | What it does | Example |
 |---|---|---|
 | `casing.preferred` | `sentence`, `title`, `upper` or `lower`. **Default: `sentence`** (Only the first word capitalised). | `{ casing: { preferred: 'title' } }` |
-| `casing.brandExceptions` | Names always spelled exactly as given, as `{ word: exact spelling }`. Sentence case may lowercase a brand name xaiku does not know: add it here. | `{ casing: { brandExceptions: { github: 'GitHub' } } }` |
-| `casing.acronyms` | Words always kept in capitals. | `{ casing: { acronyms: ['SSO', 'API'] } }` |
+| `casing.brandExceptions` | Names always spelled exactly as given, as `{ word: exact spelling }`. Changing copy to sentence case (`change_case`) may lowercase a brand name xaiku does not know: add it here. | `{ casing: { brandExceptions: { github: 'GitHub' } } }` |
+| `casing.acronyms` | Words always kept in capitals. One that is also a common word (IT, US) keeps the capitals the user typed, but xaiku doesn't add them. | `{ casing: { acronyms: ['SSO', 'API'] } }` |
 | `casing.smallWords` | Words Title Case leaves in lowercase. | `{ casing: { smallWords: ['a', 'the', 'of'] } }` |
 | `normalization` | Punctuation: `smartQuotes`, `ellipsisStyle` (`unicode` or `dots`), `dashStyle`, `separatorPreference`, `removeDuplicatePunctuation`. | `{ normalization: { dashStyle: '-' } }` |
 | `forbidden.terms` | Words and phrases never to use. The default list has 8 clichés (unleash, unlock, dive into, revolutionize, elevate, empower, supercharge, game-changing). | See "Lists replace, they never add" |
@@ -86,7 +86,7 @@ Copy may say "you" and "your" to the reader with all four. For `'third'` the wri
 
 - `xaiku_get_experiment(orgId, id)`: returns `experiment` (with its `voiceId` and own `toolkit`) and `writingSettings`.
 - `xaiku_update_experiment(orgId, id, patch)`: `patch.toolkit` **replaces the experiment's whole saved `toolkit`**; `{}` clears it, so the voice decides again. `patch.voiceId` points the experiment at a voice.
-- `xaiku_list_voices(orgId)`: the workspace's voices, with their names.
+- `xaiku_list_voices(orgId)`: the workspace's voices, with their names and how many experiments use each (`experimentCount`).
 - `xaiku_get_voice(orgId, id)`: returns `voice` (with its `toolkit`) and `writingSettings`.
 - `xaiku_create_voice(orgId, name, toolkit?)`: creates a voice with its rules.
 - `xaiku_update_voice(orgId, id, patch)`: `patch.toolkit` **replaces the voice's whole saved `toolkit`.**
@@ -98,7 +98,7 @@ Copy may say "you" and "your" to the reader with all four. For `'third'` the wri
 3. Unless the user already said, ask where the rule belongs: *"Just this experiment, or every experiment on 'Brand voice'?"* With no voice yet, offer this experiment or a new voice.
    **Just this experiment** (also when creating a voice fails with `Voice profiles start on Starter.`): merge the change into the experiment's own `toolkit`, send the whole object with `xaiku_update_experiment` and `patch.toolkit`, say it applies to this experiment only, and skip steps 4 to 6, which are about voices.
 4. **No voice yet:** ask the user what to call it (never invent a name). Create it with `xaiku_create_voice` and its `toolkit`, attach it with `xaiku_update_experiment` and `patch.voiceId`, then go to step 6.
-5. **Existing voice:** say it changes the writing for every experiment that uses it. Do not quote a count: no tool reports one reliably yet. Once the user agrees, read it with `xaiku_get_voice`, merge only their changes into its `toolkit`, and send the whole object with `xaiku_update_voice`. If this experiment's own `toolkit` sets the same rule, tell the user it still wins here, and offer to take it out.
+5. **Existing voice:** say it changes the writing for every experiment that uses it, and say how many experiments use it (`experimentCount` in `xaiku_list_voices`). Once the user agrees, read it with `xaiku_get_voice`, merge only their changes into its `toolkit`, and send the whole object with `xaiku_update_voice`. If this experiment's own `toolkit` sets the same rule, tell the user it still wins here, and offer to take it out.
 6. Confirm in plain words: *"Saved to 'Brand voice': speaks as 'we', never says 'free trial'."*
 7. Continue with `generating-variants`. If versions already exist, say they keep their old wording. Offer to apply the rules to them (`editing-phrases`), which covers only what "xaiku applies these itself" lists, or to have them written again (`generating-variants`).
 
@@ -107,7 +107,7 @@ Copy may say "you" and "your" to the reader with all four. For `'third'` the wri
 | Thought | Reality |
 |---|---|
 | "I'll send just the setting that changed" | No. `patch.toolkit` replaces the whole saved `toolkit`, on a voice and on an experiment. Read, merge, then send it all. |
-| "I'll put the fixed button words in `statics`" | No. `statics` means words every version **must include**. Fixed text is a template part with `editable: false`. |
+| "I'll put the fixed button words in `statics`" | No. `statics` means words every version **must include**. Fixed text is a template part with `editable: false`, and its wording goes in `notes` so the writer knows it. |
 | "I'll send only the new banned word" | No. The list replaces the one in effect. Send the full list from `writingSettings` plus the new word. |
 | "I'll copy all of `writingSettings` into `toolkit`" | No. Send what is already saved there plus the user's change. Anything else stops following the voice and the defaults. |
 | "I'll set `textStyles` at the top level of the voice" | That replaces everything in it: who is speaking and all six switches. Send only what changed in `toolkit.textStyles`; the voice keeps the rest. |

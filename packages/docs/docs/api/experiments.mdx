@@ -34,9 +34,9 @@ Only live experiments are returned, with their control and approved variants. Ar
 ```json
 {
   "experiments": {
-    "exp_abc123": [
+    "65abc0000000000000000001": [
       {
-        "id": "var_001",
+        "id": "65abc0000000000000000a01",
         "weight": 5,
         "control": true,
         "parts": {
@@ -45,7 +45,7 @@ Only live experiments are returned, with their control and approved variants. Ar
         }
       },
       {
-        "id": "var_002",
+        "id": "65abc0000000000000000a02",
         "weight": 5,
         "parts": {
           "headline": "Try something new",
@@ -74,7 +74,7 @@ Only live experiments are returned, with their control and approved variants. Ar
 curl -X GET "https://xaiku.com/api/v1/experiments" \
   -H "Accept: application/json" \
   -H "X-public-key: pk_dGhpcyBpcyBhIHRlc3Q" \
-  -H "X-experiment-ids: exp_abc123,exp_def456"
+  -H "X-experiment-ids: 65abc0000000000000000001,65abc0000000000000000002"
 ```
 
 ### JavaScript fetch
@@ -86,10 +86,10 @@ const response = await fetch('https://xaiku.com/api/v1/experiments', {
     Accept: 'application/json',
     'Content-Type': 'application/json',
     'X-public-key': 'pk_dGhpcyBpcyBhIHRlc3Q',
-    'X-experiment-ids': 'exp_abc123,exp_def456',
+    'X-experiment-ids': '65abc0000000000000000001,65abc0000000000000000002',
   },
 });
 
 const { experiments } = await response.json();
-const variants = experiments['exp_abc123'];
+const variants = experiments['65abc0000000000000000001'];
 ```

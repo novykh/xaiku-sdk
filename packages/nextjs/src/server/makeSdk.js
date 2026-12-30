@@ -1,11 +1,19 @@
 import { cookies } from 'next/headers.js'
 import makeSdk from '@xaiku/node'
-import { guidStorageKey, readSelectedVariantIds, selectedVariantsCookieKey } from '@xaiku/shared'
+import {
+  guidStorageKey,
+  readSelectedVariantIds,
+  selectedVariantsCookieKey,
+  testModeStorageKey,
+} from '@xaiku/shared'
 import nextjsLib from 'next/package.json' with { type: 'json' }
+
+// The page waits for this. When it runs out, the browser asks xaiku itself.
+const defaultRequestTimeout = 1000
 
 export default async (options = {}) => {
   const cookieStore = await cookies()
-  const testMode = cookieStore.get('xaiku_test')?.value === 'true'
+  const testMode = cookieStore.get(testModeStorageKey)?.value === 'true'
 
   return makeSdk({
     ...options,
@@ -18,6 +26,8 @@ export default async (options = {}) => {
     selectedVariantIds:
       options.selectedVariantIds ??
       readSelectedVariantIds(cookieStore.get(selectedVariantsCookieKey)?.value),
+    requestTimeout: options.requestTimeout ?? defaultRequestTimeout,
     testMode: options.testMode ?? testMode,
+    testModeFromCookie: options.testMode == null,
   })
 }

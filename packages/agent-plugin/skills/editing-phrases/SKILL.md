@@ -1,6 +1,6 @@
 ---
 name: editing-phrases
-description: 'Use when the user asks what can I change in xaiku versions, says something feels off or too salesy, wants copy warmer or reworded, or one change in all versions. Also checks and snippets.'
+description: 'Use when, in a xaiku experiment, the user asks what can I change, says something feels off or too salesy, wants it warmer or reworded, or one change in all. Also checks, snippets. Not for other copy.'
 ---
 
 # editing-phrases
@@ -9,6 +9,7 @@ description: 'Use when the user asks what can I change in xaiku versions, says s
 
 - Versions exist.
 - The version is not approved or archived. Those are read-only: suggestions and edits are refused, without using an AI action. Offer to unapprove it (`xaiku_unapprove_variant`) or unarchive it (`xaiku_archive_variant` with `archived: false`) first, and to approve it again after.
+- If it already has results, read "A version that has results" before you change it.
 
 ## What a phrase is
 
@@ -76,6 +77,12 @@ If the tool says nothing was saved, tell the user the old text is still there, a
 
 On a live experiment, ask before changing anything, and pass `confirmLive: true` only after they agree. Text over a limit or with a forbidden word is still saved and comes back with a warning: tell the user and offer other wording.
 
+## A version that has results
+
+Its numbers belong to the old wording, and an edit doesn't reset them: old and new wording would be counted together. So suggest a new version, and leave this one as it is. After a yes, copy it with `xaiku_create_variant` (the same text in every part, `normalize: false`) and make the change in the copy. This works for an approved version too, which can't be edited itself. Visitors don't see the copy until the user approves it.
+
+If they still want the edit, go ahead and save it. The result repeats this in `warnings`. A typo is a good reason to just edit.
+
 ## Flow for one phrase
 
 1. Settle which version, which part, and what should change. Ask in plain words ("the second sentence of the subhead"), never by index. If they can't say, start at "When something feels off".
@@ -99,12 +106,12 @@ On a live experiment, ask before changing anything, and pass `confirmLive: true`
 | "Title Case on all the buttons" | `change_case`, with `casing`: `sentence`, `title`, `upper` or `lower` |
 | "Tidy up the quotes and dashes" | `clean_up` |
 | "Use our word swaps on these" | `apply_replace_rules`: the replace rules saved in the writing rules |
-| "Make the old ones follow the new rules" | `apply_writing_rules`: casing, punctuation, replace rules and names. It cannot change who is speaking or reword a banned phrase. |
-| "Change 'login' to 'sign in' everywhere" | `find_replace`, with `find`, `replace` (empty deletes the text), `wholeWord?` (default true), `matchCase?` (default false), `preserveCase?` (default true: keeps the capitals of the text it replaces; `false` for a name with exact spelling) |
+| "Make the old ones follow the new rules" | `apply_writing_rules`: casing, punctuation, replace rules and names. It leaves Title Case alone, because it can't tell a name from a capitalised word: use `change_case` for that. It cannot change who is speaking or reword a banned phrase. |
+| "Change 'login' to 'sign in' everywhere" | `find_replace`, with `find`, `replace` (empty deletes the text), `wholeWord?` (default true; `false` to match inside words), `matchCase?` (default false), `preserveCase?` (default true: keeps the capitals of the text it replaces; `false` for a name with exact spelling) |
 | "Add 'No card needed' to every subhead" | `add_text`, with `text`, `position` (`append` or `prepend`), `separator?`. Normally pass one, such as a space: without it the two texts touch. |
 
 1. Call it with `preview: true`. Nothing is saved and no AI action is used. `find_replace` and `add_text` also tidy spacing and punctuation in every part they cover, and the preview shows it.
-2. Show each change before and after, by version name, any `warnings`, and which versions were skipped and why. With many changes, show a few and the total. Point out lines that now read badly. If nothing matched, say so and offer the wording those versions do use.
+2. Show each change before and after, by version name, any `warnings` (also when a version already has results), and which versions were skipped and why. With many changes, show a few and the total. Point out lines that now read badly. If nothing matched, say so and offer the wording those versions do use.
 3. Ask if you should go ahead.
 4. After a yes, make the same call without `preview`. If it is refused, nothing was changed. If the tool says the change may already be saved, read the versions with `xaiku_list_variants` before trying again.
 
@@ -112,7 +119,7 @@ A change that should also hold for future versions is a writing rule: offer to s
 
 ## Checks
 
-`xaiku_check_variants(orgId, experimentId)` looks for banned words, ALL CAPS, too much punctuation or emoji, a product name or price format that doesn't match the rules, and versions that are almost the same. It changes nothing and gives no score. Tell the user what matters and offer a fix from the tables above.
+`xaiku_check_variants(orgId, experimentId)` looks for banned words, ALL CAPS, too much punctuation or emoji, a product name or price written differently from the rules (a text without them is fine), and versions that are almost the same. It changes nothing and gives no score. Tell the user what matters and offer a fix from the tables above.
 
 ## Snippets
 
@@ -126,7 +133,7 @@ Snippets are lines the user saved to use again, such as a guarantee or a legal n
 |---|---|
 | "I can write the alternatives myself" | No. xaiku's suggestions follow the voice, the rules and the limits, and come with their feelings. |
 | "I'll rewrite the whole part to change one phrase" | No. Change the phrase; the rest keeps its phrases and feelings. |
-| "I'll fix the casing or 'I' → 'we' phrase by phrase" | No. Use `apply_writing_rules` for casing. For "I" → "we", fix the rule (`setting-writing-rules`) and have the versions written again. |
+| "I'll fix the casing or 'I' → 'we' phrase by phrase" | No. Use `apply_writing_rules` for casing, or `change_case` when the copy is in Title Case. For "I" → "we", fix the rule (`setting-writing-rules`) and have the versions written again. |
 
 ## Next likely skill
 

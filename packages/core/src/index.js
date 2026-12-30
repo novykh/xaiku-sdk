@@ -11,12 +11,12 @@ export const defaultOptions = {
   onReport: null,
 }
 
-export default (options = {}) => {
+export default (options = {}, { onListen } = {}) => {
   options = { ...defaultOptions, ...options }
 
   const { appName, version, pkey, experimentIds, skipClient } = options
 
-  const listeners = makeListeners()
+  const listeners = makeListeners(onListen)
 
   let instance = {
     options,

@@ -20,6 +20,11 @@ const bufferedByType = {
   navigation: false,
 }
 
+const typeByEntryName = {
+  'first-paint': 'paint',
+  'first-contentful-paint': 'paint',
+}
+
 const makePerformanceObserver = (entryType, trigger, options = {}) => {
   try {
     const po = new PerformanceObserver(list => {
@@ -50,6 +55,7 @@ const makePerformanceObserver = (entryType, trigger, options = {}) => {
 
 export default (trigger, options) => {
   let all = {}
+  let stopped = false
 
   const connect = key => {
     if (key) {
@@ -57,6 +63,7 @@ export default (trigger, options) => {
       return
     }
 
+    stopped = false
     if (typeof PerformanceObserver === 'undefined') return
 
     PerformanceObserver.supportedEntryTypes?.forEach(
@@ -64,16 +71,28 @@ export default (trigger, options) => {
     )
   }
 
+  // Starts the observer behind an event. It then stays on without listeners: starting it again
+  // would deliver the earlier entries twice.
+  const connectForEvent = eventName => {
+    const name = String(eventName)
+    const entryType = typeByEntryName[name] ?? name.replace(/:list$/, '')
+    if (stopped || entryType in all) return
+    if (typeof PerformanceObserver === 'undefined') return
+    if (PerformanceObserver.supportedEntryTypes?.includes(entryType)) connect(entryType)
+  }
+
   const disconnect = key => {
-    if (key && all[key]) {
-      all[key].disconnect()
+    if (typeof key === 'string') {
+      all[key]?.disconnect()
+      all[key] = all[key] ?? null
       return
     }
 
+    stopped = true
     Object.keys(all).forEach(key => all[key]?.disconnect())
   }
 
   const get = key => all[key]
 
-  return { all, get, connect, disconnect }
+  return { all, get, connect, connectForEvent, disconnect }
 }

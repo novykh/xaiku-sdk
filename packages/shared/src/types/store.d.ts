@@ -1,7 +1,9 @@
 export interface Store {
-  name: string,
-  get: (key: string) => string | null
-  set: (key: string, value: string, options?: any) => void
-  remove: (key: string) => void
+  name: string
   supported: boolean
+  get: (key: string) => any
+  set: (key: string, value: any) => any
+  delete: (key: string) => any
+  /** @deprecated The SDK never calls it. Use `delete`. */
+  remove?: (key: string) => void
 }

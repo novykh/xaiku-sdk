@@ -163,6 +163,39 @@ describe('crediting conversions', () => {
     expect(recorded('conversion')).toEqual([['conversion', 'e1', undefined]])
   })
 
+  describe('when a server render chose the versions', () => {
+    const openRendered = (ids, experimentIds) => {
+      sdk?.destroy()
+      sent = []
+      sdk = init({
+        pkey: 'pk_test_123',
+        skipExperiments: true,
+        experimentIds,
+        variants: Object.fromEntries(ids.map(id => [id, { selected: variants[id][0] }])),
+      })
+      sdk.track.events.trackConversion({ experimentId: 'e1' })
+      sdk.track.flush()
+    }
+
+    it('credits a conversion on a page that asked for other experiments', () => {
+      openRendered(['e1'], ['e1'])
+      openRendered(['e2'], ['e2'])
+
+      expect(recorded('conversion')).toEqual([['conversion', 'e1', 'a1']])
+      expect(sdk.getVariant('e1')).toBeNull()
+    })
+
+    it.each([
+      ['asked for every experiment', undefined],
+      ['asked for that experiment', ['e1', 'e2']],
+    ])('credits nothing to an experiment that ended when the page %s', (_name, experimentIds) => {
+      openRendered(['e1'], ['e1'])
+      openRendered(['e2'], experimentIds)
+
+      expect(recorded('conversion')).toEqual([['conversion', 'e1', undefined]])
+    })
+  })
+
   it('names the version of another page to analytics tools as that page did', async () => {
     const posthog = {
       __loaded: true,

@@ -437,6 +437,139 @@ describe('track', () => {
     })
   })
 
+  describe('a visitor who leaves while events are being sent', () => {
+    const maxKeepalive = 32 * 1024
+    const pad = 'p'.repeat(20_000)
+    let settle
+
+    beforeEach(() => {
+      settle = []
+      fetch.mockImplementation(
+        () =>
+          new Promise((resolve, reject) => {
+            settle.push({ answer: () => resolve(new Response('{}')), fail: reject })
+          })
+      )
+    })
+
+    const send = event => {
+      track.addMetric({ eventName: 'click', ...event })
+      track.flush()
+    }
+    const outlivesPage = () => fetched().map(([, { keepalive }]) => keepalive)
+
+    it('sends a full batch in a request that outlives the page', () => {
+      for (let n = 0; n < 5; n++) track.addMetric({ eventName: 'conversion', n })
+
+      expect(fetchedNs()).toEqual([0, 1, 2, 3, 4])
+      expect(outlivesPage()).toEqual([true])
+    })
+
+    it('sends an ordinary request when the ones on their way leave no room', async () => {
+      send({ n: 0, pad })
+      send({ n: 1, pad })
+      send({ n: 2 })
+      expect(outlivesPage()).toEqual([true, false, true])
+
+      settle[0].answer()
+      await jest.advanceTimersByTimeAsync(0)
+      send({ n: 3, pad })
+
+      expect(outlivesPage()).toEqual([true, false, true, true])
+      expect(fetchedNs()).toEqual([0, 1, 2, 3])
+    })
+
+    it.each([
+      ['Chrome/80', false],
+      ['Chromium/80', false],
+      ['Chrome/81', true],
+      ['Chrome/120', true],
+    ])('in %s, outlives the page: %s', (browser, outlives) => {
+      jest
+        .spyOn(navigator, 'userAgent', 'get')
+        .mockReturnValue(`Mozilla/5.0 AppleWebKit/537.36 ${browser}.0.0.0 Safari/537.36`)
+      const inChrome = makeTrack(sdk)
+      for (let n = 0; n < 5; n++) inChrome.addMetric({ eventName: 'conversion', n })
+      expect(outlivesPage()).toEqual([outlives])
+      inChrome.destroy()
+      jest.restoreAllMocks()
+    })
+
+    it('counts bytes, not characters', () => {
+      send({ n: 0, pad: '€'.repeat(maxKeepalive / 2) })
+
+      expect(outlivesPage()).toEqual([false])
+    })
+
+    it('makes room again after a failed request, and does not send its events twice', async () => {
+      send({ n: 0, pad })
+      settle[0].fail(new TypeError('Failed to fetch'))
+      await jest.advanceTimersByTimeAsync(10_000)
+      send({ n: 1, pad })
+
+      expect(outlivesPage()).toEqual([true, true])
+      expect(fetchedNs()).toEqual([0, 1])
+      expect(sent).toHaveLength(0)
+    })
+  })
+
+  describe('a page that is hidden', () => {
+    const setVisibility = state => {
+      Object.defineProperty(document, 'visibilityState', { value: state, configurable: true })
+      document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+    }
+
+    afterEach(() => delete document.visibilityState)
+
+    it('sends a conversion of a page that showed no experiment, once', () => {
+      track.events.trackConversion({ experimentId: 'e1' })
+      setVisibility('hidden')
+      expect(names()).toEqual(['conversion'])
+
+      window.dispatchEvent(new Event('pagehide'))
+      expect(names()).toEqual(['conversion'])
+    })
+
+    it('sends nothing when the page comes back', () => {
+      setVisibility('hidden')
+      track.events.trackConversion({ experimentId: 'e1' })
+      setVisibility('visible')
+
+      expect(sent).toHaveLength(0)
+    })
+
+    it('sends what it holds together with the page measures', () => {
+      track.events.trackView({ experimentId: 'e1' })
+      setVisibility('hidden')
+
+      expect(sent).toHaveLength(1)
+      expect(names()).toEqual(['impression', 'performance', 'dwell_time', 'scroll_depth'])
+    })
+
+    it('keeps a conversion waiting for its version, as the visitor may come back', () => {
+      sdk.isFetchingExperiments = () => true
+      track.events.trackConversion({ experimentId: 'e9' })
+      setVisibility('hidden')
+      expect(sent).toHaveLength(0)
+
+      setVisibility('visible')
+      sdk.setVariants({ e9: { selected: { id: 'v1' } } })
+      sdk.trigger('experiments:fetched', { e9: [{ id: 'v1', weight: 5 }] })
+      track.flush(true)
+
+      expect(bodies().flat()).toEqual([
+        expect.objectContaining({ eventName: 'conversion', variantId: 'v1' }),
+      ])
+    })
+
+    it('stops listening once it is shut down', () => {
+      const removed = jest.spyOn(document, 'removeEventListener')
+      track.destroy()
+
+      expect(removed.mock.calls.map(([type]) => type)).toContain('visibilitychange')
+    })
+  })
+
   describe('the site callback and the events it is given', () => {
     const add = count => {
       for (let i = 0; i < count; i++) track.addMetric({ eventName: 'click', n: i })

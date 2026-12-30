@@ -1,8 +1,9 @@
 import isTestMode from './isTestMode'
-import { buildTestModeCookie, writeCookie } from './setTestMode'
+import { writeCookie } from './cookies'
+import { buildTestModeCookie } from './setTestMode'
 
-export default () => {
+export default (testMode = isTestMode()) => {
   if (typeof document === 'undefined') return
 
-  writeCookie(() => buildTestModeCookie(isTestMode()))
+  writeCookie(() => buildTestModeCookie(testMode))
 }

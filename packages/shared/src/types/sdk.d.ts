@@ -1,7 +1,14 @@
+import { Store } from './store'
 
 export interface StoreOptions {
-  name: string
-  custom: any | null
+  name?: string
+  custom?: any | null
+  /** Cookie store only */
+  crossSubdomain?: boolean
+  /** Cookie store only */
+  secure?: boolean
+  /** Cookie store only */
+  expiresAfterDays?: number
 }
 
 export interface PostHogClient {
@@ -24,12 +31,15 @@ export interface Options {
   store?: StoreOptions
   skipClient?: boolean
   integrations?: Integrations
+  onReport?: ((events: any[]) => void) | null
   [key: string]: any
 }
 
 export interface PerformanceObserverInstance {
-  connect: () => void
-  disconnect: () => void
+  connect: (entryType?: string) => void
+  disconnect: (entryType?: string) => void
+  get: (entryType: string) => any
+  all: Record<string, any>
 }
 
 export interface Unsubscribe {
@@ -59,41 +69,80 @@ export interface TrackEvents {
   trackNumericMetric: (name: string, value: number, data?: TrackData) => void
 }
 
-interface SdkBaseInstance {
-  options: Options
-  trigger: (event: string, ...args: any[]) => void
-  client?: {
-    destroy?: () => void
-  }
-  on: (event: string, callback: (...args: any[]) => void) => Unsubscribe
-  destroy: () => void
+export interface SdkClient {
+  getAttribute: (key: string) => any
+  getAttributes: () => Record<string, any>
+  setAttribute: (key: string, value: any) => any
+  setAttributes: (values: Record<string, any>) => void
+  destroy?: () => void
 }
 
-export interface SdkInstance extends SdkBaseInstance {
-  pos: PerformanceObserverInstance
-  guid: string
-  pkey?: string
-  once: (event: string, callback: (...args: any[]) => void) => () => void
-  off: (event: string, callback: (...args: any[]) => void) => void
+export interface FnProxy {
+  canProxyFn: (fn: any) => boolean
+  proxy: (
+    obj: any,
+    fnNames: string | string[],
+    callback?: (...args: any[]) => void,
+    context?: string
+  ) => any
+  proxyFn: (
+    fnName: string,
+    fn: any,
+    callback?: (...args: any[]) => void,
+    context?: string,
+    obj?: any
+  ) => any
+  unproxy: () => void
+  xaikuFnSymbol: symbol
+  proxyStates: { start: string; end: string; error: string }
+}
+
+export interface SdkExperiments {
   getExperiments: (
     ids?: string | string[],
     options?: { force?: boolean }
   ) => Promise<Record<string, any>>
+  setExperiments: (experiments: Record<string, any>) => void
   selectVariants: (
     experiments: Record<string, any>,
     options?: { force?: boolean }
   ) => Record<string, any> | null
   getVariants: () => Record<string, any> | null
+  setVariants: (variants: Record<string, any>) => void
   getVariant: (experimentId: string, options?: { control?: boolean }) => any
   getVariantId: (experimentId: string) => string | null
   getSelectedVariantId: (experimentId: string) => string | null
   getSeenVariant: (experimentId: string) => { id: string; label?: string } | null
   isFetchingExperiments: () => boolean
+  hasFetchedExperiments: () => boolean
   getVariantText: (
     experimentId: string,
     partId: string,
     options?: { control?: boolean }
   ) => string | null
+}
+
+export interface SdkBaseInstance extends FnProxy {
+  options: Options
+  appName: string
+  version: string
+  guid: string
+  pkey?: string
+  apiUrl: string
+  token: string
+  experimentIds: string[]
+  storage: Store
+  client?: SdkClient
+  trigger: (event: string, ...args: any[]) => void
+  on: (event: string, callback: (...args: any[]) => void) => Unsubscribe
+  once: (event: string, callback: (...args: any[]) => void) => () => void
+  off: (event: string, callback: (...args: any[]) => void) => void
+  offAll: () => void
+  destroy: () => void
+}
+
+export interface SdkInstance extends SdkBaseInstance, SdkExperiments {
+  pos: PerformanceObserverInstance
   track: {
     events: TrackEvents
     addMetric: (metric: Record<string, any>) => void
@@ -102,4 +151,4 @@ export interface SdkInstance extends SdkBaseInstance {
   }
 }
 
-export type SdkNodeInstance = SdkBaseInstance
+export interface SdkNodeInstance extends SdkBaseInstance, SdkExperiments {}

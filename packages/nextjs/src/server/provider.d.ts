@@ -1,11 +1,11 @@
 import { ReactElement, ReactNode } from 'react'
-import { SdkInstance } from "@xaiku/react"
+import { SdkInstance, SdkNodeInstance } from '@xaiku/shared/types'
 
 export interface ProviderProps {
   children: ReactNode;
   pkey?: string;
-  userId?: string;
-  sdk?: SdkInstance;
+  userId?: string | number;
+  sdk?: SdkInstance | SdkNodeInstance;
   [key: string]: any;
 }
 

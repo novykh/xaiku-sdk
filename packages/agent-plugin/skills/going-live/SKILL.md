@@ -30,11 +30,17 @@ If the user asks how AI models will describe the copy, run AI reads first (`read
 When the user wants to stop, pause or take down a live test:
 
 1. Check how it runs with `xaiku_get_integration`, say in plain words what will happen, and ask:
-   - **SDK**: visitors see the control again, the copy in the site's own code. The results stay.
+   - **SDK**: visitors see the copy in the site's own code. The results stay.
    - **By hand**: xaiku only marks the test as stopped. The published copy stays where the user put it, so they take it down there. The results stay.
 2. After a yes, call `xaiku_update_integration` with `integration: { status: "pending" }` and `confirmLive: true`.
 
 If the SDK test has a winner that visitors should keep seeing, promote it and leave the test live instead (`reading-results`, "Promoting the winner").
+
+After a promotion the winner reaches visitors only through the live test. Before you stop one, suggest putting the promoted winner in the site's own code first, or visitors go back to whatever is there now.
+
+## Starting again
+
+Going live again after a stop continues the same results, it doesn't reset them. Tell the user. For a clean start they need a new experiment.
 
 ## Red flags
 

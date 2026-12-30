@@ -41,11 +41,11 @@ const sdk = makeSdk({
   pkey: 'pk_your_public_key',
 });
 
-sdk.track.events.trackView({ experimentId: 'exp_1', variantId: 'var_a' });
+sdk.track.events.trackView({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01' });
 
-sdk.track.events.trackClick({ experimentId: 'exp_1', variantId: 'var_a' });
+sdk.track.events.trackClick({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01' });
 
-sdk.track.events.trackConversion({ experimentId: 'exp_1', variantId: 'var_a', value: 49.99 });
+sdk.track.events.trackConversion({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01', value: 49.99 });
 ```
 
 ## Factory Function
@@ -84,9 +84,9 @@ The browser SDK instance includes everything from the [core instance](/docs/sdk/
 
 ## Performance Observer
 
-On initialization, the SDK connects to the browser `PerformanceObserver` API for all supported entry types. Each entry is emitted as an SDK event named after its entry type. The entries stay in the page: the SDK does not compute or send [Web Vitals](/docs/guides/web-vitals).
+The SDK emits the browser's `PerformanceObserver` entries as SDK events, each named after its entry type. It starts watching a type when you add the first listener for it. Where the browser keeps earlier entries, that first listener gets those too, except for `navigation`: read that one with `performance.getEntriesByType('navigation')`. The entries stay in the page: the SDK does not compute or send [Web Vitals](/docs/guides/web-vitals).
 
-The observer is automatically disconnected when the SDK emits a `hide` event (e.g., page visibility change).
+The observers are disconnected for good when the SDK emits a `hide` event (e.g., page visibility change).
 
 ## Automatic Browser Attributes
 
@@ -111,7 +111,7 @@ The `sdk.track` property provides metric buffering and event tracking.
 Metrics are buffered in memory and flushed:
 - Every 5 seconds on a timer
 - When the buffer reaches 5 metrics
-- When the visitor leaves the page (`pagehide`), via `navigator.sendBeacon`
+- When the page is hidden (`visibilitychange`), such as when the visitor switches tabs, or left (`pagehide`), via `navigator.sendBeacon`
 
 If `options.onReport` is set, it is called with the buffer contents before each flush.
 
@@ -123,23 +123,25 @@ All event methods are available on `sdk.track.events`:
 |---|---|
 | `trackView(data?)` | Record a variant impression. |
 | `trackClick(data?)` | Record a click. |
-| `trackConversion(data?)` | Record a conversion. |
-| `trackTimeToConversion(timestamp, data?)` | Record time from impression to conversion. |
+| `trackConversion(data?)` | Record a conversion. Its `value` goes to PostHog and GA4 only. |
+| `trackTimeToConversion(timestamp, data?)` | Report time from impression to conversion. |
 | `trackDwellTime(data?)` | Returns `{ start, stop }` for measuring time on page (seconds). |
 | `trackScrollDepth(data?)` | Track maximum scroll depth in percent (reported on `beforeunload`). The SDK also measures this itself per experiment; see [Automatic page measurements](/docs/guides/tracking-events#automatic-page-measurements). |
 | `trackBounce(data?)` | Detect bounces (page exit under 5 seconds). |
-| `trackHover(element, data?)` | Track hover duration on a DOM element. |
-| `trackFeedback(rating, data?)` | Record user feedback. |
+| `trackHover(element, data?)` | Report a hover on a DOM element, with its duration. |
+| `trackFeedback(rating, data?)` | Report user feedback. |
 | `trackPerformanceMetrics(data?)` | Capture page load timing (seconds). |
-| `trackError(error, data?)` | Record a JavaScript error with message and stack. |
-| `trackNumericMetric(name, value, data?)` | Record an arbitrary numeric metric. |
+| `trackError(error, data?)` | Report a JavaScript error with message and stack. |
+| `trackNumericMetric(name, value, data?)` | Report an arbitrary numeric metric. |
+
+xaiku counts every event but does not store every field. See [What xaiku keeps](/docs/guides/tracking-events#what-xaiku-keeps).
 
 The `data` parameter on each method accepts an object with `experimentId`, `variantId`, `partId`, and any additional properties:
 
 ```js
 sdk.track.events.trackView({
-  experimentId: 'exp_1',
-  variantId: 'var_a',
+  experimentId: '65abc0000000000000000001',
+  variantId: '65abc0000000000000000a01',
   partId: 'headline',
 });
 ```

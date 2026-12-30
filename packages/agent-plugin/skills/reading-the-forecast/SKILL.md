@@ -30,7 +30,7 @@ description: 'Use when the user wants the versions of a xaiku experiment forecas
 2. Show the leaderboard as a markdown table: rank, the variant `label` as the tool returns it, and the scores the tool returns. Show only what the tool returned.
    Every score and every `vsControl.delta` ("+18% vs control") is xaiku's estimate from reading the copy, not a measurement. Say "xaiku estimates". `vsControl` is only present when the experiment has a control.
 3. Highlight the top insight — the forecast's one-line summary of what separates the leader.
-4. Offer follow-ups: "Edit a phrase on the runner-up? Launch? Generate more variants?" An approved version is read-only, so editing the runner-up means unapproving it, editing, approving it again and running a new forecast. Offer all of that as one step.
+4. Offer follow-ups: "Edit a phrase on the runner-up? Launch? Generate more variants?" An approved version is read-only, so editing the runner-up means unapproving it, editing, approving it again and running a new forecast. Offer all of that as one step. If the version already has results, offer the new wording as a new version instead (`editing-phrases`, "A version that has results").
 
 ## Not enough variants
 

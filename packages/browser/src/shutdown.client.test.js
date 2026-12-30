@@ -30,6 +30,21 @@ describe('hide', () => {
   })
 })
 
+describe('click', () => {
+  it('fires for a click, not for typing', () => {
+    const sdk = start()
+    const onClick = jest.fn()
+    sdk.on('click', onClick)
+
+    document.body.dispatchEvent(new Event('keypress', { bubbles: true }))
+    expect(onClick).not.toHaveBeenCalled()
+
+    document.body.dispatchEvent(new Event('click', { bubbles: true }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+    sdk.destroy()
+  })
+})
+
 describe('destroy', () => {
   it('removes every listener it added to the window', () => {
     const active = []

@@ -1,6 +1,5 @@
 import { getDataFromLocale } from '@xaiku/shared'
 import makeWindowContext from './makeWindowContext'
-import metricObserver from './metricObserver'
 import proxyHistory from './proxyHistory'
 
 export default sdk => {
@@ -9,9 +8,7 @@ export default sdk => {
 
   const windowContext = makeWindowContext(sdk)
 
-  const options = { client, windowContext }
-
-  proxyHistory(sdk, options)
+  proxyHistory(sdk)
 
   const locale = getDataFromLocale()
 
@@ -25,12 +22,9 @@ export default sdk => {
     language: sdk.options.language || locale.language,
   })
 
-  const stopMetricObserver = metricObserver(sdk)
-
   client.destroy = () => {
     if (!client) return
     windowContext.destroy()
-    stopMetricObserver()
     sdk.unproxy()
     parentDestroy()
     client = null

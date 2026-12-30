@@ -79,6 +79,7 @@ digraph routing {
 | Channel is website, app, landing page | `integrating-the-sdk`. With no access to the site's code, use its developer handoff. |
 | User pastes a draft they want to test | `creating-an-experiment` with the draft as seed, then `generating-variants`. |
 | User asks "how will AI describe this?", "will ChatGPT get my price right?" | `reading-ai-reads`. It needs a control or an approved version. |
+| User wants to change the wording of a version that has results | Suggest a new version (`editing-phrases`, "A version that has results"). |
 | User wants to stop or pause a live test | `going-live`, "Stopping a test". |
 | User says "my last test…" or "how is my test doing" | Find it with `xaiku_list_experiments(orgId)` first, then `reading-results` or `iterating-on-an-experiment`. |
 
@@ -105,11 +106,13 @@ digraph routing {
 | `reading-ai-reads` | AI reads: what AI models said back about each version's copy. Counts, never a score. |
 | `going-live` | Pre-flight gate, then branch SDK or manual. Also stopping a live test. |
 | `integrating-the-sdk` | Dev path: framework snippets, test mode, connection check. |
-| `publishing-manually` | Maya path: per-variant text to paste into ads or email, then saving the numbers she brings back. |
-| `reading-results` | Aggregated analytics, automatic traffic shares, winner, promoting the winner. |
+| `publishing-manually` | Maya path: per-variant text to paste into ads or email, then saving, correcting or removing the numbers she brings back. |
+| `reading-results` | Who is ahead, whether there is a winner and why not, automatic traffic, promoting the winner. |
 | `iterating-on-an-experiment` | Rerun / refine after results. |
 
 ## If a call fails
+
+Many refusals say what to do next. Follow them, and ask the user before you retry with a `confirm…` or `replace` argument. For promoting, see `reading-results`; for stopping a test, `going-live`; for results the user added, `publishing-manually`. The rows below add what the message leaves out.
 
 | What the tool says | What to do |
 |---|---|
@@ -127,15 +130,12 @@ digraph routing {
 | JSON with `"machineRead":null` and a `reason` | AI reads did not run and nothing was read. `reading-ai-reads` says what to do for each reason. |
 | `The run didn't finish. Nothing was saved. Try again; if it keeps happening, see xaiku.com/support.` | An AI reads run failed part way. Nothing was saved. Ask the user before running again (`reading-ai-reads`). |
 | JSON with `"error":"not_ready"` and `blockers` | Hand the blockers to `configuring-the-experiment`. |
-| `The user's site isn't connected yet. Until the code is on the page, visitors only see the control…` | Say that in plain words and ask if they want to go live anyway. Retry with `confirmNotConnected: true` only after a yes, or finish the setup first (`integrating-the-sdk`). If they publish the copy themselves, use `publishing-manually`. |
-| A message about a live, approved or archived version | Follow what the message says. An approved version is read-only: offer to unapprove it, make the edit, then approve it again. On a live experiment, ask the user first, then retry with `confirmLive: true`. |
+| `xaiku hasn't heard from this experiment on the user's site yet. Until its code is on the page, visitors see the copy in the site's own code.…` | Say that in plain words and ask if they want to go live anyway. Retry with `confirmNotConnected: true` only after a yes, or finish the setup first (`integrating-the-sdk`). If they publish the copy themselves, use `publishing-manually`. |
+| A message about a live, approved or archived version | Follow what the message says. An approved version is read-only: offer to unapprove it, make the edit, then approve it again. If it already has results, offer to change a copy instead (`editing-phrases`, "A version that has results"). On a live experiment, ask the user first, then retry with `confirmLive: true`. |
 | `This experiment changed while the update was being saved, so nothing was saved.` | Someone else changed it at the same moment. Read it again with `xaiku_get_experiment`, then repeat the change once if it is still needed. Do not pass `confirmLive` for this. |
 | `Traffic shares for this experiment are set automatically.` | Automatic traffic is on. Explain it, and turn it off only if the user wants fixed shares (`reading-results`, "Setting shares by hand"). The user can also switch it on the Integrate page's Traffic split card (`Automatic \| By hand`). |
-| `There is no suggested winner for this experiment yet.` | Say there is no clear winner yet. Do not pick one yourself. |
-| `The suggested winner changed with new results. Read the results again before promoting.` | Read the results again (`reading-results`), show the user the new numbers, and ask again before promoting. |
 | `Results can be added only to an experiment that uses Manual publish. The SDK records the numbers by itself.` | If no method is saved yet, save `manual` and retry. If the SDK serves the test, read its results instead (`reading-results`). Do not switch the method just to add numbers. |
 | `Results can be added only for the control and the approved versions of this experiment…` | Read the versions again with `xaiku_list_variants` and match the names once more. Ask the user if one is unclear. |
-| `This experiment already has results the user added, last saved on…` | Tell the user what is saved and ask if you should replace it. Retry with `replace: true` only after a yes (`publishing-manually`, "Adding results"). |
 | `Not found` | The id is wrong. Find it again with `xaiku_list_experiments(orgId)`. |
 | `xaiku is briefly unavailable. Try again in a minute.` | Say xaiku is briefly unavailable. Try once more after a moment, then stop. |
 | `Something went wrong on xaiku's side. Try again; if it keeps happening, see xaiku.com/support.` | A read failed. Say it failed on xaiku's side. Try once more, then stop and point the user to xaiku.com/support. |

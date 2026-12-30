@@ -80,3 +80,60 @@ describe('a visitor whose earlier variants come from the server', () => {
     expect(cookie()).toEqual({ e1: 'b' })
   })
 })
+
+describe('a tester who turns test mode off', () => {
+  let sdk
+  let isDown
+  let sent
+
+  const start = () => {
+    sdk = init({
+      pkey: 'pk_test_123',
+      experimentIds: ['e1'],
+      onReport: events => sent.push(...events),
+    })
+  }
+
+  beforeEach(async () => {
+    localStorage.clear()
+    localStorage.setItem('xaiku_test', 'true')
+    sent = []
+    isDown = false
+    navigator.sendBeacon = () => true
+    global.fetch = jest.fn(async (url, { headers } = {}) => {
+      if (String(url).includes('/analytics')) return respond({})
+      if (isDown) throw new Error('down')
+      return respond({ experiments: headers['X-xaiku-test'] ? { e1: variants } : {} })
+    })
+    start()
+    await settled()
+    expect(sdk.getVariantId('e1')).toBe('b')
+    sdk.destroy()
+    localStorage.removeItem('xaiku_test')
+    sent = []
+  })
+
+  afterEach(() => {
+    sdk.destroy()
+    delete navigator.sendBeacon
+    delete global.fetch
+  })
+
+  it('sees no stored draft when xaiku does not answer', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    isDown = true
+    start()
+    await settled()
+    expect(sdk.getVariant('e1')).toBeNull()
+    expect(sdk.track.events.trackView({ experimentId: 'e1' })).toBe(false)
+  })
+
+  it('has no conversion credited to a draft before xaiku answers', async () => {
+    start()
+    sdk.track.events.trackConversion({ experimentId: 'e1' })
+    await settled()
+    sdk.track.flush()
+    expect(sent.filter(({ eventName }) => eventName === 'conversion')).toHaveLength(1)
+    expect(sent.some(({ variantId }) => variantId === 'b')).toBe(false)
+  })
+})

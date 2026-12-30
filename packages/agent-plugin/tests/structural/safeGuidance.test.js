@@ -8,6 +8,19 @@ const section = (text, heading) => {
   const next = text.indexOf('\n## ', start + 1)
   return text.slice(start, next === -1 ? undefined : next)
 }
+const flowSteps = text =>
+  Object.fromEntries(
+    section(text, 'Flow')
+      .split(/\n(?=\d+\. )/)
+      .slice(1)
+      .map(step => [step.match(/^\d+/)[0], step.replace(/^\d+\. /, '')])
+  )
+// What a reader of the section ends up with, following its pointers to a Flow step.
+const followed = (text, heading) => {
+  if (heading === 'Flow') return section(text, heading)
+  const steps = flowSteps(text)
+  return section(text, heading).replace(/Flow step (\d+) \([^)]*\)/g, (_, number) => steps[number])
+}
 const failureRows = () =>
   section(guide('using-xaiku'), 'If a call fails')
     .split('\n')
@@ -19,7 +32,7 @@ describe('setup saves only the method, so the dashboard keeps showing the setup 
     ['integrating-the-sdk', 'Developer handoff', 'sdk'],
     ['publishing-manually', 'Flow', 'manual'],
   ])('%s %s reads the integration first, then saves the method alone', (name, heading, method) => {
-    const step = section(guide(name), heading)
+    const step = followed(guide(name), heading)
       .split('\n')
       .find(line => line.includes('xaiku_get_integration'))
     expect(step).toMatch(/already live/)
@@ -39,19 +52,19 @@ describe('going live on a site xaiku has not heard from', () => {
       .split('\n')
       .find(line => line.startsWith(`${number}. `))
 
-  test('says visitors see only the control, and asks before confirming', () => {
-    expect(flowStep(8)).toMatch(/visitors see only the control/)
+  test("says visitors see the site's own copy, and asks before confirming", () => {
+    expect(flowStep(8)).toMatch(/visitors see the copy in the site's own code/)
     expect(flowStep(8)).toMatch(/ask[^.]*confirmNotConnected: true/)
   })
 
   test('visitors see the versions only when the install is confirmed', () => {
     const closing = section(sdk(), 'Flow').split(/\n(?=9\. )/)[1]
     expect(closing).toMatch(/install is confirmed[^\n]*Visitors now see your versions/)
-    expect(closing).toMatch(/not confirmed[^\n]*only the control/)
+    expect(closing).toMatch(/not confirmed[^\n]*the copy in your site's own code/)
   })
 
   test('the refusal has a row in the failure table', () => {
-    const row = failureRows().find(line => line.includes("The user's site isn't connected yet."))
+    const row = failureRows().find(line => line.includes("xaiku hasn't heard from this experiment"))
     expect(row).toMatch(/integrating-the-sdk/)
     expect(row).toMatch(/confirmNotConnected: true/)
   })
@@ -89,7 +102,7 @@ describe('stopping a test', () => {
   })
 
   test('says what happens to the copy and the results in both kinds of test', () => {
-    expect(stopping()).toMatch(/SDK[^\n]*control again[^\n]*results stay/i)
+    expect(stopping()).toMatch(/SDK[^\n]*copy in the site's own code[^\n]*results stay/i)
     expect(stopping()).toMatch(/by hand[^\n]*stays where[^\n]*results stay/i)
   })
 
@@ -198,7 +211,7 @@ describe('a live experiment keeps its publishing method unless the user agrees',
     ['integrating-the-sdk', 'Developer handoff'],
     ['publishing-manually', 'Flow'],
   ])('%s %s never switches a live method unasked', (name, heading) => {
-    const step = section(guide(name), heading)
+    const step = followed(guide(name), heading)
       .split('\n')
       .find(line => line.includes('xaiku_get_integration'))
     expect(step).not.toMatch(/Pass only `method/)
@@ -337,7 +350,7 @@ describe('a new install is confirmed only on enough evidence', () => {
   })
 
   test.each(FLOWS)('%s treats a rise in views as supporting evidence, not proof', heading => {
-    const text = section(sdk(), heading)
+    const text = followed(sdk(), heading)
     expect(text).toMatch(/supporting evidence/)
     expect(text).toMatch(/another install|someone else/)
     expect(text).toMatch(/inconclusive/)
@@ -345,7 +358,7 @@ describe('a new install is confirmed only on enough evidence', () => {
   })
 
   test.each(FLOWS)('%s confirms only when every piece of evidence is there', heading => {
-    const text = section(sdk(), heading)
+    const text = followed(sdk(), heading)
     expect(text).toMatch(/Confirm the install only when all of these hold/)
     expect(text).toMatch(/showed one of the versions/)
     expect(text).toMatch(/no one else|nobody else/i)
@@ -353,7 +366,7 @@ describe('a new install is confirmed only on enough evidence', () => {
   })
 
   test.each(FLOWS)('%s never recommends going live on an inconclusive check', heading => {
-    const text = section(sdk(), heading)
+    const text = followed(sdk(), heading)
     expect(text).toMatch(/do not recommend going live/i)
     expect(text).toMatch(/never say the (new )?install is verified/i)
   })
@@ -365,7 +378,7 @@ describe('a new install is confirmed only on enough evidence', () => {
   })
 
   test.each(FLOWS)('%s leaves a live experiment and its method as they are', heading => {
-    const text = section(sdk(), heading)
+    const text = followed(sdk(), heading)
     expect(text).toMatch(/already live, do not change its status or its method/)
   })
 
@@ -373,14 +386,14 @@ describe('a new install is confirmed only on enough evidence', () => {
   test.each(FLOWS)(
     '%s rules out other test traffic since the baseline, not only during the visit',
     heading => {
-      const text = section(sdk(), heading)
+      const text = followed(sdk(), heading)
       expect(text).toMatch(/since you noted `views`/)
       expect(text).not.toMatch(/during that visit/)
     }
   )
 
   test.each(FLOWS)('%s says a live experiment cannot be checked this way at all', heading => {
-    expect(section(sdk(), heading)).toMatch(/already live[^.]*cannot be told apart/)
+    expect(followed(sdk(), heading)).toMatch(/already live[^.]*cannot be told apart/)
   })
 
   test('the "Live." confirmation is given only once the experiment is live', () => {
@@ -447,7 +460,7 @@ describe('results the user adds for ads and emails', () => {
   })
 
   test('people are not counted twice and the later send to everyone else stays out', () => {
-    expect(adding()).toMatch(/reach.*unique/i)
+    expect(guide('publishing-manually')).toMatch(/unique counts and reach can't be added up/i)
     expect(adding()).toMatch(/everyone else/i)
   })
 
@@ -588,4 +601,47 @@ describe('the rate and the traffic are counted the way each channel counts', () 
     expect(guide('integrating-the-sdk')).toMatch(
       /`records\.click`[^\n]*not count as wins[^\n]*`records\.conversion`/
     ))
+})
+
+test('the limit for website text leaves the room xaiku itself leaves', () => {
+  const text = guide('creating-an-experiment')
+  expect(text).toMatch(
+    /Website or app text \|[^|]*plus 20%[^|]*plus 15 characters when that is more/
+  )
+  expect(text).toMatch(/40-character headline[^\n]*maxLength: 55/)
+})
+
+// One line per promise to the user, so rewording a guide cannot quietly drop it.
+describe('the guides keep asking, and keep to what the server does', () => {
+  test.each([
+    ['managing-voices', 'archiving a voice', /xaiku_archive_voice\([^\n]*ask the user first/],
+    [
+      'configuring-the-experiment',
+      'restoring a live experiment',
+      /restoring shows it to visitors: do it only after the user confirms/,
+    ],
+    ['reading-results', 'promoting', /After they agree, call `xaiku_promote_winner`/],
+    [
+      'reading-results',
+      'restoring versions',
+      /need approving again, except the control, which visitors see again at once/,
+    ],
+    ['editing-phrases', 'live copy', /On a live experiment, ask before changing anything/],
+    ['generating-variants', 'a new control', /ask first and pass `confirmLive: true` after a yes/],
+    ['generating-variants', 'the total', /With 3 there and 3 more wanted, save 6\./],
+    ['reading-results', 'being ahead', /clearly ahead of Control so far\. It is not a winner/],
+    ['configuring-the-experiment', 'an impossible rate', /`baselineRate` of 1 or more is refused/],
+    ['reading-results', 'partial rows', /older rows were left out, so never add them up/],
+    ['reading-ai-reads', 'the cap', /up to 5 in one run/],
+    [
+      'setting-writing-rules',
+      'a shared voice',
+      /say how many experiments use it \(`experimentCount` in `xaiku_list_voices`\)/,
+    ],
+    [
+      'publishing-manually',
+      'numbers that stay',
+      /except the numbers of versions no longer in the test/,
+    ],
+  ])('%s: %s', (name, _promise, words) => expect(guide(name)).toMatch(words))
 })

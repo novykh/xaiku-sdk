@@ -19,13 +19,22 @@ import { XaikuProvider, Text } from '@xaiku/react'
 function App() {
   return (
     <XaikuProvider pkey="pk_your_public_key">
-      <Text experimentId="homepage-hero" id="headline" fallback="Welcome!">
+      <Text experimentId="65abc0000000000000000001" id="headline" fallback="Welcome!">
         {(text) => <h1>{text}</h1>}
       </Text>
     </XaikuProvider>
   )
 }
 ```
+
+## Experiment ids
+
+The ids in these examples are made up. xaiku gives each experiment its own id. You find it:
+
+- in the code on the experiment's **Integrate** page, already filled in
+- in the address of the experiment in the dashboard, right after `/experiments/`
+
+A name you make up does not work: the page keeps your own copy and nothing is counted.
 
 ## Core Components
 
@@ -35,7 +44,7 @@ Provides SDK context to child components.
 ```jsx
 <XaikuProvider 
   pkey="pk_your_public_key"
-  experimentIds={["experiment-1", "experiment-2"]}
+  experimentIds={["65abc0000000000000000001", "65abc0000000000000000002"]}
 >
   {/* Your app */}
 </XaikuProvider>
@@ -46,26 +55,26 @@ Displays A/B test variants with automatic view tracking and fallback handling.
 
 ```jsx
 // Basic usage
-<Text experimentId="test-123" id="button-text" fallback="Click Here" />
+<Text experimentId="65abc0000000000000000001" id="button-text" fallback="Click Here" />
 
 // With render prop
-<Text experimentId="test-123" id="headline" fallback="Default Headline">
+<Text experimentId="65abc0000000000000000001" id="headline" fallback="Default Headline">
   {(text) => <h1 className="hero-title">{text}</h1>}
 </Text>
 
 // With custom element
-<Text experimentId="test-123" id="cta" fallback="Sign Up">
+<Text experimentId="65abc0000000000000000001" id="cta" fallback="Sign Up">
   <button className="btn-primary" />
 </Text>
 ```
 
 ### Experiment Context
-Group related variants under a experiment context.
+Group related variants under an experiment context.
 
 ```jsx
 import { Experiment } from '@xaiku/react'
 
-<Experiment id="homepage-test">
+<Experiment id="65abc0000000000000000001">
   <Text id="headline" fallback="Welcome" />
   <Text id="subtitle" fallback="Get started today" />
 </Experiment>
@@ -82,7 +91,7 @@ With no `partId` it records the experiment view, which conversion rates divide b
 import { useTrackView } from '@xaiku/react'
 
 function MyComponent() {
-  useTrackView({ experimentId: "test-123" })
+  useTrackView({ experimentId: "65abc0000000000000000001" })
   return <div>Custom content</div>
 }
 ```
@@ -94,21 +103,21 @@ Track user interactions.
 import { useTrackClick } from '@xaiku/react'
 
 function Button() {
-  const trackClick = useTrackClick({ experimentId: "test-123", partId: "cta" })
+  const trackClick = useTrackClick({ experimentId: "65abc0000000000000000001", partId: "cta" })
   
   return <button onClick={trackClick}>Click me</button>
 }
 ```
 
 ### useTrackConversion
-Track conversions with optional value.
+Track conversions. The optional `value` goes to PostHog or GA4 when you turned on `integrations`. xaiku counts the conversion but does not store the value.
 
 ```jsx
 import { useTrackConversion } from '@xaiku/react'
 
 function CheckoutButton() {
   const trackConversion = useTrackConversion({ 
-    experimentId: "test-123", 
+    experimentId: "65abc0000000000000000001",
     partId: "checkout",
     value: 99.99 
   })

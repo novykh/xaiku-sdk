@@ -31,16 +31,13 @@ it('should handle native failures', async () => {
   }
 })
 
-it('has errors and creates xhrHandler', async () => {
+it('gives the status text and the response of a refused request', async () => {
   fetch.mockResponseOnce(new Error('fake error message'), { status: 422 })
   try {
     await request('url.com')
   } catch (error) {
     expect(error.message).toEqual('Unprocessable Entity')
     expect(error.response.status).toEqual(422)
-    const asyncHandler = await error.asyncHandler
-    expect(asyncHandler.response).toEqual(error.response)
-    expect(typeof asyncHandler.handle).toBe('function')
   }
 })
 
@@ -115,9 +112,6 @@ it('throws on 300 statuses', async () => {
     await request('url.com')
   } catch (error) {
     expect(error.message).toEqual('Moved Permanently')
-    const asyncHandler = await error.asyncHandler
-    expect(asyncHandler.response).toEqual(error.response)
-    expect(typeof asyncHandler.handle).toBe('function')
   }
 })
 
@@ -127,9 +121,6 @@ it('throws on 100 statuses', async () => {
     await request('url.com')
   } catch (error) {
     expect(error.message).toEqual('Processing')
-    const asyncHandler = await error.asyncHandler
-    expect(asyncHandler.response).toEqual(error.response)
-    expect(typeof asyncHandler.handle).toBe('function')
   }
 })
 

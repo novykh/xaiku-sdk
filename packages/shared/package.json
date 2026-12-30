@@ -40,7 +40,6 @@
     "test": "jest",
     "lint": "pnpm exec eslint './src/**/*.js'",
     "clean": "rm -rf dist",
-    "prepublishOnly": "pnpm clean && pnpm build",
     "cp-xaiku": "cp -R ./dist ./package.json ../../../xaiku/node_modules/@xaiku/shared/",
     "to-xaiku": "pnpm build && pnpm cp-xaiku"
   },
