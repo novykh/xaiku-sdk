@@ -30,7 +30,7 @@ Browser:
 ```js
 const sdk = xaiku({
   pkey: 'pk_your_public_key',
-  experimentIds: ['experiment_abc'],
+  experimentIds: ['65abc0000000000000000001'],
   integrations: { ga4: true },
 })
 ```
@@ -54,7 +54,7 @@ To use PostHog too, pass both: `{ posthog: true, ga4: true }`. See [PostHog](/do
 |-----------|---------|-------|
 | `experiment_id` | `65abc0000000000000000001` | |
 | `variant_id` | `65abc00000000000009f3a1c` | |
-| `variant` | `#2 (9f3a1c)` | The name in the Xaiku dashboard and the end of the id. Archiving a variant renumbers the others; the id part keeps two variants from being mixed up. |
+| `variant` | `#2 (9f3a1c)` | The name in the Xaiku dashboard and the end of the id. A variant keeps its number for good. The name changes when the variant becomes the control, stops being it, or is archived; the end of the id never does. |
 | `value` | `49.99` | Conversions only, when you passed a number. |
 
 Clicks, page measurements and the copy itself are not sent.
@@ -77,7 +77,7 @@ The `value` of a conversion shows as event value, not as revenue. GA4 takes reve
 
 ## Which numbers to trust
 
-**The winner comes from Xaiku.** Automatic traffic is on by default and sends more visitors to the better copy. A/B statistics in other tools usually assume a fixed split, so their significance does not hold here. To judge a test in another tool, switch the traffic split to "By hand" on the Integrate page first.
+**The winner comes from Xaiku.** Automatic traffic is on by default and sends more visitors to the better copy. A/B statistics in other tools usually assume a fixed split, so their significance does not hold here. To judge a test in another tool, switch the traffic split to "By hand" on the Integrate page before the test starts. If you do it later, Xaiku can no longer name a winner.
 
 **The counts will not match exactly.** Xaiku and Google each filter automated visits their own way, and ad blockers can stop either one.
 

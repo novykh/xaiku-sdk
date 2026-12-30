@@ -13,7 +13,7 @@ For each experiment a visitor views, the SDK sends time on page, scroll depth an
 
 ## Raw performance entries
 
-`@xaiku/browser` watches the browser's `PerformanceObserver` and emits each entry as an SDK event named after its entry type. These events stay in the page: nothing is sent to xaiku.
+`@xaiku/browser` emits the browser's `PerformanceObserver` entries as SDK events, each named after its entry type. It starts watching a type when you add the first listener for it. Where the browser keeps earlier entries, that first listener gets those too, except for `navigation`: read that one with `performance.getEntriesByType('navigation')`. These events stay in the page: nothing is sent to xaiku.
 
 ```js
 import makeSdk from '@xaiku/browser'
@@ -25,6 +25,6 @@ sdk.on('largest-contentful-paint', (entry) => {
 })
 ```
 
-The observers stop the first time the page's visibility changes.
+The observers stop the first time the page is hidden or left. A listener added after that gets nothing.
 
-To send a number of your own, use [`trackNumericMetric`](/docs/guides/tracking-events).
+To send such a number to your own tool, do it in the listener. xaiku [does not store](/docs/guides/tracking-events#what-xaiku-keeps) numbers of your own.

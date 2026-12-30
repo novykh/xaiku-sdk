@@ -27,14 +27,14 @@
     "test": "jest",
     "lint": "pnpm exec eslint './src/**/*.js'",
     "clean": "rm -rf dist",
-    "prepublishOnly": "pnpm clean && pnpm build",
     "cp-xaiku": "cp -R ./dist ./package.json ../../../xaiku/node_modules/@xaiku/react/",
     "to-xaiku": "pnpm build && pnpm cp-xaiku",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@xaiku/browser": "workspace:*"
+    "@xaiku/browser": "workspace:*",
+    "@xaiku/shared": "workspace:*"
   },
   "peerDependencies": {
     "react": "catalog:peers",

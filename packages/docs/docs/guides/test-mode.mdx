@@ -25,6 +25,12 @@ import { setTestMode } from '@xaiku/shared'
 setTestMode(true) // or setTestMode(false) to turn it off
 ```
 
+Or pass it to the SDK, for example on a staging site. A value you pass wins over the flag, and the SDK writes it to the cookie. It works the same in `@xaiku/browser`, `XaikuProvider` from `@xaiku/react` and the Next.js provider:
+
+```js
+const sdk = makeSdk({ pkey: 'pk_your_public_key', testMode: true })
+```
+
 ## Disabling test mode
 
 Remove the flag:
@@ -60,7 +66,7 @@ typeof localStorage !== 'undefined'
   && localStorage.getItem('xaiku_test') === 'true'
 ```
 
-Reload the page after you change the flag. When it starts, the SDK also copies the flag into the `xaiku_test` cookie.
+Reload the page after you change the flag. A `testMode` option you pass wins over it. When it starts, the SDK also copies the result into the `xaiku_test` cookie.
 
 ## Browser DevTools workflow
 
@@ -75,7 +81,7 @@ A typical testing workflow:
 
 ## Server-side considerations
 
-- **`@xaiku/nextjs/server`** reads the `xaiku_test` cookie, so the server and the browser agree. The browser SDK writes that cookie when it starts, so the server follows from the next page load. You can also pass `testMode` yourself.
+- **`@xaiku/nextjs/server`** reads the `xaiku_test` cookie, so the server and the browser agree. The browser SDK writes that cookie when it starts, so the server follows from the next page load. If you pass `testMode` yourself, pass it to the provider or to the SDK you give it. The browser then uses it too. Visits to a page the server rendered in test mode always count as test, also on the first load after you turn test mode off.
 - **`@xaiku/node`** doesn't read cookies. Pass `testMode: true` in the options.
 
 ## Next steps

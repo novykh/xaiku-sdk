@@ -18,7 +18,7 @@ import xaiku from '@xaiku/node'
 
 const sdk = await xaiku({
   pkey: 'pk_your_public_key',
-  experimentIds: ['experiment_abc'],
+  experimentIds: ['65abc0000000000000000001'],
   guid: visitorId, // from your cookie or session
 })
 ```
@@ -42,7 +42,7 @@ The server SDK defaults to `memory` storage. There is no `localStorage` or `cook
 ```js
 const sdk = await xaiku({
   pkey: 'pk_your_public_key',
-  experimentIds: ['experiment_abc'],
+  experimentIds: ['65abc0000000000000000001'],
   guid: userSessionGuid,
 })
 ```
@@ -70,12 +70,12 @@ const app = express()
 app.get('/api/content', async (req, res) => {
   const sdk = await xaiku({
     pkey: 'pk_your_public_key',
-    experimentIds: ['experiment_abc'],
+    experimentIds: ['65abc0000000000000000001'],
     guid: req.session.userId,
   })
 
-  const headline = sdk.getVariantText('experiment_abc', 'headline')
-  const cta = sdk.getVariantText('experiment_abc', 'cta')
+  const headline = sdk.getVariantText('65abc0000000000000000001', 'headline')
+  const cta = sdk.getVariantText('65abc0000000000000000001', 'cta')
 
   res.json({ headline, cta })
 
@@ -179,6 +179,8 @@ The browser SDK starts after hydration with the server's selection. It does not 
 
 The page source holds the selected variant and the control variant of each experiment. The control is there because `<Text control>` can render it. The text of the other variants is not sent to the browser.
 
+If no experiment is running, or the public key is missing or malformed, the HTML holds your original copy. A key problem is logged with `console.error`.
+
 If the server cannot fetch experiments, the HTML holds your original copy and the browser SDK fetches experiments itself. The server passes on the versions from the `xaiku_variants` cookie, so a returning visitor keeps theirs.
 
 ### Every visitor is assigned a variant the same way
@@ -197,6 +199,7 @@ The provider reads cookies, so pages under it are rendered on every request, as 
 |------|------|---------|-------------|
 | `pkey` | `string` | `process.env.NEXT_PUBLIC_XAIKU_API_KEY` | Public key. |
 | `userId` | `string` | -- | User ID for attribution. |
+| `experimentIds` | `string \| string[]` | -- | Only these experiments are fetched, and only their copy reaches the browser. List every experiment the pages under this provider show: the others show your original copy. Without it, every running experiment is fetched. |
 | `sdk` | `object` | -- | Pre-initialized SDK instance (advanced). |
 | `children` | `ReactNode` | -- | Your application tree. |
 
@@ -220,7 +223,7 @@ const sdk = await makeSdk({
 })
 await sdk.getExperiments()
 
-const variantId = sdk.getVariantId('experiment_abc')
+const variantId = sdk.getVariantId('65abc0000000000000000001')
 ```
 
 Inside a request (a route handler, a server action, a server component) it reads the same cookies as the provider: the GUID cookie and the `xaiku_variants` cookie. So it selects the variant the provider rendered for that visitor. A `guid` or `selectedVariantIds` option you pass wins over the cookie. Without a `guid` option and a GUID cookie, it uses `userId`, as the provider does.

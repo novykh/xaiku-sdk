@@ -24,7 +24,7 @@
     "catalog:audit": "node ./scripts/catalog-audit.mjs",
     "changes": "changeset",
     "version": "changeset version && node packages/agent-plugin/scripts/sync-version.js",
-    "release": "changeset publish"
+    "release": "pnpm clean && pnpm build && pnpm check:packages && changeset publish"
   },
   "publishConfig": {
     "access": "public",

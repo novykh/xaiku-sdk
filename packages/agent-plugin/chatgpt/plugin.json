@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "xaiku",
         "shortDescription": "Test your marketing copy",
-        "longDescription": "xaiku helps you test your marketing copy, such as headlines, ads and emails. It writes the versions and, once you approve them, forecasts which should do better. For tests that xaiku serves through its integration on your website or app, it measures the results and suggests a winner. For ads and emails you publish yourself, it gives you the text to paste, then saves the numbers you bring from your own ad or email tool and compares the versions. Forecasts are estimates, not promises.",
+        "longDescription": "xaiku helps you test your marketing copy, such as headlines, ads and emails. It writes the versions and, once you approve them, forecasts which should do better. For tests that xaiku serves through its integration on your website or app, it measures the results and suggests a winner. For ads and emails you publish yourself, it gives you the text to paste, then saves the numbers you bring from your own ad or email tool and compares the versions. Forecasts are estimates, not promises, and are not part of the Free plan.",
         "developerName": "xaiku",
         "category": "Business & Operations",
         "websiteURL": "https://xaiku.com",

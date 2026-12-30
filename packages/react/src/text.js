@@ -8,6 +8,7 @@ import {
   useEffect,
   useState,
 } from 'react'
+import { getPartText } from '@xaiku/shared'
 import { useSdk, useVariants } from './provider'
 import { useExperimentId } from './experiment'
 import { useTrackView } from './useTrack'
@@ -19,14 +20,8 @@ const useForceUpdate = () => {
 
 // The SDK is created after the first render. Until then the text comes from the variants
 // the provider was given, so a server render and the hydration that follows show the variant.
-const getGivenText = (variants, experimentId, id, control) => {
-  const variant = variants?.[experimentId]?.[control ? 'control' : 'selected']
-
-  if (!variant) return null
-  if (!variant.parts || typeof variant.parts !== 'object') return variant
-
-  return variant.parts[id] || null
-}
+const getGivenText = (variants, experimentId, id, control) =>
+  getPartText(variants?.[experimentId]?.[control ? 'control' : 'selected'], id)
 
 export const useText = (experimentId, id, fallback, control) => {
   const rerender = useForceUpdate()

@@ -19,7 +19,8 @@ const defaultOptions = {
 }
 
 export default (options = {}) => {
-  let instance = makeCoreSdk({ ...defaultOptions, ...options })
+  const onListen = eventName => instance?.pos?.connectForEvent(eventName)
+  let instance = makeCoreSdk({ ...defaultOptions, ...options }, { onListen })
   let parentDestroy = instance.destroy
 
   if (!isBrowser()) {
@@ -28,11 +29,13 @@ export default (options = {}) => {
     )
   }
 
-  syncTestModeCookie()
-  instance.options.testMode = isTestMode()
+  const { testMode, isRenderedInTestMode } = instance.options
+  const chosenTestMode = testMode ?? isTestMode()
+  syncTestModeCookie(chosenTestMode)
+  // A page the server rendered with drafts counts as test, even once the flag is off
+  instance.options.testMode = chosenTestMode || !!isRenderedInTestMode
 
   instance.pos = makePerformanceObserver(instance.trigger)
-  instance.pos.connect()
 
   instance.on('hide', instance.pos.disconnect)
 

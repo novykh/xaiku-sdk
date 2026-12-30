@@ -537,6 +537,9 @@ importers:
       '@xaiku/browser':
         specifier: workspace:*
         version: link:../browser
+      '@xaiku/shared':
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       '@babel/cli':
         specifier: 'catalog:'

@@ -17,15 +17,16 @@ Every Xaiku SDK package accepts a configuration object when initialized. The hig
 | `version` | `string` | `'N/A'` | Application version, readable as `sdk.version`. It is not sent with events. |
 | `store` | `object` | varies by package | Storage backend configuration. See [Storage backends](#storage-backends). |
 | `guid` | `string` | auto-generated | User identifier for deterministic variant assignment. If not provided, a UUID v4 is generated and persisted in storage. |
-| `userId` | `string` | `''` | Your application's user ID, attached to all events. |
-| `orgId` | `string` | `''` | Organization ID, attached to all events. |
+| `userId` | `string \| number` | `''` | Your application's user ID, attached to all events as text. |
+| `orgId` | `string \| number` | `''` | Organization ID, attached to all events as text. |
 | `proxyApiUrl` | `string` | -- | Custom API base URL. Useful when proxying API calls through your own domain. |
 | `integrations` | `object` | -- | Browser SDKs only. `{ posthog: true, ga4: true }` also sends each experiment view and conversion to your PostHog, your GA4, or both. See [PostHog](/docs/guides/posthog) and [GA4](/docs/guides/ga4). |
 | `onReport` | `function` | `null` | Callback invoked with the event buffer array on each flush. Not available on the Next.js provider. |
 | `skipClient` | `boolean` | `false` | Skip client initialization. Useful for server-side rendering where you only need variant data. |
 | `skipPageMeasures` | `boolean` | `false` | Browser SDKs only. Set `true` to stop the SDK measuring time on page, scroll depth and load time per experiment by itself. |
 | `variantsCookie` | `boolean` | `false` | Browser SDKs only. Write the selected variant of each experiment to the `xaiku_variants` cookie, so a server render can keep a returning visitor on it. The Next.js provider sets this for you. |
-| `searchParams` | `string[]` | -- | URL query parameter names to capture and attach to events (e.g., UTM parameters). |
+| `searchParams` | `string[]` | -- | URL query parameter names to capture and attach to events (e.g., UTM parameters). xaiku stores only `utm_source`, `utm_medium` and `utm_campaign`; `onReport` gets them all. |
+| `testMode` | `boolean` | the `xaiku_test` flag | [Test mode](/docs/guides/test-mode). A value you pass wins over the flag. |
 | `country` | `string` | auto-detected | Override the auto-detected country. |
 | `language` | `string` | auto-detected | Override the auto-detected language. |
 
@@ -34,7 +35,7 @@ import xaiku from '@xaiku/browser'
 
 const sdk = xaiku({
   pkey: 'pk_your_public_key',
-  experimentIds: ['experiment_abc', 'experiment_xyz'],
+  experimentIds: ['65abc0000000000000000001', '65abc0000000000000000002'],
   appName: 'my-app',
   version: '2.1.0',
   userId: 'user_123',
@@ -146,7 +147,7 @@ const sdk = xaiku({
 
 The Next.js provider is a server component, and a server component cannot pass a function to the browser, so `onReport` does not work there. To send results to PostHog or GA4, use [`integrations`](/docs/guides/posthog) instead.
 
-Events are flushed when the buffer reaches 5 events, every 5 seconds on a timer, or when the visitor leaves the page (`pagehide`) via `navigator.sendBeacon`.
+Events are flushed when the buffer reaches 5 events, every 5 seconds on a timer, or when the page is hidden (`visibilitychange`) or left (`pagehide`) via `navigator.sendBeacon`.
 
 ## Environment variables (Next.js)
 

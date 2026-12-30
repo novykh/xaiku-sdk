@@ -51,12 +51,19 @@ const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
   useEffect(() => {
     if (sdkProp) return
 
-    const instance = makeSdk({
-      pkey,
-      framework: 'react',
-      frameworkVersion: version,
-      ...rest,
-    })
+    let instance
+    try {
+      instance = makeSdk({
+        pkey,
+        framework: 'react',
+        frameworkVersion: version,
+        ...rest,
+      })
+    } catch (error) {
+      // The site keeps its own copy
+      console.error(error)
+      return
+    }
     setSdk(instance)
 
     return () => instance?.destroy?.()

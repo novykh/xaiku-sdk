@@ -15,6 +15,7 @@ export {
   useExperimentId,
 } from '@xaiku/react'
 
+/** @param {import('@xaiku/react').Options} [options] */
 export default (options = {}) =>
   makeSdk({
     ...options,

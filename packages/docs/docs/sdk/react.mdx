@@ -40,7 +40,7 @@ import makeSdk, { XaikuProvider, Experiment, Text } from '@xaiku/react';
 function App() {
   return (
     <XaikuProvider pkey="pk_your_public_key">
-      <Experiment id="exp_1">
+      <Experiment id="65abc0000000000000000001">
         <Text id="headline" fallback="Default Headline" />
       </Experiment>
     </XaikuProvider>
@@ -85,6 +85,8 @@ The root provider that initializes the SDK and makes it available to all child c
 
 The SDK is initialized inside a `useEffect` to ensure it only runs in the browser. If an `sdk` prop is provided, it is used directly without creating a new instance.
 
+If the SDK cannot start, for example because the public key is missing or malformed, the provider logs the reason with `console.error` and your page keeps its original copy. `makeSdk` itself throws.
+
 Until the SDK exists, `<Text>` and `useText` read the `variants` prop, if one was given. That covers a server render and the first render in the browser. The Next.js server provider passes it for you. Without it, both render the fallback.
 
 ### `Experiment`
@@ -92,7 +94,7 @@ Until the SDK exists, `<Text>` and `useText` read the `variants` prop, if one wa
 Scopes child components to a specific experiment ID via context, eliminating the need to pass `experimentId` to every `Text` component or tracking hook.
 
 ```jsx
-<Experiment id="exp_1">
+<Experiment id="65abc0000000000000000001">
   <Text id="headline" fallback="Default" />
   <Text id="subheadline" fallback="Default sub" />
 </Experiment>
@@ -111,20 +113,20 @@ Renders variant text for a given experiment and part. Tracks a view impression f
 
 ```jsx
 {/* Basic usage with fallback */}
-<Text id="headline" experimentId="exp_1" fallback="Default Headline" />
+<Text id="headline" experimentId="65abc0000000000000000001" fallback="Default Headline" />
 
 {/* Using Experiment context */}
-<Experiment id="exp_1">
+<Experiment id="65abc0000000000000000001">
   <Text id="headline" fallback="Default Headline" />
 </Experiment>
 
 {/* Render prop pattern */}
-<Text id="headline" experimentId="exp_1">
+<Text id="headline" experimentId="65abc0000000000000000001">
   {(text) => <h1>{text}</h1>}
 </Text>
 
 {/* Element children pattern */}
-<Text id="headline" experimentId="exp_1">
+<Text id="headline" experimentId="65abc0000000000000000001">
   <h1>Default Headline</h1>
 </Text>
 ```
@@ -154,7 +156,7 @@ Resolves variant text for a experiment and part. Re-renders the component when v
 
 ```jsx
 function Headline() {
-  const text = useText('exp_1', 'headline', 'Default');
+  const text = useText('65abc0000000000000000001', 'headline', 'Default');
   return <h1>{text}</h1>;
 }
 ```
@@ -248,7 +250,7 @@ function CheckoutButton({ experimentId }) {
 | `experimentId` | `string` | Yes | Experiment ID. |
 | `variantId` | `string` | No | Variant ID. Auto-resolved from the SDK if omitted. |
 | `partId` | `string` | No | Part identifier. |
-| `value` | `number` | No | Conversion value (e.g., purchase amount). |
+| `value` | `number` | No | Conversion value (e.g., purchase amount). It goes to PostHog and GA4 when `integrations` is on. xaiku does not store it. |
 
 **Returns:** `() => void` — a memoized callback to attach to event handlers.
 

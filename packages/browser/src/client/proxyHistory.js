@@ -6,10 +6,10 @@ const hasSupport = () => {
   return 'history' in self && !!self.history.pushState && !!self.history.replaceState
 }
 
-export default (sdk, options) => {
+export default sdk => {
   if (!hasSupport()) return
 
-  const metric = makeMetric(sdk, 'history', options)
+  const metric = makeMetric(sdk, 'history')
 
   metric.init({
     type: 'timeseries',

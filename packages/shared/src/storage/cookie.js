@@ -1,4 +1,4 @@
-import getCookieDomain from '~/cookieDomain'
+import { buildCookie, expiresInDays } from '~/cookies'
 import isBrowser from '~/isBrowser'
 import { deserialize, serialize } from '~/json'
 import validateStore from './validateStore'
@@ -7,12 +7,6 @@ const defaultConfig = {
   crossSubdomain: true,
   secure: true,
   expiresAfterDays: 7,
-}
-
-const getExpiresUtcString = days => {
-  const date = new Date()
-  date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
-  return date.toUTCString()
 }
 
 export const name = Symbol('XAIKU@cookie')
@@ -39,14 +33,15 @@ export default sdk => {
       return null
     },
     set: (name, value) => {
-      const domain = crossSubdomain && getCookieDomain()
-      let cookieString = `${encodeURIComponent(name)}=${encodeURIComponent(serialize(value))}; path=/`
-
-      if (expiresAfterDays) cookieString += `; expires=${getExpiresUtcString(expiresAfterDays)}`
-      if (domain) cookieString += `; domain=.${domain}`
-      if (secure) cookieString += '; secure'
-
-      document.cookie = cookieString
+      document.cookie = buildCookie(
+        encodeURIComponent(name),
+        encodeURIComponent(serialize(value)),
+        {
+          crossSubdomain,
+          expires: expiresAfterDays && expiresInDays(expiresAfterDays),
+          secure,
+        }
+      )
     },
     delete: name => store.set(name, ''),
   }

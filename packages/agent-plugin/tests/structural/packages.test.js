@@ -131,14 +131,14 @@ describe('built packages', () => {
   test('chatgpt package carries 5 positive and 3 negative review cases and release notes', () => {
     const openai = readJson(path.join(result.chatgptDir, 'plugin.json')).extensions['com.openai']
     const { positive, negative } = openai.review.test_cases
-    const knownTools = fs.readFileSync(path.join(__dirname, 'mcp-tools.test.js'), 'utf8')
+    const knownTools = Object.keys(require('./contract.json').tools)
     expect(positive).toHaveLength(5)
     expect(negative).toHaveLength(3)
     positive.forEach(c => {
       expect(Object.keys(c).sort()).toEqual(
         ['description', 'expected_behavior', 'prompt', 'tools_triggered'].sort()
       )
-      c.tools_triggered.split(', ').forEach(tool => expect(knownTools).toContain(`'${tool}'`))
+      c.tools_triggered.split(', ').forEach(tool => expect(knownTools).toContain(tool))
     })
     negative.forEach(c => expect(Object.keys(c).sort()).toEqual(['description', 'prompt']))
     expect(openai.review).not.toHaveProperty('test_credentials')

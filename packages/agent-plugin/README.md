@@ -1,6 +1,6 @@
 # xaiku for AI assistants
 
-Test your copy (headlines, ads, emails) with your AI assistant. xaiku writes the versions and forecasts them, and measures the winner for tests on your website or app. For ads and emails, you bring the numbers and it compares the versions.
+Test your copy (headlines, ads, emails) with your AI assistant. xaiku writes the versions and forecasts them, and measures the winner for tests on your website or app. For ads and emails, you bring the numbers and it compares the versions. Forecasts are not part of the Free plan.
 
 ## Claude Code
 
@@ -97,5 +97,6 @@ It does not connect to ad or email tools. For ads and emails you publish by hand
 
 - Use the same two numbers for every version.
 - Bring the total so far each time. Saving replaces what was there, and your assistant asks you first.
+- Added the wrong numbers? Save them again, or ask your assistant to remove them (`xaiku_remove_results`). It asks first, because removed results cannot be brought back.
 - xaiku shows the numbers as you gave them. It can't leave out bots or move traffic for these tests.
 - It works on every plan. Trends and statistics depend on the plan, as for any test.

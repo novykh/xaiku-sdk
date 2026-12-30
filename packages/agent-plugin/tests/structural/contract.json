@@ -1,0 +1,382 @@
+{
+  "tools": {
+    "xaiku_add_results": [
+      "orgId",
+      "experimentId",
+      "period",
+      "rows",
+      "replace"
+    ],
+    "xaiku_adjust_emotion": [
+      "orgId",
+      "variantId",
+      "attr",
+      "phraseIndex",
+      "emotion"
+    ],
+    "xaiku_analyze_variant": [
+      "orgId",
+      "variantId",
+      "changedField"
+    ],
+    "xaiku_apply_phrase": [
+      "orgId",
+      "variantId",
+      "attr",
+      "phraseIndex",
+      "phrase",
+      "emotions",
+      "geneType",
+      "normalize",
+      "confirmLive"
+    ],
+    "xaiku_approve_variant": [
+      "orgId",
+      "id",
+      "confirmLive"
+    ],
+    "xaiku_archive_variant": [
+      "orgId",
+      "id",
+      "archived",
+      "confirmLive"
+    ],
+    "xaiku_archive_voice": [
+      "orgId",
+      "id"
+    ],
+    "xaiku_check_connection": [
+      "orgId",
+      "experimentId"
+    ],
+    "xaiku_check_variants": [
+      "orgId",
+      "experimentId"
+    ],
+    "xaiku_create_experiment": [
+      "orgId",
+      "name",
+      "description",
+      "channel",
+      "template",
+      "voiceId",
+      "notes",
+      "tone",
+      "intent",
+      "audience",
+      "brandVoice",
+      "keywords",
+      "statics",
+      "variants",
+      "samplePlan",
+      "toolkit"
+    ],
+    "xaiku_create_public_key": [
+      "orgId"
+    ],
+    "xaiku_create_snippet": [
+      "orgId",
+      "title",
+      "content",
+      "tags"
+    ],
+    "xaiku_create_variant": [
+      "orgId",
+      "experimentId",
+      "fields",
+      "control",
+      "normalize",
+      "confirmLive"
+    ],
+    "xaiku_create_voice": [
+      "orgId",
+      "name",
+      "textStyles",
+      "acceptedExcerpts",
+      "avoidedExcerpts",
+      "toolkit"
+    ],
+    "xaiku_edit_variants": [
+      "orgId",
+      "experimentId",
+      "action",
+      "variantIds",
+      "fields",
+      "preview",
+      "confirmLive",
+      "casing",
+      "find",
+      "replace",
+      "wholeWord",
+      "matchCase",
+      "preserveCase",
+      "text",
+      "position",
+      "separator"
+    ],
+    "xaiku_forecast_variants": [
+      "orgId",
+      "experimentId"
+    ],
+    "xaiku_generate_phrase_alternatives": [
+      "orgId",
+      "variantId",
+      "attr",
+      "phraseIndex",
+      "query"
+    ],
+    "xaiku_generate_variants": [
+      "orgId",
+      "experimentId",
+      "count",
+      "force",
+      "direction"
+    ],
+    "xaiku_get_analytics": [
+      "orgId",
+      "experimentId",
+      "from",
+      "to",
+      "dataset"
+    ],
+    "xaiku_get_experiment": [
+      "orgId",
+      "id"
+    ],
+    "xaiku_get_integration": [
+      "orgId",
+      "experimentId"
+    ],
+    "xaiku_get_readiness": [
+      "orgId",
+      "experimentId"
+    ],
+    "xaiku_get_sdk_snippet": [
+      "orgId",
+      "experimentId",
+      "framework",
+      "integrations"
+    ],
+    "xaiku_get_voice": [
+      "orgId",
+      "id"
+    ],
+    "xaiku_go_live": [
+      "orgId",
+      "experimentId",
+      "confirmNotConnected"
+    ],
+    "xaiku_like_variant": [
+      "orgId",
+      "id",
+      "liked",
+      "confirmLive"
+    ],
+    "xaiku_list_events": [
+      "orgId",
+      "experimentId",
+      "test",
+      "from",
+      "to",
+      "limit"
+    ],
+    "xaiku_list_experiments": [
+      "orgId",
+      "limit"
+    ],
+    "xaiku_list_orgs": [],
+    "xaiku_list_snippets": [
+      "orgId"
+    ],
+    "xaiku_list_variants": [
+      "orgId",
+      "experimentId"
+    ],
+    "xaiku_list_voices": [
+      "orgId"
+    ],
+    "xaiku_machine_read_variants": [
+      "orgId",
+      "experimentId",
+      "variantIds"
+    ],
+    "xaiku_promote_winner": [
+      "orgId",
+      "experimentId",
+      "winnerId",
+      "confirmLive"
+    ],
+    "xaiku_regenerate_variants": [
+      "orgId",
+      "experimentId",
+      "variantIds",
+      "direction",
+      "confirmLive"
+    ],
+    "xaiku_remove_results": [
+      "orgId",
+      "experimentId",
+      "confirmRemove"
+    ],
+    "xaiku_remove_variant_control": [
+      "orgId",
+      "id",
+      "confirmLive"
+    ],
+    "xaiku_rewrite_gene_type": [
+      "orgId",
+      "variantId",
+      "attr",
+      "phraseIndex",
+      "targetGeneTypes"
+    ],
+    "xaiku_set_automatic_traffic": [
+      "orgId",
+      "experimentId",
+      "enabled",
+      "confirmNoWinner"
+    ],
+    "xaiku_set_field_text": [
+      "orgId",
+      "variantId",
+      "field",
+      "text",
+      "normalize",
+      "confirmLive"
+    ],
+    "xaiku_set_variant_control": [
+      "orgId",
+      "id",
+      "experimentId",
+      "confirmLive"
+    ],
+    "xaiku_set_variant_weight": [
+      "orgId",
+      "id",
+      "weight",
+      "confirmNoWinner"
+    ],
+    "xaiku_unapprove_variant": [
+      "orgId",
+      "id",
+      "confirmLive"
+    ],
+    "xaiku_update_experiment": [
+      "orgId",
+      "id",
+      "patch",
+      "confirmLive"
+    ],
+    "xaiku_update_integration": [
+      "orgId",
+      "experimentId",
+      "integration",
+      "confirmLive",
+      "confirmNotConnected"
+    ],
+    "xaiku_update_voice": [
+      "orgId",
+      "id",
+      "patch"
+    ]
+  },
+  "refusals": {
+    "adaptive_weights": "Traffic shares for this experiment are set automatically. Turn automatic traffic off for this experiment to set them by hand.",
+    "analysis_failed": "The text could not be split into phrases with emotions and gene types, so nothing was saved. Try again; if it keeps happening, see xaiku.com/support.",
+    "approved_read_only": "This variant is approved, so its text is read-only, as in the dashboard. Tell the user it must be unapproved first and offer to do both: unapprove it, then make the edit.",
+    "archived_read_only": "This variant is archived, so its text is read-only. Offer the user to unarchive it first, then make the edit.",
+    "archiving_live": "This experiment is live. Archiving it stops showing it to visitors; with method manual, the copy already published stays where the user put it. Ask the user in plain words to confirm, then retry with confirmLive: true.",
+    "changed_meanwhile": "This experiment changed while the update was being saved, so nothing was saved. Read it again, then retry if the change is still needed.",
+    "costs_winner": "This experiment has results. After this change xaiku can no longer name a winner for it, because comparing the versions would not be fair. Ask the user in plain words to confirm, then retry with confirmNoWinner: true.",
+    "default_key": "This is the default key pair. Set another pair as the default before deleting it.",
+    "keys_admin_only": "Only admins can create or change keys.",
+    "last_approved_live": "This is the last approved variant of a live experiment, so it can't be archived. Approve another variant first, which can be the control, or stop the experiment.",
+    "last_shown_live": "This is the only version visitors of this live experiment see, so it can't be archived, lose its approval or stop being the control. Approve another variant first.",
+    "leaving_live": "This experiment is live. Setting its status to \"testing\" or \"pending\" stops showing it to visitors, who then see the copy in the site's own code; with method manual, the copy already published stays where the user put it. Ask the user in plain words to confirm, then retry with confirmLive: true.",
+    "leaving_promoted": "The promoted winner is the only version left in this live experiment. Stopping takes it off the site: visitors then see the copy in the site's own code, which may be the old one. Suggest putting the winner in the site's code first. Ask the user in plain words to confirm, then retry with confirmLive: true.",
+    "live_locked": "This experiment is live. Changing its variants can break the live experience and affect users. Ask the user in plain words to confirm, then retry with confirmLive: true.",
+    "live_method": "This experiment is live. Switching it between the SDK and publishing by hand changes whether xaiku runs automatic traffic and the suggested winner for it. Ask the user in plain words to confirm, then retry with confirmLive: true.",
+    "more_conversions_than_views": "A version has more conversions than views, so the versions can't be compared and nothing was changed. Check that the site records every view, and each conversion once.",
+    "no_winner": "There is no suggested winner for this experiment yet.",
+    "not_connected": "xaiku hasn't heard from this experiment on the user's site yet. Until its code is on the page, visitors see the copy in the site's own code. Ask the user in plain words whether to go live anyway, then retry with confirmNotConnected: true. If they publish the copy themselves, use method manual instead.",
+    "promote_by_hand": "Traffic shares for this experiment are set by hand, so xaiku suggests no winner to promote, and nothing was changed. To keep one version, archive the others instead.",
+    "promote_not_live": "This experiment isn't live, so nothing was changed. Go live first, then promote the winner.",
+    "restoring_live": "This experiment is still marked live. Restoring it starts showing it to visitors again; with method manual, xaiku publishes nothing by itself. Ask the user in plain words to confirm, then retry with confirmLive: true.",
+    "results_need_manual": "Results can be added only to an experiment that uses Manual publish. The SDK records the numbers by itself.",
+    "results_version": "Results can be added only for the control and the approved versions of this experiment, and one of these is neither. Read the versions again, then retry.",
+    "too_few_versions": "Fewer new versions were written than asked, so nothing was saved and nothing was archived. Try again.",
+    "winner_changed": "The suggested winner changed with new results. Read the results again before promoting."
+  },
+  "unexpected": {
+    "retry": "Something went wrong on xaiku's side. Try again; if it keeps happening, see xaiku.com/support.",
+    "checkFirst": "Something went wrong on xaiku's side, and the change may already be saved. Check before trying again; if it keeps happening, see xaiku.com/support.",
+    "nothingSaved": "The run didn't finish. Nothing was saved. Try again; if it keeps happening, see xaiku.com/support."
+  },
+  "results": {
+    "fields": {
+      "result": [
+        "addedResults",
+        "automatedVisits",
+        "automaticTraffic",
+        "daily",
+        "dataset",
+        "leading",
+        "noComparison",
+        "notCollecting",
+        "notIncluded",
+        "notes",
+        "parts",
+        "perVariant",
+        "projectedImpact",
+        "promoted",
+        "range",
+        "running",
+        "significance",
+        "traffic",
+        "verdict",
+        "winner"
+      ],
+      "version": [
+        "approved",
+        "archived",
+        "comparedSince",
+        "control",
+        "conversionRate",
+        "conversions",
+        "deltaVsControl",
+        "impressions",
+        "label",
+        "loadTime",
+        "scrollDepth",
+        "timeOnPage",
+        "variantId"
+      ],
+      "plan": [
+        "collected",
+        "neededPerVersion",
+        "progress",
+        "remainingWeeks",
+        "slowest",
+        "totalNeeded"
+      ]
+    },
+    "words": [
+      "control_has_no_conversions",
+      "getting_close",
+      "more_conversions_than_views",
+      "multiple_leaders",
+      "noConversions",
+      "noPageMeasures",
+      "no_clear_winner",
+      "no_control",
+      "no_plan",
+      "sample_imbalance",
+      "shared_time",
+      "shares_changed",
+      "too_early",
+      "trend_reversal",
+      "waiting",
+      "winner"
+    ]
+  }
+}

@@ -3,7 +3,8 @@ export const unregister =
   () =>
     funcs.forEach(func => func?.())
 
-export default () => {
+/** @param {(eventName: string) => void} [onListen] */
+export default onListen => {
   let onceListenersByEvent = {}
   let listenersByEvent = {}
 
@@ -15,6 +16,7 @@ export default () => {
   const on = (eventName, handler, offs = []) => {
     listenersByEvent[eventName] = listenersByEvent[eventName] || new Set()
     listenersByEvent[eventName].add(handler)
+    onListen?.(eventName)
 
     offs.unshift(() => off(eventName, handler))
 

@@ -9,6 +9,15 @@ const maxEventsPerRequest = 100
 const maxRequestBytes = 1024 * 1024
 // Browsers refuse a beacon that does not fit their 64 KiB queue
 const maxBeaconBytes = 64 * 1024
+// Browsers fail a keepalive request that does not fit in those same 64 KiB, which it shares with the
+// beacons and with the site's own requests. Half of it stays free for them.
+const maxKeepaliveBytes = 32 * 1024
+
+// Chrome before 81 fails every keepalive request that carries a header of its own
+const canOutlivePage = () => {
+  const [, chrome] = navigator.userAgent.match(/Chrom(?:e|ium)\/(\d+)/) ?? []
+  return !chrome || Number(chrome) >= 81
+}
 
 const utf8Length = text => {
   let length = 0
@@ -43,6 +52,8 @@ export default sdk => {
   let buffer = []
   // Events a beacon did not take, already shown to onReport, waiting for the next flush
   let declined = []
+  let keepaliveBytes = 0
+  const mayKeepalive = canOutlivePage()
   let flushing = false
   let timer = null
   let flushInterval = 5_000
@@ -59,17 +70,26 @@ export default sdk => {
     }
   }
 
-  const sendRequest = body => {
+  const sendRequest = (body, bytes) => {
+    const keepalive = mayKeepalive && keepaliveBytes + bytes <= maxKeepaliveBytes
     try {
-      // A blocked or failed request must not become an unhandled rejection on the site
-      request(ensureOneSlash(endpoint), {
+      const response = request(ensureOneSlash(endpoint), {
         method: 'POST',
         body,
+        keepalive,
         headers: {
           Accept: 'application/json',
           'X-public-key': sdk.pkey,
         },
-      }).catch(() => {})
+      })
+      if (keepalive) keepaliveBytes += bytes
+      // A blocked or failed request must not become an unhandled rejection on the site.
+      // It is not sent again: the server may have it already.
+      response
+        .catch(() => {})
+        .finally(() => {
+          if (keepalive) keepaliveBytes -= bytes
+        })
     } catch (error) {
       console.error(error)
     }
@@ -126,7 +146,7 @@ export default sdk => {
           if (!sendBeacon(body)) declined.push(...batch.items)
         } else if (batch.bytes > maxRequestBytes) {
           console.error('xaiku: dropped an event too large for the server to accept')
-        } else sendRequest(body)
+        } else sendRequest(body, batch.bytes)
       })
     } catch (error) {
       console.error(error)
@@ -155,13 +175,23 @@ export default sdk => {
     timer = null
   }
 
-  // pagehide, not unload: an unload listener keeps the page out of the back/forward cache
-  const leaveFlush = () => {
-    reportWaiting()
+  const hideFlush = () => {
     pageMeasures.report()
     flush(true)
   }
+
+  // pagehide, not unload: an unload listener keeps the page out of the back/forward cache
+  const leaveFlush = () => {
+    reportWaiting()
+    hideFlush()
+  }
   window.addEventListener('pagehide', leaveFlush)
+
+  // Phones often close a hidden page without a pagehide
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') hideFlush()
+  }
+  document.addEventListener('visibilitychange', onVisibilityChange)
 
   startTimer()
 
@@ -225,6 +255,7 @@ export default sdk => {
       console.error(error)
     } finally {
       window.removeEventListener('pagehide', leaveFlush)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       offMetricReport()
       offFetched()
       stopTimer()

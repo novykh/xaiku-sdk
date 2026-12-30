@@ -84,7 +84,7 @@ const listeners = makeListeners();
 
 ### `makeTrack(sdk)`
 
-Creates a tracking system that buffers metrics and flushes them to the API periodically or when the visitor leaves the page (`pagehide`).
+Creates a tracking system that buffers metrics and flushes them to the API periodically, and when the page is hidden or left.
 
 ```js
 import { makeTrack } from '@xaiku/shared';
@@ -105,7 +105,8 @@ const track = makeTrack(sdk);
 
 - Buffers metrics and flushes every 5 seconds or when 5 metrics accumulate.
 - Listens to the SDK `metric:report` event to enrich metrics with client attributes, pathname, referrer, and configured search params.
-- Flushes via `sendBeacon` when the visitor leaves the page (`pagehide`).
+- Flushes via `sendBeacon` when the page is hidden (`visibilitychange`) or left (`pagehide`).
+- Sends the other flushes with `keepalive`, so they arrive when the visitor moves to another page. A flush that would take the ones on their way above 32 KiB is sent without it.
 
 #### Track Events
 
@@ -124,7 +125,9 @@ The `events` object provides convenience methods for common tracking scenarios:
 | `trackFeedback` | `(rating, extraData?) => void` | Track user feedback/sentiment. |
 | `trackPerformanceMetrics` | `(extraData?) => void` | Capture page load timing (seconds). |
 | `trackError` | `(error, extraData?) => void` | Track a JavaScript error. |
-| `trackNumericMetric` | `(metricName, value, extraData?) => void` | Record an arbitrary numeric value. |
+| `trackNumericMetric` | `(metricName, value, extraData?) => void` | Report an arbitrary numeric value. |
+
+xaiku counts every event but does not store every field. See [What xaiku keeps](/docs/guides/tracking-events#what-xaiku-keeps).
 
 ### `makeExperiments(sdk)`
 
@@ -151,6 +154,16 @@ const variant = sdk.getVariant('experiment_id');
 | `getVariant` | `(experimentId, options?) => object \| null` | Get the selected (or control) variant for a experiment. Pass `{ control: true }` for the control variant. |
 | `getVariantId` | `(experimentId) => string \| null` | Get the selected variant ID for a experiment. |
 | `getVariantText` | `(experimentId, partId, options?) => string \| null` | Get text content for a specific part of a variant. Pass `{ control: true }` for the control version. |
+
+### `getPartText(variant, partId)`
+
+Returns the text of one part of a variant, or `null` when there is no variant or no such part. A variant without `parts` is returned as it is.
+
+```js
+import { getPartText } from '@xaiku/shared';
+
+getPartText({ id: '65abc0000000000000000a01', parts: { headline: 'Hello' } }, 'headline'); // 'Hello'
+```
 
 ### `makePerformanceObserver(trigger, options?)`
 

@@ -55,6 +55,21 @@ describe('experiments', () => {
       expect(sdk.getVariantId('e1')).toBe('new')
     })
 
+    it('knows whether xaiku answered, also when no experiment is running', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+      sdk = makeTestSdk({ skipExperiments: true })
+      await makeExperiments(sdk)
+      expect(sdk.hasFetchedExperiments()).toBe(false)
+
+      fetch.mockRejectOnce(new Error('down'))
+      await sdk.getExperiments()
+      expect(sdk.hasFetchedExperiments()).toBe(false)
+
+      fetch.mockResponseOnce(JSON.stringify({ experiments: {} }))
+      await sdk.getExperiments()
+      expect(sdk.hasFetchedExperiments()).toBe(true)
+    })
+
     it('falls back to the stored copy when the fetch fails', async () => {
       await makeWithStored()
       fetch.mockRejectOnce(new Error('down'))
@@ -194,5 +209,82 @@ describe('experiments', () => {
 
       expect(sdk.getVariant('e1', { control: true }).id).toBe('b')
     })
+  })
+})
+
+it('asking for one experiment later keeps what the page already shows of the others', async () => {
+  const running = {
+    a: [{ id: 'va', weight: 5, control: true }],
+    b: [{ id: 'vb', weight: 5, control: true }],
+  }
+  fetch.mockResponse(async request => {
+    const ids = (request.headers.get('X-experiment-ids') || 'a')
+      .split(',')
+      .filter(id => running[id])
+    return JSON.stringify({ experiments: Object.fromEntries(ids.map(id => [id, running[id]])) })
+  })
+  const sdk = makeTestSdk({})
+  await makeExperiments(sdk)
+  const selected = []
+  sdk.on('variants:select', ({ selected: { id } }) => selected.push(id))
+
+  await sdk.getExperiments(['b'])
+  expect(sdk.getVariant('a')?.id).toBe('va')
+  expect(sdk.getVariant('b')?.id).toBe('vb')
+  expect(selected).toEqual(['vb'])
+
+  delete running.a
+  await sdk.getExperiments(['a'])
+  expect(sdk.getVariant('a')).toBeNull()
+  expect(sdk.getVariant('b')?.id).toBe('vb')
+
+  await sdk.getExperiments()
+  expect(sdk.getVariant('b')).toBeNull()
+})
+
+describe('what the page shows while it asks again', () => {
+  const variantsOf = id => [{ id: `v${id}`, weight: 5, control: true }]
+  const answer = (...ids) =>
+    JSON.stringify({ experiments: Object.fromEntries(ids.map(id => [id, variantsOf(id)])) })
+  const shown = sdk => ['a', 'b'].filter(id => sdk.getVariant(id))
+
+  const makeShowing = async () => {
+    fetch.mockResponse(answer('a', 'b'))
+    const sdk = makeTestSdk({})
+    await makeExperiments(sdk)
+    expect(shown(sdk)).toEqual(['a', 'b'])
+    return sdk
+  }
+
+  it.each([[['a']], [undefined]])('keeps all of it when asking for %j fails', async ids => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    const sdk = await makeShowing()
+    fetch.mockResponse(answer('b'))
+    await sdk.getExperiments(['b'])
+    fetch.mockReject(new Error('down'))
+    await sdk.getExperiments(ids)
+    expect(shown(sdk)).toEqual(['a', 'b'])
+    console.error.mockRestore()
+  })
+
+  it('keeps both when two requests answer in the other order', async () => {
+    const sdk = await makeShowing()
+    const waiting = []
+    fetch.mockResponse(() => new Promise(resolve => waiting.push(resolve)))
+    const requests = [sdk.getExperiments(['a']), sdk.getExperiments(['b'])]
+    waiting[1](answer('b'))
+    await requests[1]
+    waiting[0](answer('a'))
+    await requests[0]
+    expect(shown(sdk)).toEqual(['a', 'b'])
+  })
+
+  it('drops an ended experiment asked for by a number', async () => {
+    fetch.mockResponse(JSON.stringify({ experiments: { 1: variantsOf(1) } }))
+    const sdk = makeTestSdk({})
+    await makeExperiments(sdk)
+    fetch.mockResponse(JSON.stringify({ experiments: {} }))
+    await sdk.getExperiments([1])
+    expect(sdk.getVariant('1')).toBeNull()
   })
 })

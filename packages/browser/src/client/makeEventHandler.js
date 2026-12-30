@@ -15,8 +15,8 @@ const isDifferentEvent = (previous, current) => {
 let timerId = null
 let lastCapturedEvent = null
 
-export default (sdk, name = 'event', { debounceMillis = 1000, ...options } = {}) => {
-  const metric = makeMetric(sdk, name, options)
+export default (sdk, name = 'event', { debounceMillis = 1000 } = {}) => {
+  const metric = makeMetric(sdk, name)
 
   return event => {
     // It's possible this handler might trigger multiple times for the same
@@ -36,10 +36,6 @@ export default (sdk, name = 'event', { debounceMillis = 1000, ...options } = {})
       name: eventName,
       value: 1,
     })
-    // We always want to skip _some_ events.
-    // if (shouldSkipDOMEvent(event)) {
-    //   return;
-    // }
 
     // If there is no debounce timer, it means that we can safely capture the new event and store it for future comparisons.
     if (timerId === undefined) {

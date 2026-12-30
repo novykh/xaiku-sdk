@@ -108,7 +108,8 @@ Use `<Suspense>` only if your `next.config` turns on [`cacheComponents`](https:/
 | Prop | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `pkey` | `string` | No | `process.env.NEXT_PUBLIC_XAIKU_API_KEY` | Public key. Defaults to the environment variable. |
-| `userId` | `string` | No | — | User identifier, also used as GUID fallback. |
+| `userId` | `string \| number` | No | — | User identifier, also used as GUID fallback. |
+| `experimentIds` | `string \| string[]` | No | — | Only these experiments are fetched, and only their copy reaches the browser. List every experiment the pages under this provider show: the others show your original copy. Without it, every running experiment is fetched. |
 | `sdk` | `SDKInstance` | No | — | Pre-initialized server SDK instance. |
 | `children` | `ReactNode` | Yes | — | Child components. |
 | `...rest` | `object` | No | — | Additional options forwarded to `makeSdk()` and the client provider. |
@@ -118,9 +119,10 @@ Use `<Suspense>` only if your `next.config` turns on [`cacheComponents`](https:/
 1. Reads the GUID from cookies (using the `__xaiku__guid__` cookie key). A `guid` prop wins over the cookie. Without both, `userId` is used.
 2. Reads the variants the visitor already saw from the `xaiku_variants` cookie, which the browser SDK writes.
 3. Creates a server SDK instance with the server `makeSdk`, which does steps 1 and 2 (or uses the provided `sdk` prop). A provided `sdk` does not get the cookie's variants.
-4. Fetches experiments on the server via `sdk.getExperiments()`. A returning visitor keeps their variant while it is still served.
+4. Fetches experiments on the server via `sdk.getExperiments()`: the ones in `experimentIds`, or in the `experimentIds` of the provided `sdk`, or every running one. A returning visitor keeps their variant while it is still served.
 5. Renders the client-side `XaikuProvider` with the selected `variants` and the `guid`, avoiding a client-side fetch. The selected variant and the control of each experiment are sent to the browser. The other variants are not. It also passes `variantsCookie`, so the browser writes the `xaiku_variants` cookie that step 2 reads.
-6. If no variant could be selected on the server, the browser SDK fetches experiments itself.
+6. If no variant could be selected on the server, the browser SDK fetches experiments itself. When xaiku answered that no experiment is running, the page keeps your original copy meanwhile, also for a visitor who saw a version before.
+7. If the SDK cannot start, for example because the public key is missing or malformed, logs the reason with `console.error` and renders your original copy.
 
 Every visitor, human or automated, is assigned a variant the same way: by these two cookies. The `xaiku_test` cookie turns on test mode. The provider reads nothing about who the visitor is: no user agent, no bot detection. A client that keeps no cookies gets a new GUID and a newly drawn variant on every request.
 
@@ -207,7 +209,7 @@ makeSdk(options?: object): Promise<SDKInstance>
 | `frameworkVersion` | Detected from `next/package.json` | Next.js version. |
 | `skipClient` | `true` | Skips client creation (not needed server-side). |
 | `skipExperiments` | `true` | Skips automatic experiment fetching during init (experiments are fetched explicitly). |
-| `requestTimeout` | `5000` | Milliseconds to wait for xaiku. After that the page renders without the experiments. |
+| `requestTimeout` | `1000` | Milliseconds to wait for xaiku. After that the page renders with your own copy, and the browser asks xaiku itself. The provider takes this option too, and only the server uses it. |
 | `guid` | `__xaiku__guid__` cookie, then `userId` | The visitor's GUID. A `guid` you pass wins. |
 | `selectedVariantIds` | `xaiku_variants` cookie | The variants the visitor already saw. A value you pass wins. |
 | `testMode` | `xaiku_test` cookie | Test mode. A value you pass wins. |
@@ -259,10 +261,10 @@ export default function RootLayout({ children }) {
 import { Experiment, Text, useTrackClick } from '@xaiku/nextjs';
 
 export default function Page() {
-  const trackClick = useTrackClick({ experimentId: 'exp_1', partId: 'cta' });
+  const trackClick = useTrackClick({ experimentId: '65abc0000000000000000001', partId: 'cta' });
 
   return (
-    <Experiment id="exp_1">
+    <Experiment id="65abc0000000000000000001">
       <Text id="headline" fallback="Welcome" />
       <button onClick={trackClick}>Get Started</button>
     </Experiment>

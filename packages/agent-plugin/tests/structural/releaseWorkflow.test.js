@@ -41,3 +41,25 @@ test('the recovery workflow passes the version through the environment and check
   // attachReleaseAssets.test.js runs this check against valid and malformed versions.
   expect(recovery).toContain('[[ ! "$VERSION" =~ $semver ]]')
 })
+
+// Publishing runs for all packages at once: one that rebuilt itself then left the others without types.
+test('a release builds and checks everything once, before anything is published', () => {
+  const root = path.join(__dirname, '..', '..', '..', '..')
+  const scriptsOf = folder =>
+    JSON.parse(fs.readFileSync(path.join(root, folder, 'package.json'), 'utf8')).scripts
+
+  expect(scriptsOf('.').release).toBe(
+    'pnpm clean && pnpm build && pnpm check:packages && changeset publish'
+  )
+  expect(workflow).not.toMatch(/^[^#\n]*(run|publish):.*changeset publish/m)
+  expect(workflow).toContain('publish: pnpm run release')
+  expect(workflow).toContain('run: pnpm run release')
+  const onPublish = ['prepublish', 'prepublishOnly', 'prepack', 'prepare', 'publish']
+  const packages = fs
+    .readdirSync(path.join(root, 'packages'))
+    .filter(name => fs.existsSync(path.join(root, 'packages', name, 'package.json')))
+  packages.forEach(name => {
+    const scripts = Object.keys(scriptsOf(path.join('packages', name)) ?? {})
+    expect([name, scripts.filter(script => onPublish.includes(script))]).toEqual([name, []])
+  })
+})
