@@ -12,6 +12,13 @@ describe('checkMaxSize helpers', () => {
       expect(checkSizeForCookie(largeString)).toBe(false)
     })
 
+    test('counts the text as the cookie holds it, encoded', () => {
+      const data = { headline: 'Ελληνικά "quoted" '.repeat(60) }
+
+      expect(JSON.stringify(data).length).toBeLessThan(4000)
+      expect(checkSizeForCookie(data)).toBe(false)
+    })
+
     test('returns false if JSON.stringify throws an error', () => {
       const circular = {}
       circular.self = circular
