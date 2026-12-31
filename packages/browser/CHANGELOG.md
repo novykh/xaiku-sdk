@@ -1,5 +1,16 @@
 # @xaiku/browser
 
+## 1.4.1
+
+### Patch Changes
+
+- cec4000: With cookie storage, the size of the experiments is measured as the cookie holds them, encoded. Before, text with accents, quotes or a non-Latin alphabet could pass the check and still be too large for the browser to keep.
+- cec4000: An option passed as `undefined` keeps its default. Before, `store: undefined` moved the browser SDK from `localStorage` to a cookie, and `requestTimeout: undefined` removed the time limit in Node.js.
+- Updated dependencies [cec4000]
+- Updated dependencies [cec4000]
+  - @xaiku/shared@1.6.1
+  - @xaiku/core@1.1.1
+
 ## 1.4.0
 
 ### Minor Changes

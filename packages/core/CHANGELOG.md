@@ -1,5 +1,13 @@
 # @xaiku/core
 
+## 1.1.1
+
+### Patch Changes
+
+- cec4000: An option passed as `undefined` keeps its default. Before, `store: undefined` moved the browser SDK from `localStorage` to a cookie, and `requestTimeout: undefined` removed the time limit in Node.js.
+- Updated dependencies [cec4000]
+  - @xaiku/shared@1.6.1
+
 ## 1.1.0
 
 ### Minor Changes

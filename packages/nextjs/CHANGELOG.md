@@ -1,5 +1,20 @@
 # @xaiku/nextjs
 
+## 1.6.1
+
+### Patch Changes
+
+- cec4000: With cookie storage, the size of the experiments is measured as the cookie holds them, encoded. Before, text with accents, quotes or a non-Latin alphabet could pass the check and still be too large for the browser to keep.
+- cec4000: Events from Next.js apps that use `XaikuProvider` carry `framework: "nextjs"` and the Next.js version. Before, they said `react`.
+- cec4000: `XaikuProvider` follows props that change after the first render. A new `userId` or `orgId` is on the events that follow, for example after a sign-in without a page load. A new `pkey` or `sdk` replaces the SDK in use.
+- cec4000: An option passed as `undefined` keeps its default. Before, `store: undefined` moved the browser SDK from `localStorage` to a cookie, and `requestTimeout: undefined` removed the time limit in Node.js.
+- Updated dependencies [cec4000]
+- Updated dependencies [cec4000]
+- Updated dependencies [cec4000]
+  - @xaiku/shared@1.6.1
+  - @xaiku/react@1.5.6
+  - @xaiku/node@1.1.1
+
 ## 1.6.0
 
 ### Minor Changes
