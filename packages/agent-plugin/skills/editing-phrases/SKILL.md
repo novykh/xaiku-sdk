@@ -1,6 +1,6 @@
 ---
 name: editing-phrases
-description: 'Use when, in a xaiku experiment, the user asks what can I change, says something feels off or too salesy, wants it warmer or reworded, or one change in all. Also checks, snippets. Not for other copy.'
+description: 'Use when, in a xaiku test, the user asks what can I change, says something feels off or too salesy, wants it warmer, one change in all, or why versions are alike. Checks, snippets. Not for other copy.'
 ---
 
 # editing-phrases
@@ -53,6 +53,7 @@ If a part has text but no phrases, or a phrase has no emotions, repair it before
 | Their own text for a whole part, or a part of another version | `xaiku_set_field_text` |
 | The same change in several versions | "Changing many versions at once" |
 | "Anything wrong with these?" | `xaiku_check_variants` |
+| "Why are these so alike?", "what is really different?" | "Comparing versions" |
 | "Write these again", "all new ones" | `xaiku_regenerate_variants` (`generating-variants`) |
 
 The first three only suggest: nothing is saved until the user picks. Each call uses one AI action. Suggestions follow the writing rules, and the text around the phrase stays as it is. One with a forbidden word or over the limit can still come back: check before showing it.
@@ -119,7 +120,35 @@ A change that should also hold for future versions is a writing rule: offer to s
 
 ## Checks
 
-`xaiku_check_variants(orgId, experimentId)` looks for banned words, ALL CAPS, too much punctuation or emoji, a product name or price written differently from the rules (a text without them is fine), and versions that are almost the same. It changes nothing and gives no score. Tell the user what matters and offer a fix from the tables above.
+`xaiku_check_variants(orgId, experimentId, compare?)` looks for banned words, ALL CAPS, too much punctuation or emoji, a product name or price written differently from the rules (a text without them is fine), and near-copies. It changes nothing and uses no AI. Tell the user what matters and offer a fix from the tables above. A near-copy comes with both names, what was swapped in each part and advice.
+
+## Comparing versions
+
+A test compares ways of saying one idea, so its versions are meant to have things in common. Unless the user wants something else, every version keeps the same offer, facts and action, and differs in the feeling, the wording or the reason to care. "How similar are they?" is the wrong question. Answer this one: what stays the same, what differs, and what will the test teach?
+
+**Get the facts.** Before you say anything about how alike versions are, call `xaiku_check_variants` and read `comparisons`:
+- It compares each version with Control. Without a Control it is empty.
+- For "why are #1 and #2 alike?", pass `compare` with their two ids.
+- Each pair has `nearCopy` and, per part, the share of words in common (the product name and required text left out), the shared text, the feelings the second version adds and drops, and a short summary. The share counts words only; it is not a score for the whole version. No added or dropped feelings can also mean none are saved ("Missing phrases or feelings").
+
+**Explain it in plain words:**
+1. What stays the same.
+2. Where the difference is: the headline, the text or the button.
+3. What the result can teach. When several parts differ, it shows which version won, not which change caused it. Small differences usually need more visitors before a result is clear.
+
+**Say whose words they are.** xaiku's facts are the words and the saved feelings. What a line means is your reading, so say so. Never invent a reason or a percentage.
+
+**Read the versions too.** xaiku compares words, feelings, numbers and question marks, not meaning. Point out when two versions say the same thing in other words ("Start testing" and "Begin testing"), or when one changes the offer or a number: that is a different offer, so ask if it is meant.
+
+**Keep it in proportion.** Shared words are normal. Bring up near-copies only when xaiku flags them (`nearCopy`, a check result or the `variants_similar` warning). It never blocks going live, and likeness says nothing about which one will win.
+
+An example with made-up versions, for "why are #1 and #2 alike?":
+
+> **Same in both:** the offer, the text under the headline and the button.
+> **Different:** the headline. #1: "Let xaiku find the copy that works for you". #2: "Stop guessing which words sell".
+> **From xaiku:** the text and button match word for word, and the headlines share no words. It saved relief for #1's headline and frustration for #2's.
+> **My reading:** #1 offers to take the work off you, #2 names what bothers you now. Same offer, two reasons to care.
+> **What the test teaches:** which of these headlines gets more people to act. It is a good test as it is.
 
 ## Snippets
 

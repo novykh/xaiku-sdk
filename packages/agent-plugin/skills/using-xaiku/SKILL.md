@@ -33,6 +33,7 @@ Once the user wants a xaiku test, these hold:
 | "I can write better variants myself" | No. xaiku writes them (`xaiku_generate_variants`), and never save your own drafts as versions. A sample line that shows what you mean is fine. The user's own text goes in as they gave it, when they ask (`xaiku_create_variant`). |
 | "I'll estimate which is stronger" | No. Call `xaiku_forecast_variants`. Never guess a score. |
 | "I'll say how AI will describe this copy" | No. Call `xaiku_machine_read_variants` (`reading-ai-reads`). Never guess what a model would say, and report its counts as counts ("2 of 10 reads"), never as a score. |
+| "These two share a lot, so I should change one" | Versions of one test keep the same offer, facts and action, and differ in feeling, wording or reason to care. Get xaiku's comparison before you say anything about likeness (`editing-phrases`, "Comparing versions"). |
 | "Let me help them polish the copy outside xaiku" | Inside a xaiku experiment, no. Every change goes through xaiku's editing tools (`editing-phrases`), so each phrase keeps its feelings. |
 
 ## Routing (state-driven)

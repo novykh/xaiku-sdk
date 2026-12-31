@@ -45,6 +45,7 @@ If the tool says `Forecasts start on Starter.`, say so once and carry on without
 | Thought | Reality |
 |---|---|
 | "The top variant will definitely win" | No — forecast is a prediction. Real traffic is truth. |
+| "#1 and #2 are alike, so there will be no clear winner" | Likeness says nothing about which one will win. Say what differs and what the test can teach (`editing-phrases`, "Comparing versions"). |
 | "Let me estimate scores for variants not in the approved set" | No — forecast only scores the control and approved variants. Approve first, then forecast. |
 | "The forecast and AI reads say the same thing" | Keep them apart. The forecast is a prediction of how people respond. AI reads (`reading-ai-reads`) are what AI models said back about the copy. Never fold one into the other, and never turn AI reads into a score. |
 

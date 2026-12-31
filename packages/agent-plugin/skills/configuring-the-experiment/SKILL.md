@@ -58,7 +58,7 @@ The rate must be counted the way the results will be, or the plan is off. Weekly
 | `no_smallest_lift` | warning | No smallest lift is set. Without it, xaiku can't estimate how long the experiment takes. Unless traffic is automatic, it can't name a winner either. Readiness stays at 100%. |
 | `too_many_variants` | warning | More than 4 versions with under 10,000 weekly visitors: the test will be slow. |
 | `underpowered` | warning | At this traffic the test needs more than 90 days. Looking for a smaller lift makes the test longer, not shorter. |
-| `variants_similar` | warning | Two of the versions in the test read almost the same, so telling them apart takes longer. Show the user where they overlap. How alike is too alike is a writing rule (`uniqueness.threshold`, see `setting-writing-rules`). |
+| `variants_similar` | warning | Two versions are near-copies: almost the same words in every field, with similar feelings. A clear result could need a lot of visitors. It never blocks going live. `xaiku_check_variants` says which two and why. How much wording counts is a writing rule (`uniqueness.threshold`, see `setting-writing-rules`). |
 
 ## Flow
 
