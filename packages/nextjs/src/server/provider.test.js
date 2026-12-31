@@ -1,6 +1,7 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { cookies } from 'next/headers'
+import nextPackage from 'next/package.json'
 import { DynamicServerError } from 'next/dist/client/components/hooks-server-context'
 import { Text } from '@xaiku/react'
 import { errorInvalidKeyMessage, errorMissingKeyMessage } from '@xaiku/shared'
@@ -269,6 +270,11 @@ describe('server XaikuProvider', () => {
   it('keeps its own waiting time from the browser, which may still get an answer', async () => {
     const { props } = await visitWith({}, { requestTimeout: 300 })
     expect(props).not.toHaveProperty('requestTimeout')
+  })
+
+  it('tells the browser SDK that it runs in Next.js', async () => {
+    const { props } = await visitWith({})
+    expect(props).toMatchObject({ framework: 'nextjs', frameworkVersion: nextPackage.version })
   })
 
   it('lets Next.js see that the page needs the request', async () => {

@@ -85,6 +85,8 @@ The root provider that initializes the SDK and makes it available to all child c
 
 The SDK is initialized inside a `useEffect` to ensure it only runs in the browser. If an `sdk` prop is provided, it is used directly without creating a new instance.
 
+You can change these props after the first render. A new `userId` or `orgId` is on the events that follow, for example after a sign-in without a page load. A new `pkey` or `sdk` replaces the SDK in use. The provider stops an SDK it created, never one you passed. Other options are read once, when the SDK is created. With your own `sdk`, set the user through [`sdk.client`](/docs/sdk/core#clientsetattributekey-value).
+
 If the SDK cannot start, for example because the public key is missing or malformed, the provider logs the reason with `console.error` and your page keeps its original copy. `makeSdk` itself throws.
 
 Until the SDK exists, `<Text>` and `useText` read the `variants` prop, if one was given. That covers a server render and the first render in the browser. The Next.js server provider passes it for you. Without it, both render the fallback.

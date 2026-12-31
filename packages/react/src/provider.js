@@ -6,10 +6,14 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
 import makeSdk from '@xaiku/browser'
+
+// React 18 warns about a layout effect in a server render
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export const XaikuContext = createContext(null)
 
@@ -38,7 +42,10 @@ export const useRunWithSdk = () => {
 }
 
 const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
-  const [sdk, setSdk] = useState(sdkProp || null)
+  const { userId, orgId } = rest
+  const [ownSdk, setOwnSdk] = useState(null)
+  const sdk = sdkProp || ownSdk
+  const hasSdkProp = !!sdkProp
   const sdkRef = useRef(sdk)
   // A Set, because StrictMode runs an effect twice and hands over the same function again
   const waitingRef = useRef(new Set())
@@ -49,7 +56,7 @@ const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
   }, [])
 
   useEffect(() => {
-    if (sdkProp) return
+    if (hasSdkProp) return
 
     let instance
     try {
@@ -64,10 +71,23 @@ const Provider = ({ children, pkey, sdk: sdkProp, ...rest }) => {
       console.error(error)
       return
     }
-    setSdk(instance)
+    setOwnSdk(instance)
 
-    return () => instance?.destroy?.()
-  }, [])
+    return () => {
+      setOwnSdk(null)
+      instance?.destroy?.()
+    }
+  }, [pkey, hasSdkProp])
+
+  // Before the effects of the children, so an event they send on sign-in carries the user.
+  // Only a change is written: the page can also set the user on the client itself.
+  const identityRef = useRef({ userId, orgId })
+  useIsomorphicLayoutEffect(() => {
+    const previous = identityRef.current
+    identityRef.current = { userId, orgId }
+    if (previous.userId !== userId) ownSdk?.client?.setAttribute('userId', userId)
+    if (previous.orgId !== orgId) ownSdk?.client?.setAttribute('orgId', orgId)
+  }, [ownSdk, userId, orgId])
 
   useEffect(() => {
     sdkRef.current = sdk

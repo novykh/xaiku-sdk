@@ -3,8 +3,8 @@
 import makeSdk from '@xaiku/react'
 import nextjsLib from 'next/package.json' with { type: 'json' }
 
+export { default as XaikuProvider } from './provider'
 export {
-  XaikuProvider,
   XaikuContext,
   Text,
   useText,

@@ -11,8 +11,12 @@ export const defaultOptions = {
   onReport: null,
 }
 
-export default (options = {}, { onListen } = {}) => {
-  options = { ...defaultOptions, ...options }
+// A spread copies an option passed as undefined over its default
+const withoutUndefined = options =>
+  Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined))
+
+export default (options = {}, { onListen, defaults } = {}) => {
+  options = { ...defaultOptions, ...defaults, ...withoutUndefined(options) }
 
   const { appName, version, pkey, experimentIds, skipClient } = options
 

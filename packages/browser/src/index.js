@@ -20,7 +20,7 @@ const defaultOptions = {
 
 export default (options = {}) => {
   const onListen = eventName => instance?.pos?.connectForEvent(eventName)
-  let instance = makeCoreSdk({ ...defaultOptions, ...options }, { onListen })
+  let instance = makeCoreSdk(options, { onListen, defaults: defaultOptions })
   let parentDestroy = instance.destroy
 
   if (!isBrowser()) {

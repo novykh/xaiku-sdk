@@ -3,6 +3,7 @@
 import React from 'react'
 import { unstable_rethrow } from 'next/navigation.js'
 import { XaikuProvider as ClientProvider } from '@xaiku/react'
+import nextjsLib from 'next/package.json' with { type: 'json' }
 import makeSdk from './makeSdk'
 
 const Provider = async ({
@@ -41,6 +42,8 @@ const Provider = async ({
   return (
     <ClientProvider
       {...rest}
+      framework="nextjs"
+      frameworkVersion={nextjsLib?.version || 'N/A'}
       userId={userId}
       pkey={pkey}
       guid={sdk?.guid}
