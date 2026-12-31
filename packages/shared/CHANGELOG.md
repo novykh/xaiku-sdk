@@ -1,5 +1,11 @@
 # @xaiku/shared
 
+## 1.6.1
+
+### Patch Changes
+
+- cec4000: With cookie storage, the size of the experiments is measured as the cookie holds them, encoded. Before, text with accents, quotes or a non-Latin alphabet could pass the check and still be too large for the browser to keep.
+
 ## 1.6.0
 
 ### Minor Changes

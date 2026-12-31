@@ -1,5 +1,11 @@
 # @xaiku/agent-plugin
 
+## 0.12.0
+
+### Minor Changes
+
+- 88c82d7: Your assistant can now explain how two versions compare: what stays the same, what differs and what the test can teach. It gets the facts from xaiku before it says two versions are alike, and keeps them apart from its own reading of the copy.
+
 ## 0.11.0
 
 ### Minor Changes
