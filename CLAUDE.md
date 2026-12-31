@@ -12,7 +12,7 @@ The monorepo follows a layered dependency structure:
 
 - **@xaiku/shared**: Core utilities and helpers (base64, storage, listeners, performance observers)
 - **@xaiku/core**: Main SDK factory and client implementation, depends on shared
-- **@xaiku/browser**: Browser-specific tracking (DOM proxy, metrics like CLS/FCP/LCP), depends on core + shared
+- **@xaiku/browser**: Browser-specific tracking (clicks, page changes, visitor and page details), depends on core + shared
 - **@xaiku/react**: React components and hooks (providers, useTrack), depends on browser
 - **@xaiku/nextjs**: Next.js middleware and server utilities, depends on shared
 - **@xaiku/node**: Node.js server implementation, depends on shared

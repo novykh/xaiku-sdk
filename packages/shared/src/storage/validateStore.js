@@ -1,14 +1,13 @@
-const checkMaxSize = (data, maxSize) => {
+const checkMaxSize = (data, maxSize, encode = text => text) => {
   try {
-    const stringified = JSON.stringify(data)
-    return stringified.length <= maxSize // < 4KB
+    return encode(JSON.stringify(data)).length <= maxSize
     // eslint-disable-next-line no-unused-vars
   } catch (e) {
     return false
   }
 }
 
-export const checkSizeForCookie = data => checkMaxSize(data, 4e3)
+export const checkSizeForCookie = data => checkMaxSize(data, 4e3, encodeURIComponent)
 
 export const checkSizeForLocalStorage = data => checkMaxSize(data, 1e6)
 

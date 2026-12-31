@@ -12,7 +12,7 @@ const defaultOptions = {
 }
 
 export default async (options = {}) => {
-  let instance = makeCoreSdk({ ...defaultOptions, ...options })
+  let instance = makeCoreSdk(options, { defaults: defaultOptions })
   let parentDestroy = instance.destroy
 
   if (isBrowser()) {
