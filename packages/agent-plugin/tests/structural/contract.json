@@ -51,7 +51,8 @@
     ],
     "xaiku_check_variants": [
       "orgId",
-      "experimentId"
+      "experimentId",
+      "compare"
     ],
     "xaiku_create_experiment": [
       "orgId",

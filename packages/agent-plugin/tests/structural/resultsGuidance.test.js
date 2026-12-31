@@ -323,3 +323,48 @@ test('no guide shouts', () =>
       name,
     })
   ))
+
+describe('likeness between versions is explained from what xaiku compared', () => {
+  const comparing = () => section(guide('editing-phrases'), 'Comparing versions')
+
+  test.each([
+    ['what a test of one idea keeps and changes', /same offer, facts and action[^.]*feeling, the wording or the reason to care/],
+    ['the user can ask for something else', /unless the user wants something else/i],
+    ['facts come first', /before you say anything about how alike[^.]*`xaiku_check_variants`/i],
+    ['two named versions', /`compare` with their two ids/],
+    ['nothing invented', /never invent a reason or a percentage/i],
+    ['whose words are whose', /your reading[^.]*say so/i],
+    ['what stays', /what stays the same/i],
+    ['what the result teaches', /which version won, not which change/],
+    ['what xaiku does not compare', /words, feelings, numbers and question marks, not meaning/],
+    ['other words for one thing', /"Start testing"[^.]*"Begin testing"/],
+    ['a changed offer', /offer or a number/],
+    ['only flagged near-copies', /near-copies only when xaiku flags them/i],
+    ['never a blocker', /never blocks (going live|a launch)/i],
+    ['no winner from likeness', /says nothing about which one will win/i],
+  ])('%s', (_promise, words) => expect(comparing()).toMatch(words))
+
+  test('one example answer keeps xaiku facts apart from the reading', () => {
+    const example = lines(comparing()).filter(line => line.startsWith('>')).join('\n')
+    expect(example).toMatch(/From xaiku/)
+    expect(example).toMatch(/My reading/)
+    expect(example).toMatch(/test/)
+  })
+
+  test.each(['using-xaiku', 'generating-variants', 'reading-the-forecast', 'reading-results'])(
+    '%s points to it',
+    name => expect(guide(name)).toMatch(/`editing-phrases`, "Comparing versions"/)
+  )
+
+  test('the warning and the rule say what a near-copy is now', () => {
+    const row = lineWith(guide('configuring-the-experiment'), '| `variants_similar` |')
+    expect(row).toMatch(/every field[^|]*similar feelings/)
+    expect(row).toMatch(/`xaiku_check_variants`/)
+    expect(row).toMatch(/never blocks/i)
+    const rule = lineWith(guide('setting-writing-rules'), '| `uniqueness.threshold` |')
+    expect(rule).toMatch(/default 0\.8/)
+    expect(rule).toMatch(/every field/)
+    expect(rule).toMatch(/different saved feelings/)
+    expect(guide('editing-phrases')).not.toMatch(/gives no score/)
+  })
+})

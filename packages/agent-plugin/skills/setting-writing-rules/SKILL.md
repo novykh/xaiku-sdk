@@ -46,7 +46,7 @@ Saved versions keep their text until they are written again, or until the user h
 | `consistency.priceFormat` | An example price to follow. | `'$9/mo'` |
 | `consistency.dateTimeFormat` | An example date to follow. | `'12 Nov 2026'` |
 | `replace.rules` | `[{ find, replace }]` pairs, swapped in everything the AI writes. | `[{ find: 'login', replace: 'sign in' }]` |
-| `uniqueness.threshold` | How alike two versions may be, 0 to 1 (default 0.7). It guides the writer and sets the `variants_similar` warning. | `{ uniqueness: { threshold: 0.6 } }` |
+| `uniqueness.threshold` | The share of words, 0 to 1, that makes two versions near-copies (default 0.8). It counts only when every field reaches it. Clearly different saved feelings, a different number, or a question in only one of them keeps them apart. It guides the writer and sets the check and the `variants_similar` warning. | `{ uniqueness: { threshold: 0.9 } }` |
 | `textStyles.person` | Who is speaking: `'i'`, `'we'`, `'third'` or `'none'`. See below. | `{ textStyles: { person: 'third' } }` |
 | `textStyles` | The six style switches below. | `{ textStyles: { storytelling: true } }` |
 

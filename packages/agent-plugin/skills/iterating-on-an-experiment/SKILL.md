@@ -16,7 +16,7 @@ description: 'Use when a copy test has results, or ended with no clear winner, a
 | "Winner was weak, try different angle" | New experiment (use `creating-an-experiment` with findings as seed). |
 | "Winner is clear, just use it" | `reading-results`, "Promoting the winner". It needs a winner suggested by xaiku and the user's yes. With shares set by hand, the other versions are archived instead ("Keeping the winner with shares by hand"). For a test published by hand there is nothing to promote: the user runs the winner in their own tool. |
 | "Winner was clear, push the angle further" | New experiment generating more variants in the winning direction. Reuse the voice; the winner becomes the new control. |
-| "It finished with no clear winner" | New experiment with a bolder difference: another angle, not another word. |
+| "It finished with no clear winner" | New experiment with a bolder difference: the same offer with another reason to care or another feeling, not another word. |
 | "The shares changed, so there is no winner" | New experiment with the same versions, and the shares left alone once it runs. Duplicate in the dashboard's experiment menu copies the setup but not the versions, so add those again. |
 | "Mix of learnings across 2 experiments" | Create a fresh experiment and feed the top phrases from each as control context. |
 

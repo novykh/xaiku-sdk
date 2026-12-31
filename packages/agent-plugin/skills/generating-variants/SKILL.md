@@ -66,7 +66,7 @@ Do this for new versions and for text the user added. xaiku found how every phra
    > **Headline:** See your servers live
    > **Button:** Send link
 
-2. **What needs attention**, from steps 6 and 7. If two versions say nearly the same thing, offer to replace one.
+2. **What needs attention**, from steps 6 and 7. Versions share the offer, facts and action, so shared words are normal. If two say the same thing in other words, or one changes the offer or a number, say so and offer other wording (`editing-phrases`, "Comparing versions").
 3. **What they can ask for**, always last: one line that any phrase or feeling can change while the rest stays, then 2-3 example requests they could send as they are. Build them from phrases and feelings in the copy above, and vary them each time: other ways to say one phrase, more or less of a feeling, one change in every version, their own words. One can be the next step. Offer a forecast only when `test.canForecast` is true.
 
 ## Red flags

@@ -207,6 +207,7 @@ Use these names when you point the user there. For numbers the user added, the p
 | "The version in `leading` or `verdict.leader` won" | Being ahead is not winning. Only `winner` or `suggestedWinnerId` names one. |
 | "`winner` is missing, so nobody is ahead" | Check `automaticTraffic.on`, then `noComparison` and `notIncluded`. |
 | "I'll work out who won from the raw numbers" | xaiku does that, or says why it can't. |
+| "It won because of the new headline" | Only if the headline was all that differed. When several parts differ, the result shows which version won, not which change caused it. Check `comparisons` first (`editing-phrases`, "Comparing versions"). |
 
 ## Next likely skill
 
