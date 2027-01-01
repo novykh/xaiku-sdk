@@ -11,9 +11,25 @@ const nameVariant = (sdk, experimentId, variantId) => {
   return label ? `${label} (${variantId.slice(-6)})` : variantId
 }
 
+const plainNumber = /^\s*-?\d+(\.\d+)?\s*$/
+
+// '49,99' can be 49.99 or 4999, so only a plain number is read from text
+const readAmount = value => {
+  if (value === undefined || value === null) return null
+  const amount = typeof value === 'string' && plainNumber.test(value) ? Number(value) : value
+  if (Number.isFinite(amount)) return amount
+
+  console.warn(
+    'xaiku: conversion sent without its value, which must be a number like 49.99:',
+    value
+  )
+  return null
+}
+
 const toEvent = (sdk, eventName, { experimentId, variantId, partId, value }) => {
   const name = eventNames[eventName]
   if (!name || !experimentId || !variantId || (eventName === 'impression' && partId)) return null
+  const amount = eventName === 'conversion' ? readAmount(value) : null
 
   return {
     name,
@@ -21,7 +37,7 @@ const toEvent = (sdk, eventName, { experimentId, variantId, partId, value }) => 
       experiment_id: experimentId,
       variant_id: variantId,
       variant: nameVariant(sdk, experimentId, variantId),
-      ...(eventName === 'conversion' && Number.isFinite(value) && { value }),
+      ...(amount !== null && { value: amount }),
     },
   }
 }
