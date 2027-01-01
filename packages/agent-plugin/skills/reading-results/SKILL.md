@@ -141,14 +141,14 @@ It is on by default for every experiment served through the SDK. xaiku moves tra
 ```
 | Version | Impressions | Conversions | Rate | Share of traffic | Chance to be best | Risk if picked |
 |---|---|---|---|---|---|---|
-| Control | 1,204 | 50 | 4.2% | 10% | 0.3% | 1.9 pts |
-| #1 | 4,310 | 259 | 6.0% | 90% | 99.7% | under 0.01 pts |
+| Control | 3,612 | 175 | 4.8% | 10% | 0.4% | 1.2 pts |
+| #1 | 12,930 | 782 | 6.0% | 90% | 99.6% | under 0.01 pts |
 ```
 
-2. If `suggestedWinnerId` is set, say *"#1 looks like the winner: 99.7% chance to be best"*, without the chance when the rows don't carry it, and offer to promote it.
+2. If `suggestedWinnerId` is set, say *"#1 looks like the winner: 99.6% chance to be best"*, without the chance when the rows don't carry it, and offer to promote it.
 3. If it is `null`, there is no clear winner yet. When the rows carry `chanceToBeBest`, name the version with the highest one as ahead. xaiku suggests a winner once one version has a 99% chance to be best and every version has at least a quarter of the views the test plan asks of each one, and never fewer than 100. Without a plan, 100 views each are enough. Traffic starts moving earlier, at 100 views, so the biggest share alone doesn't make a winner.
    If a version was added later, automatic traffic compares only the results since all versions were running together. Say so when the totals seem to point elsewhere.
-4. If the user asks why traffic moved, read `log`: *"Yesterday xaiku moved #1 from 50% to 70% of traffic."*
+4. If the user asks why traffic moved, read `log`: *"Yesterday xaiku moved #1 from 50% to 70% of traffic."* If they ask why a weaker version still gets many visitors, say its share goes down step by step, so an unlucky start doesn't sink it. It reaches its lowest share (2%, or 10% for the control) once it had enough views for about 200 conversions at the test's average rate.
 5. While a shown version has more conversions than views (`noComparison`), xaiku leaves the shares as they are and suggests no winner. It carries on by itself once the numbers add up.
 
 ### Promoting the winner
