@@ -13,7 +13,7 @@ The Xaiku SDK is organized as a monorepo of layered packages. Each package build
 @xaiku/shared          (no dependencies)
 └── @xaiku/core        (depends on shared)
     ├── @xaiku/browser (depends on core + shared)
-    │   └── @xaiku/react   (depends on browser)
+    │   └── @xaiku/react   (depends on browser + shared)
     │       └── @xaiku/nextjs (client entry)
     └── @xaiku/node    (depends on core + shared)
         └── @xaiku/nextjs (server entry)

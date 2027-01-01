@@ -37,6 +37,7 @@ Only live experiments are returned, with their control and approved variants. Ar
     "65abc0000000000000000001": [
       {
         "id": "65abc0000000000000000a01",
+        "label": "Control",
         "weight": 5,
         "control": true,
         "parts": {
@@ -46,6 +47,7 @@ Only live experiments are returned, with their control and approved variants. Ar
       },
       {
         "id": "65abc0000000000000000a02",
+        "label": "#1",
         "weight": 5,
         "parts": {
           "headline": "Try something new",
@@ -62,6 +64,7 @@ Only live experiments are returned, with their control and approved variants. Ar
 | Field | Type | Description |
 |-------|------|-------------|
 | `id` | string | Unique variant identifier |
+| `label` | string | The variant's name in the dashboard, such as `Control` or `#1` |
 | `weight` | number | Relative traffic weight. A variant's share is its weight divided by the sum of the experiment's weights. They need not add up to 100 |
 | `control` | boolean | `true` on the control variant. Left out on the others |
 | `parts` | object | Map of field names to text content |

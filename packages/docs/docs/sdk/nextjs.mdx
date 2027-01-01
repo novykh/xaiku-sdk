@@ -8,7 +8,7 @@ import TabItem from '@theme/TabItem';
 
 # @xaiku/nextjs
 
-Next.js integration for Xaiku with both client and server support. This package provides two entry points: a client module that re-exports all [@xaiku/react](/docs/sdk/react) components and hooks, and a server module with a React Server Component provider, middleware, and a server-side SDK factory.
+Next.js integration for Xaiku with both client and server support. This package provides two entry points: a client module that re-exports the [@xaiku/react](/docs/sdk/react) components and hooks, and a server module with a React Server Component provider, middleware, and a server-side SDK factory.
 
 ## Installation
 
@@ -36,7 +36,7 @@ yarn add @xaiku/nextjs
 import makeSdk, { XaikuProvider, Text, Experiment, ... } from '@xaiku/nextjs';
 ```
 
-The default import (`@xaiku/nextjs`) is a `'use client'` module. It re-exports everything from [@xaiku/react](/docs/sdk/react) and provides a Next.js-specific factory function.
+The default import (`@xaiku/nextjs`) is a `'use client'` module. It re-exports the components and hooks of [@xaiku/react](/docs/sdk/react) and provides a Next.js-specific factory function.
 
 ### Factory Function
 
@@ -64,11 +64,29 @@ All of the following are re-exported directly from `@xaiku/react`:
 | `useExperimentId` | Hook to read the current experiment ID from context. |
 | `Text` | Variant text component. |
 | `useText` | Hook to resolve variant text. |
-| `useTrackView` | Hook to track view impressions. |
+| `useTrackView` | Hook to record a view. `Experiment` and `Text` already do. |
 | `useTrackClick` | Hook that returns a click tracking callback. |
 | `useTrackConversion` | Hook that returns a conversion tracking callback. |
 
 See the [@xaiku/react reference](/docs/sdk/react) for full documentation of each export.
+
+### Pages Router
+
+With the Pages Router, wrap the app in the client provider. It does not read the environment variable by itself, so pass the key:
+
+```jsx title="pages/_app.js"
+import { XaikuProvider } from '@xaiku/nextjs';
+
+export default function App({ Component, pageProps }) {
+  return (
+    <XaikuProvider pkey={process.env.NEXT_PUBLIC_XAIKU_API_KEY}>
+      <Component {...pageProps} />
+    </XaikuProvider>
+  );
+}
+```
+
+The browser then picks the version, so the page shows your original copy until the variants have loaded.
 
 ## Server Entry Point
 
@@ -137,7 +155,7 @@ import { xaikuMiddleware } from '@xaiku/nextjs/server';
 export const proxy = request => xaikuMiddleware(request);
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 };
 ```
 
@@ -238,6 +256,10 @@ For the best experience with Next.js App Router:
 import { xaikuMiddleware } from '@xaiku/nextjs/server';
 
 export const proxy = request => xaikuMiddleware(request);
+
+export const config = {
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+};
 
 // app/layout.js
 // No cacheComponents in your next.config? Leave Suspense out

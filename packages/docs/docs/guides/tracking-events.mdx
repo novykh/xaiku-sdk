@@ -5,26 +5,283 @@ sidebar_label: Tracking Events
 
 # Tracking Events
 
-The Xaiku SDK provides 12 tracking functions that cover impressions, interactions, conversions, and performance. All functions are available on the `sdk.track.events` object after initializing `@xaiku/browser` or `@xaiku/react`.
+An experiment needs two events: a **view** when a visitor sees your copy, and a **conversion** when they do what you want. This page shows where each one goes. Everything after that is optional.
 
-## Accessing tracking functions
+| What you want | Where |
+|---------------|-------|
+| Count the view | [Plain website](#view-browser), [React and Next.js](#view-react) |
+| Count a conversion on the same page | [Conversions](#conversions) |
+| Count a conversion on a page that opens later | [Confirmation page](#confirmation-page) |
+| Send an order amount along | [Conversion value](#conversion-value) |
+| Record clicks | [Clicks](#clicks) |
+| Record each part of the copy | [Part views](#part-views) |
+
+## What xaiku counts {#what-counts}
+
+- **A view** is one page load on which the experiment was shown. A visitor who loads the page three times makes three views. They see the same version each time, as long as the browser keeps its storage and that version is still running.
+- **A conversion** is one call to `trackConversion`, or to the function `useTrackConversion` returns. Every call counts.
+- **The conversion rate** is conversions divided by views. It is not divided by people.
+
+So 100 views and 5 conversions is a rate of 5%, whether the views came from 100 people or from 40.
+
+xaiku does not remove repeats. If your code sends the same view twice, it is two views.
+
+## Views {#views}
+
+### On a plain website {#view-browser}
+
+With `@xaiku/browser` you record the view yourself. Call `trackView` once per page load for each experiment the page shows. Put it inside the `experiments:fetched` handler, after the text is on the page:
 
 ```js
 import xaiku from '@xaiku/browser'
 
-const sdk = xaiku({ pkey: 'pk_your_public_key' })
+const experimentId = '65abc0000000000000000001'
 
+const sdk = xaiku({
+  pkey: 'pk_your_public_key',
+  experimentIds: [experimentId],
+})
+
+sdk.on('experiments:fetched', () => {
+  // 1. Put the text on the page
+  document.querySelector('h1').textContent =
+    sdk.getVariantText(experimentId, 'headline') ?? 'Your current headline'
+
+  // 2. Count the view, once
+  sdk.track.events.trackView({ experimentId })
+})
+```
+
+The SDK fills in the visitor's version.
+
+- **Not before the handler.** Until the experiments have arrived the visitor has no version. `trackView` then sends nothing and returns `false`.
+- **Not twice.** `trackView` sends a view each time you call it. Two calls are two views, which cuts the conversion rate in half.
+- **Not once per text.** One call covers the whole experiment, however many texts it has.
+- **Only where the copy is.** Leave it out on pages that do not show the experiment, such as the confirmation page.
+- **One SDK per page.** A second SDK runs its own handler and sends a second view.
+
+Two experiments on the page need one call each:
+
+```js
+sdk.track.events.trackView({ experimentId: '65abc0000000000000000001' })
+sdk.track.events.trackView({ experimentId: '65abc0000000000000000002' })
+```
+
+#### If your code fetches again {#view-once}
+
+`experiments:fetched` fires once when the SDK starts, and again each time your code calls `sdk.getExperiments()`. The code above is right as long as you never call it. If you do, a second run would count a second view. `trackView` returns `true` once the view is recorded, so remember that:
+
+```js
+let isCounted = false
+
+sdk.on('experiments:fetched', () => {
+  document.querySelector('h1').textContent =
+    sdk.getVariantText(experimentId, 'headline') ?? 'Your current headline'
+
+  if (!isCounted) isCounted = sdk.track.events.trackView({ experimentId })
+})
+```
+
+### In React and Next.js {#view-react}
+
+`<Experiment>` and `<Text>` record the view for you, once per page load, when the visitor's version is known. Ten `<Text>` in one `<Experiment>` are still one view. Rendering or mounting again adds none, and neither does moving to another page inside the app. A reload adds one.
+
+`<Experiment>` records the view when it mounts, so put it around the part of the page that shows the copy.
+
+Use one SDK per page. Next to `XaikuProvider`, do not create a second one with `@xaiku/browser`: if both record the view, it counts twice, and in Next.js the second one can pick another version.
+
+Use `@xaiku/react` 1.2.0, `@xaiku/nextjs` 1.2.1, or newer. Older versions count a view for each text.
+
+You need [`useTrackView`](/docs/sdk/react#usetrackview-experimentid-variantid-partid-) only when you read the copy with `useText` and have neither `<Experiment>` nor `<Text>` for that experiment on the page:
+
+```jsx
+import { useText, useTrackView } from '@xaiku/react'
+
+function Headline() {
+  const experimentId = '65abc0000000000000000001'
+  useTrackView({ experimentId })
+  const text = useText(experimentId, 'headline', 'Your current headline')
+
+  return <h1>{text}</h1>
+}
+```
+
+Leave out `partId` here. With a `partId` the hook records a [part view](#part-views), which conversion rates do not use.
+
+## Conversions {#conversions}
+
+Record the conversion where the visitor does what you want. The SDK fills in the version they saw.
+
+Plain website:
+
+```js
+document.querySelector('#signup').addEventListener('click', () => {
+  sdk.track.events.trackConversion({ experimentId: '65abc0000000000000000001' })
+})
+```
+
+React and Next.js, in a component inside `XaikuProvider`:
+
+```jsx
+import { useTrackConversion } from '@xaiku/react'
+
+function SignUpButton() {
+  const trackConversion = useTrackConversion({ experimentId: '65abc0000000000000000001' })
+
+  return <button onClick={trackConversion}>Sign up</button>
+}
+```
+
+In Next.js, import from `@xaiku/nextjs` and start the file with `'use client'`.
+
+### On a confirmation page {#confirmation-page}
+
+Use this when the goal ends on another page, such as an order confirmation or a "welcome" page after sign-up. People reload such a page and open it again later. Each time would count as a new conversion, so remember which order you already counted.
+
+You need two things:
+
+- **The SDK on that page too**, with the same public key. It remembers the version the visitor saw on the earlier page.
+- **Your own order or sign-up number.** Do not make up a random one on the page: every visit would then count.
+
+Plain website, with `@xaiku/browser` 1.3.1 or newer:
+
+```js
+import xaiku from '@xaiku/browser'
+
+const experimentId = '65abc0000000000000000001'
+
+const sdk = xaiku({
+  pkey: 'pk_your_public_key',
+  experimentIds: [experimentId],
+})
+
+const countGoal = goalId => {
+  const key = `xaiku-counted-${experimentId}-${goalId}`
+  try {
+    if (localStorage.getItem(key)) return
+    localStorage.setItem(key, 'true')
+  } catch {
+    // The browser blocks storage: count it anyway
+  }
+  sdk.track.events.trackConversion({ experimentId })
+}
+
+countGoal('order-1042') // your own order or sign-up number
+```
+
+You can call it right away. If the versions are still loading, the conversion waits for them. Do not call `trackView` on this page.
+
+React and Next.js, with `@xaiku/react` or `@xaiku/nextjs` 1.5.4 or newer. In Next.js, import the hook from `@xaiku/nextjs` and start the file with `'use client'`:
+
+```jsx
+import { useEffect } from 'react'
+import { useTrackConversion } from '@xaiku/react'
+
+const experimentId = '65abc0000000000000000001'
+
+export const CountGoal = ({ goalId }) => {
+  const trackConversion = useTrackConversion({ experimentId })
+
+  useEffect(() => {
+    if (!goalId) return
+
+    const key = `xaiku-counted-${experimentId}-${goalId}`
+    try {
+      if (localStorage.getItem(key)) return
+      localStorage.setItem(key, 'true')
+    } catch {
+      // The browser blocks storage: count it anyway
+    }
+    trackConversion()
+  }, [goalId, trackConversion])
+
+  return null
+}
+```
+
+Render it inside `XaikuProvider` on the confirmation page: `<CountGoal goalId={order.id} />`. Older versions can lose this conversion.
+
+Both remember the order in this browser. The visitor must finish in the browser they started in: a conversion on another device or another site cannot be matched to a version. With `@xaiku/browser` and `@xaiku/react`, another subdomain counts as another site, unless both pages keep the SDK's data in a [cookie with `crossSubdomain: true`](/docs/guides/configuration#cookie-options).
+
+To test it, turn on [test mode](/docs/guides/test-mode), open the page with the copy, then the confirmation page. In the Network tab, a request to `/api/v1/analytics` carries one `conversion` event with a `variantId`. Reload the confirmation page: no second one is sent.
+
+### Conversion value {#conversion-value}
+
+Add `value` to send an amount with the conversion. It must be a number, not text: `49.99`, not `'49.99'`.
+
+```js
+sdk.track.events.trackConversion({ experimentId: '65abc0000000000000000001', value: 49.99 })
+```
+
+```jsx
+const trackConversion = useTrackConversion({ experimentId: '65abc0000000000000000001', value: 49.99 })
+```
+
+**xaiku does not store the value.** It counts the conversion, and compares versions by conversion rate, not by revenue. The value goes only to [PostHog](/docs/guides/posthog) and [GA4](/docs/guides/ga4), if you turned those on. There it is the `value` of the `xaiku_conversion` event.
+
+On a confirmation page, pass it in the same call, or in the hook next to `experimentId`. In React, render the component only once the amount is known.
+
+## Clicks {#clicks}
+
+Record a click when you want to keep it next to the results. A click is not a conversion and does not change the conversion rate. If the click is your goal, record a [conversion](#conversions) instead.
+
+```js
+document.querySelector('#learn-more').addEventListener('click', () => {
+  sdk.track.events.trackClick({ experimentId: '65abc0000000000000000001' })
+})
+```
+
+```jsx
+import { useTrackClick } from '@xaiku/react'
+
+function LearnMoreButton() {
+  const trackClick = useTrackClick({ experimentId: '65abc0000000000000000001' })
+
+  return <button onClick={trackClick}>Learn more</button>
+}
+```
+
+Add a `partId` to say which part was clicked.
+
+## Part views {#part-views}
+
+A part is one text of the experiment, such as the headline or the button. A view with a `partId` says that this part was shown. It feeds only the charts per part. Conversion rates divide by the view without a `partId`, so a part view never replaces that one.
+
+**React and Next.js.** `<Text>` sends the part view for its own `id`, once per page load. You do not add anything. If you use `useText` instead, add a second hook:
+
+```jsx
+useTrackView({ experimentId }) // the experiment view
+useTrackView({ experimentId, partId: 'headline' }) // the part view
+```
+
+**Plain website.** Send one per part, next to the experiment view and inside the same handler:
+
+```js
+sdk.track.events.trackView({ experimentId }) // the experiment view
+sdk.track.events.trackView({ experimentId, partId: 'headline' })
+sdk.track.events.trackView({ experimentId, partId: 'cta' })
+```
+
+Use the same part ids you pass to `getVariantText`. A conversion with a `partId` counts for the part and for the version, so do not send it twice.
+
+## All tracking functions {#accessing-tracking-functions}
+
+The SDK has 12 tracking functions, on `sdk.track.events`. In React, use the [hooks](#react-hooks) for views, clicks and conversions.
+
+```js
 const { events } = sdk.track
 ```
 
-Every tracking function accepts an optional `extraData` object that is merged into the event payload. Always include `experimentId`: xaiku does not save an event without it. Add `variantId` and `partId` for attribution.
+Every function accepts an optional `extraData` object that is merged into the event payload. Always include `experimentId`: xaiku does not save an event without it.
+
+`trackView`, `trackClick` and `trackConversion` fill in the `variantId`. The others do not. Add it there with `sdk.getVariantId(experimentId)` if you want the event to belong to a version.
 
 ## What xaiku keeps
 
 xaiku saves the event and these fields:
 
 - `experimentId`, `variantId`, `partId`, `clickTarget` and `conversion`
-- `timeOnPage`, `scrollDepth`, `loadTime` and `interactionDelay`
+- `timeOnPage`, `scrollDepth`, `loadTime`, `interactionDelay` and `continued`
 - the visitor and page details the SDK adds by itself, `utm_source`, `utm_medium` and `utm_campaign`, and `test`
 
 Any other field is dropped, including the ones you add in `extraData`. So xaiku counts these events but does not store their number or text:
@@ -44,24 +301,24 @@ The `value` of a conversion does reach [PostHog](/docs/guides/posthog) and [GA4]
 
 ### trackView
 
-Tracks a page or component impression.
+Records that the experiment was shown. See [Views](#views) for where to call it.
 
 ```js
-events.trackView({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01' })
+events.trackView({ experimentId: '65abc0000000000000000001' })
 ```
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Reported event name: `impression`
+Reported event name: `impression`. Returns `true` when the view was recorded, and `false` when the visitor has no version, for example before the experiments have arrived or when the experiment is not running. Every call is a new view.
 
 ### trackClick
 
 Tracks a click interaction.
 
 ```js
-events.trackClick({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01', partId: 'cta' })
+events.trackClick({ experimentId: '65abc0000000000000000001', partId: 'cta' })
 ```
 
 | Parameter | Type | Description |
@@ -105,12 +362,11 @@ Reported event name: `scroll_depth`. The payload includes `scrollDepth` (0--100)
 
 ### trackConversion
 
-Tracks a conversion action such as a form submission, purchase, or sign-up.
+Records a conversion, such as a form submission, purchase, or sign-up. See [Conversions](#conversions) for where to call it, and [On a confirmation page](#confirmation-page) to count each order once.
 
 ```js
 events.trackConversion({
   experimentId: '65abc0000000000000000001',
-  variantId: '65abc0000000000000000a01',
   value: 49.99,
 })
 ```
@@ -119,7 +375,7 @@ events.trackConversion({
 |-----------|------|-------------|
 | `extraData` | `object` | Optional. Merged into the event payload. |
 
-Reported event name: `conversion`. A `value` goes to PostHog and GA4 only: [xaiku does not store it](#what-xaiku-keeps).
+Reported event name: `conversion`. Every call counts. A [`value`](#conversion-value) goes to PostHog and GA4 only: xaiku does not store it.
 
 Without a `variantId`, the SDK uses the version this visitor was given:
 
@@ -128,16 +384,17 @@ Without a `variantId`, the SDK uses the version this visitor was given:
 
 ### trackTimeToConversion
 
-Records the elapsed time between an initial impression and a later conversion.
+Records the elapsed time between a view and a later conversion. It does not count a conversion: call `trackConversion` for that.
 
 ```js
+const experimentId = '65abc0000000000000000001'
 const impressionTime = Date.now()
 
 // ... user interacts with the page ...
 
 events.trackTimeToConversion(impressionTime, {
-  experimentId: '65abc0000000000000000001',
-  variantId: '65abc0000000000000000a01',
+  experimentId,
+  variantId: sdk.getVariantId(experimentId),
 })
 ```
 
@@ -257,33 +514,34 @@ If [test mode](/docs/guides/test-mode) is active, every event is tagged with `te
 
 ## React hooks
 
-In React, use the tracking hooks instead of calling `sdk.track.events` directly:
+In React, use the hooks instead of calling `sdk.track.events` directly:
 
 ```jsx
-import { useTrackView, useTrackClick, useTrackConversion } from '@xaiku/react'
+import { Experiment, Text, useTrackClick, useTrackConversion } from '@xaiku/react'
 
-function PricingCard({ experimentId, variantId }) {
-  useTrackView({ experimentId, variantId, partId: 'pricing' })
+const experimentId = '65abc0000000000000000001'
 
-  const trackClick = useTrackClick({ experimentId, variantId, partId: 'pricing' })
-  const trackConversion = useTrackConversion({ experimentId, variantId, partId: 'pricing' })
+function PricingCard() {
+  const trackClick = useTrackClick({ experimentId })
+  const trackConversion = useTrackConversion({ experimentId })
 
   return (
-    <div>
-      <button onClick={trackClick}>Learn More</button>
-      <button onClick={() => { trackClick(); trackConversion(); }}>
-        Buy Now
-      </button>
-    </div>
+    <Experiment id={experimentId}>
+      <Text id="headline" fallback="Simple pricing">
+        {(text) => <h2>{text}</h2>}
+      </Text>
+      <button onClick={trackClick}>Learn more</button>
+      <button onClick={trackConversion}>Buy now</button>
+    </Experiment>
   )
 }
 ```
 
-`useTrackView` fires once per page load for each unique combination of `experimentId`, `variantId`, and `partId`. The click and conversion hooks return stable callback functions.
+There is no `useTrackView` here: [`<Experiment>` and `<Text>` record the view](#view-react). The hooks need a `XaikuProvider` above them and take the `experimentId` you pass, not the one of a surrounding `<Experiment>`. The click and conversion hooks return a function that sends one event each time you call it.
 
 ## Automatic page measurements
 
-From `@xaiku/browser` 1.1.3, `@xaiku/react` 1.2.1 and `@xaiku/nextjs` 1.2.2 (the change is described in the `@xaiku/shared` 1.3.0 changelog), you do not need the three functions above to get time on page, scroll depth and load time. Older versions measure nothing by themselves, and their manual functions send milliseconds. When the SDK sends an experiment's view (the view without a `partId`), it starts measuring that experiment by itself:
+From `@xaiku/browser` 1.1.3, `@xaiku/react` 1.2.1 and `@xaiku/nextjs` 1.2.2 (the change is described in the `@xaiku/shared` 1.3.0 changelog), you do not need `trackDwellTime`, `trackScrollDepth` or `trackPerformanceMetrics` to get time on page, scroll depth and load time. Older versions measure nothing by themselves, and their manual functions send milliseconds. When the SDK sends an experiment's view (the view without a `partId`), it starts measuring that experiment by itself:
 
 | Event | Field | Sent |
 |-------|-------|------|

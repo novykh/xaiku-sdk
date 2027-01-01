@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 React components and hooks for integrating Xaiku into React applications. Built on top of [@xaiku/browser](/docs/sdk/browser), this package provides a context-based provider, experiment scoping, text rendering with variant resolution, and tracking hooks.
 
-For Next.js applications, use [@xaiku/nextjs](/docs/sdk/nextjs) which re-exports everything from this package plus server-side support.
+For Next.js applications, use [@xaiku/nextjs](/docs/sdk/nextjs) which re-exports the components and hooks of this package and adds server-side support.
 
 ## Installation
 
@@ -35,7 +35,7 @@ yarn add @xaiku/react
 ## Usage
 
 ```jsx
-import makeSdk, { XaikuProvider, Experiment, Text } from '@xaiku/react';
+import { XaikuProvider, Experiment, Text } from '@xaiku/react';
 
 function App() {
   return (
@@ -81,7 +81,7 @@ The root provider that initializes the SDK and makes it available to all child c
 | `pkey` | `string` | Yes (unless `sdk` is provided) | Your public key. |
 | `sdk` | `SDKInstance` | No | Pre-initialized SDK instance. When provided, the provider uses it instead of creating a new one. |
 | `children` | `ReactNode` | Yes | Child components. |
-| `...rest` | `object` | No | Additional options passed to `makeSdk()` (e.g., `userId`, `orgId`, `experimentIds`). |
+| `...rest` | `object` | No | Additional [options](/docs/guides/configuration#factory-options) passed to `makeSdk()` (e.g., `userId`, `experimentIds`, `integrations`, `testMode`). |
 
 The SDK is initialized inside a `useEffect` to ensure it only runs in the browser. If an `sdk` prop is provided, it is used directly without creating a new instance.
 
@@ -93,7 +93,9 @@ Until the SDK exists, `<Text>` and `useText` read the `variants` prop, if one wa
 
 ### `Experiment`
 
-Scopes child components to a specific experiment ID via context, eliminating the need to pass `experimentId` to every `Text` component or tracking hook.
+Gives every `Text` inside it the experiment ID, so you do not pass `experimentId` to each one. The tracking hooks do not read it: pass them the `experimentId`.
+
+It also records the experiment's [view](/docs/guides/tracking-events#view-react) when it mounts, once per page load, when the visitor's variant is known.
 
 ```jsx
 <Experiment id="65abc0000000000000000001">
@@ -111,7 +113,7 @@ Scopes child components to a specific experiment ID via context, eliminating the
 
 ### `Text`
 
-Renders variant text for a given experiment and part. Tracks a view impression for you, once per page load, when the visitor's variant is known.
+Renders variant text for a given experiment and part. When the visitor's variant is known, it records two things, each once per page load: the experiment's view, unless it is already recorded, and a [part view](/docs/guides/tracking-events#part-views) for its `id`.
 
 ```jsx
 {/* Basic usage with fallback */}
@@ -154,7 +156,7 @@ Renders variant text for a given experiment and part. Tracks a view impression f
 
 ### `useText(experimentId, id, fallback, control)`
 
-Resolves variant text for a experiment and part. Re-renders the component when variants are selected. It does not track a view: `Experiment`, `Text` and `useTrackView` do.
+Resolves variant text for an experiment and part. Re-renders the component when variants are selected. It does not track a view: `Experiment`, `Text` and `useTrackView` do.
 
 ```jsx
 function Headline() {
@@ -186,22 +188,34 @@ function ChildComponent() {
 
 ### `useTrackView({ experimentId, variantId, partId })`
 
-Tracks a view impression once the component has mounted and the visitor's variant is known. Each unique combination of `experimentId`, `variantId`, and `partId` is tracked once per page load. Remounting does not track it again, a reload does.
+Records a view once the component has mounted and the visitor's variant is known. Without a `partId` it is the experiment's view, the one conversion rates divide by.
+
+`Experiment` and `Text` already record that view, so most apps never call this hook. You need it when you read the copy with `useText` and have neither of them for that experiment on the page:
 
 ```jsx
-function Hero({ experimentId }) {
-  useTrackView({ experimentId, partId: 'hero' });
-  return <div>...</div>;
+function Headline({ experimentId }) {
+  useTrackView({ experimentId });
+  const text = useText(experimentId, 'headline', 'Default');
+  return <h1>{text}</h1>;
 }
 ```
+
+With a `partId` it records a [part view](/docs/guides/tracking-events#part-views) instead, for the charts per part. That does not count as a view of the experiment, so call the hook without `partId` too:
+
+```jsx
+useTrackView({ experimentId });
+useTrackView({ experimentId, partId: 'headline' });
+```
+
+Each combination of `experimentId`, `variantId` and `partId` is recorded once per page load. Using the hook next to `Experiment` or `Text` adds no second view. Remounting or moving to another page inside the app does not record it again, a reload does.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `experimentId` | `string` | Yes | Experiment ID. |
-| `variantId` | `string` | No | Variant ID. Auto-resolved from the SDK if omitted. |
-| `partId` | `string` | No | Part identifier. |
+| `variantId` | `string` | No | Leave it out: the hook uses the version the visitor sees. A wrong ID counts a view for another version. |
+| `partId` | `string` | No | Records a view of this part instead of the experiment's view. |
 
 ### `useTrackClick({ experimentId, variantId, partId })`
 
@@ -230,14 +244,10 @@ Returns a callback function that tracks a conversion event when called.
 
 ```jsx
 function CheckoutButton({ experimentId }) {
-  const trackConversion = useTrackConversion({
-    experimentId,
-    partId: 'checkout',
-    value: 49.99,
-  });
+  const trackConversion = useTrackConversion({ experimentId, value: 49.99 });
 
-  const handlePurchase = () => {
-    processPayment();
+  const handlePurchase = async () => {
+    await processPayment();
     trackConversion();
   };
 
@@ -252,32 +262,11 @@ function CheckoutButton({ experimentId }) {
 | `experimentId` | `string` | Yes | Experiment ID. |
 | `variantId` | `string` | No | Variant ID. Auto-resolved from the SDK if omitted. |
 | `partId` | `string` | No | Part identifier. |
-| `value` | `number` | No | Conversion value (e.g., purchase amount). It goes to PostHog and GA4 when `integrations` is on. xaiku does not store it. |
+| `value` | `number` | No | Conversion value (e.g., purchase amount). It must be a number. It goes to PostHog and GA4 when `integrations` is on. xaiku [does not store it](/docs/guides/tracking-events#conversion-value). |
 
 **Returns:** `() => void` — a memoized callback to attach to event handlers.
 
-To count a sale when a thank-you page opens, call it in an effect. If the SDK has not started yet, the call waits for it:
-
-```jsx
-function ThankYou({ experimentId, orderId, total }) {
-  const trackConversion = useTrackConversion({ experimentId, value: total });
-
-  useEffect(() => {
-    const key = `xaiku-counted-${experimentId}-${orderId}`;
-    try {
-      if (localStorage.getItem(key)) return;
-      localStorage.setItem(key, 'true');
-    } catch {
-      // The browser blocks storage: count the sale anyway
-    }
-    trackConversion();
-  }, [orderId, trackConversion]);
-
-  return <h1>Thank you!</h1>;
-}
-```
-
-Every call sends one event, so a reload would count the sale again. The order number prevents that. Render this page once `orderId` and `total` are known. In `@xaiku/react` and `@xaiku/nextjs` 1.5.1 and earlier, a call made before the SDK had started was lost.
+Every call sends one event. If the SDK has not started yet, the call waits for it, so you can also call it in an effect as a page opens. A reload of that page would then count again. See [On a confirmation page](/docs/guides/tracking-events#confirmation-page) for code that counts each order once.
 
 ## Contexts
 

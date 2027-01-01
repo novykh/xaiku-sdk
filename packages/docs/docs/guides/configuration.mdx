@@ -12,7 +12,9 @@ Every Xaiku SDK package accepts a configuration object when initialized. The hig
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `pkey` | `string` | -- | **Required.** Your public key. Must start with `pk_`. |
-| `experimentIds` | `string \| string[]` | `[]` | Experiment IDs to fetch variants for at initialization. |
+| `experimentIds` | `string \| string[]` | `[]` | Experiment IDs to fetch variants for at initialization. Without it, every running experiment is fetched. |
+| `skipExperiments` | `boolean` | `false` | Do not fetch experiments when the SDK starts. Call `sdk.getExperiments()` yourself. |
+| `requestTimeout` | `number` | no limit; `5000` in `@xaiku/node`; `1000` in `@xaiku/nextjs/server` | Milliseconds to wait for xaiku when fetching experiments. |
 | `appName` | `string` | `'xaiku'` | Application name, readable as `sdk.appName`. It is not sent with events. |
 | `version` | `string` | `'N/A'` | Application version, readable as `sdk.version`. It is not sent with events. |
 | `store` | `object` | varies by package | Storage backend configuration. See [Storage backends](#storage-backends). |
