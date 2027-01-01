@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "xaiku",
         "shortDescription": "Test your marketing copy",
-        "longDescription": "xaiku helps you test your marketing copy, such as headlines, ads and emails. It writes the versions and, once you approve them, forecasts which should do better. For tests that xaiku serves through its integration on your website or app, it measures the results and suggests a winner. For ads and emails you publish yourself, it gives you the text to paste, then saves the numbers you bring from your own ad or email tool and compares the versions. Forecasts are estimates, not promises, and are not part of the Free plan.",
+        "longDescription": "xaiku helps you test your marketing copy, such as headlines, ads and emails. It writes the versions and, once you approve them, forecasts which should do better. For tests that xaiku serves through its integration on your website or app, it measures the results and suggests a winner once one version has a 99% chance to be best and every version has enough views. Your site can also pass each view and conversion to your own PostHog or Google Analytics 4. For ads and emails you publish yourself, it gives you the text to paste. Then you type the numbers from your own tool or share a CSV, and it saves them and compares the versions. It does not connect to ad or email tools, and it does not publish ads or send emails. You need a xaiku account. Forecasts are estimates, not promises. Some features, such as forecasts, depend on your xaiku plan.",
         "developerName": "xaiku",
         "category": "Business & Operations",
         "websiteURL": "https://xaiku.com",
@@ -80,7 +80,7 @@
         }
       },
       "publication": {
-        "release_notes": "First public version: test headlines, ads, emails and buttons from ChatGPT. xaiku writes and forecasts versions and helps launch them; for tests on a website or app it reads results and promotes the winner; for ads and emails you publish yourself it saves the numbers you bring and compares the versions."
+        "release_notes": "First public version. Test headlines, ads, emails and buttons from ChatGPT. xaiku writes the versions, forecasts them and helps you launch. For tests on a website or app, it reads the results, explains them, and promotes the winner after you confirm. Results can also go to your own PostHog or Google Analytics 4. For ads and emails you publish yourself, type your numbers or share a CSV and it compares the versions."
       }
     }
   }

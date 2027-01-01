@@ -15,7 +15,7 @@ const skill = guide('reading-ai-reads')
 const TEXTS = {
   'reading-ai-reads': skill,
   'plugin README': section(read(ROOT, 'README.md'), 'AI reads'),
-  'package README': read(ROOT, 'claude-chat', 'README.md'),
+  'package README': section(read(ROOT, 'claude-chat', 'README.md'), 'AI reads'),
   'docs page': read(REPO, 'packages', 'docs', 'docs', 'guides', 'ai-reads.mdx'),
 }
 
