@@ -9,7 +9,15 @@ See in PostHog which variant each visitor got, and follow them to sign-up, activ
 
 Xaiku still picks the variant and names the winner. Events go from the visitor's browser straight to your own PostHog project.
 
+## Before you start
+
+- The SDK already shows your experiment and records its [views](/docs/guides/tracking-events#views) and [conversions](/docs/guides/tracking-events#conversions).
+- You use `@xaiku/react` 1.5.0, `@xaiku/nextjs` 1.5.0 or `@xaiku/browser` 1.3.0, or newer. `@xaiku/node` records no views or conversions, so it has nothing to send.
+- PostHog runs on the same page.
+
 ## Turn it on
+
+Add one option, `integrations`, to the setup you have.
 
 React:
 
@@ -19,7 +27,7 @@ React:
 </XaikuProvider>
 ```
 
-Next.js, in `app/layout.js`:
+Next.js, on the `XaikuProvider` from `@xaiku/nextjs/server` in `app/layout.js`:
 
 ```jsx
 <XaikuProvider integrations={{ posthog: true }}>{children}</XaikuProvider>
@@ -64,7 +72,7 @@ With `@xaiku/react` and `@xaiku/browser` you can pass the client instead: `integ
 | `experiment_id` | `65abc0000000000000000001` | |
 | `variant_id` | `65abc00000000000009f3a1c` | |
 | `variant` | `#2 (9f3a1c)` | The name in the Xaiku dashboard and the end of the id. A variant keeps its number for good. The name changes when the variant becomes the control, stops being it, or is archived; the end of the id never does. |
-| `value` | `49.99` | Conversions only, when you passed a number. |
+| `value` | `49.99` | Conversions only, when you passed a number. See [Conversion value](/docs/guides/tracking-events#conversion-value). |
 
 Clicks, page measurements and the copy itself are not sent.
 
@@ -81,6 +89,8 @@ The property stays after the experiment ends. Limit your charts to the dates of 
 ## Which numbers to trust
 
 **The winner comes from Xaiku.** Automatic traffic is on by default and sends more visitors to the better copy. A/B statistics in other tools usually assume a fixed split, so their significance does not hold here. To judge a test in PostHog, switch the traffic split to "By hand" on the Integrate page before the test starts. If you do it later, Xaiku can no longer name a winner.
+
+**Rates can differ.** Xaiku divides conversions by views, and [every page load is a view](/docs/guides/tracking-events#what-counts). A PostHog funnel counts people unless you change it.
 
 **The counts will not match exactly.** Xaiku leaves out the automated visits it recognises. PostHog has its own filters, and ad blockers can stop either one.
 

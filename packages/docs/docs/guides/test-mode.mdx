@@ -5,7 +5,18 @@ sidebar_label: Test Mode
 
 # Test Mode
 
-Test mode lets you preview and test A/B test variants before they are published as "live" in the Xaiku dashboard. When active, it bypasses the live status gate on experiments and tags all events so they can be filtered out of production analytics.
+Test mode shows you an experiment on your own site before it is live. Only the browser you turn it on in is affected. What you do there is marked as test traffic and never counts in your results.
+
+## Try it {#try-it}
+
+1. Open your page in a private window.
+2. Open DevTools, go to the Console and run `localStorage.setItem('xaiku_test', 'true')`.
+3. Reload the page. On Next.js, reload twice: the server reads a cookie that the browser writes on the first reload.
+4. Check that the page shows one of your versions. The control is one of them, so a page that looks unchanged can be right.
+5. Do what counts as a conversion, such as signing up.
+6. To see another version, close every private window and start again. That makes you a new visitor, and a new visitor may get another version.
+
+In a normal window, run `localStorage.removeItem('xaiku_test')` and reload when you are done. On Next.js, reload twice.
 
 ## Enabling test mode
 
@@ -15,7 +26,7 @@ Set the `xaiku_test` flag in `localStorage`:
 localStorage.setItem('xaiku_test', 'true')
 ```
 
-Reload the page. Test mode is then on for this browser on this origin.
+Reload the page. Test mode is then on for this browser on this origin. The flag stays until you remove it.
 
 You can also switch it from code with `@xaiku/shared`. Add that package to your own dependencies first. The function sets the flag and the `xaiku_test` cookie that a Next.js server reads. Reload the page afterwards:
 
@@ -28,7 +39,9 @@ setTestMode(true) // or setTestMode(false) to turn it off
 Or pass it to the SDK, for example on a staging site. A value you pass wins over the flag, and the SDK writes it to the cookie. It works the same in `@xaiku/browser`, `XaikuProvider` from `@xaiku/react` and the Next.js provider:
 
 ```js
-const sdk = makeSdk({ pkey: 'pk_your_public_key', testMode: true })
+import xaiku from '@xaiku/browser'
+
+const sdk = xaiku({ pkey: 'pk_your_public_key', testMode: true })
 ```
 
 ## Disabling test mode
@@ -47,15 +60,21 @@ localStorage.setItem('xaiku_test', 'false')
 
 ## What test mode does
 
-When test mode is on, two things happen:
+When test mode is on, three things happen:
 
 ### 1. Experiment fetching bypasses the live gate
 
-The SDK adds an `X-xaiku-test: 'true'` header to the `GET /api/v1/experiments` request. The Xaiku API uses this header to return experiments that are in draft or testing status, not just those marked as live. This lets you verify variant content and selection before publishing.
+The SDK adds an `X-xaiku-test: 'true'` header to the `GET /api/v1/experiments` request. The Xaiku API then also returns experiments that are not live yet, with their control and approved versions. This lets you verify variant content and selection before publishing.
 
 ### 2. Tracked events are tagged
 
 Every event flushed by the tracking module includes a `test: true` field in its payload. This allows the Xaiku analytics dashboard to filter test traffic from real user data, ensuring your production metrics stay clean.
+
+### 3. Nothing goes to PostHog or GA4
+
+If you turned on [PostHog](/docs/guides/posthog) or [GA4](/docs/guides/ga4), the browser console shows what would have been sent instead.
+
+Versions you get in test mode are stored apart from the real ones. Your normal visits do not show them.
 
 ## How detection works
 
@@ -66,18 +85,7 @@ typeof localStorage !== 'undefined'
   && localStorage.getItem('xaiku_test') === 'true'
 ```
 
-Reload the page after you change the flag. A `testMode` option you pass wins over it. When it starts, the SDK also copies the result into the `xaiku_test` cookie.
-
-## Browser DevTools workflow
-
-A typical testing workflow:
-
-1. Open your application in the browser.
-2. Open DevTools and go to the Console.
-3. Run `localStorage.setItem('xaiku_test', 'true')`.
-4. Reload the page. The SDK now fetches draft experiments and shows test variants.
-5. Verify that the correct variant text appears and that events are being tracked.
-6. When done, run `localStorage.removeItem('xaiku_test')` and reload.
+Reload the page after you change the flag. A `testMode` option you pass wins over it. When it starts, the SDK also copies the result into the `xaiku_test` cookie, which lasts 7 days and is renewed each time the SDK starts.
 
 ## Server-side considerations
 

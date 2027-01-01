@@ -114,7 +114,7 @@ The `events` object provides convenience methods for common tracking scenarios:
 
 | Method | Signature | Description |
 |---|---|---|
-| `trackView` | `(extraData?) => void` | Track a variant impression. |
+| `trackView` | `(extraData?) => boolean` | Record a view. Returns `false` when the visitor has no version, and then sends nothing. |
 | `trackClick` | `(extraData?) => void` | Track a click on a variant. |
 | `trackConversion` | `(extraData?) => void` | Track a conversion event. |
 | `trackTimeToConversion` | `(impressionTimestamp, extraData?) => void` | Track time from impression to conversion. |
@@ -151,8 +151,12 @@ const variant = sdk.getVariant('experiment_id');
 | `getVariants` | `() => object \| null` | Get all selected variants. |
 | `setVariants` | `(variants) => void` | Persist variant selections. |
 | `selectVariants` | `(experiments, options?) => object` | Run variant selection. Returns the current selection if there is one. Pass `{ force: true }` to run it again: a visitor keeps the variant they had while it is still served. |
-| `getVariant` | `(experimentId, options?) => object \| null` | Get the selected (or control) variant for a experiment. Pass `{ control: true }` for the control variant. |
-| `getVariantId` | `(experimentId) => string \| null` | Get the selected variant ID for a experiment. |
+| `getVariant` | `(experimentId, options?) => object \| null` | Get the selected (or control) variant for an experiment. Pass `{ control: true }` for the control variant. |
+| `getVariantId` | `(experimentId) => string \| null` | Get the selected variant ID for an experiment. On a page that asked for other experiments, the one this visitor got on an earlier page. |
+| `getSelectedVariantId` | `(experimentId) => string \| null` | Get the variant ID selected on this page load. `null` until the experiments have arrived. |
+| `getSeenVariant` | `(experimentId) => object \| null` | Get the `id` and `label` of the variant this visitor last got, also on an earlier page. |
+| `isFetchingExperiments` | `() => boolean` | `true` while a request for experiments is running. |
+| `hasFetchedExperiments` | `() => boolean` | `true` once xaiku has answered. Tells "no experiment is running" from "no answer". |
 | `getVariantText` | `(experimentId, partId, options?) => string \| null` | Get text content for a specific part of a variant. Pass `{ control: true }` for the control version. |
 
 ### `getPartText(variant, partId)`
@@ -257,6 +261,16 @@ import { isTestMode } from '@xaiku/shared';
 if (isTestMode()) {
   console.log('Running in test mode');
 }
+```
+
+### `setTestMode(enabled?)`
+
+Turns [test mode](/docs/guides/test-mode) on, or off with `false`. It sets the `xaiku_test` flag in `localStorage` and the `xaiku_test` cookie. Reload the page afterwards.
+
+```js
+import { setTestMode } from '@xaiku/shared';
+
+setTestMode(true);
 ```
 
 ### `isBrowser()`

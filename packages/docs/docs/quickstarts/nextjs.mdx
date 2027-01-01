@@ -16,7 +16,7 @@ To see it working first, run the [example app](https://github.com/novykh/xaiku-s
 
 - Next.js 16 (App Router)
 - A Xaiku account with a public key (`pk_*`)
-- A experiment created in the Xaiku dashboard
+- An experiment created in the Xaiku dashboard
 
 ## 1. Install
 
@@ -52,12 +52,16 @@ NEXT_PUBLIC_XAIKU_API_KEY=pk_your_public_key
 
 ## 3. Add the proxy
 
-It manages a GUID cookie for consistent variant assignment.
+It gives each visitor an id in a cookie, so they keep the same version. Put the file next to your `app` folder.
 
 ```js title="proxy.js"
 import { xaikuMiddleware } from '@xaiku/nextjs/server'
 
 export const proxy = request => xaikuMiddleware(request)
+
+export const config = {
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+}
 ```
 
 The cookie is on the response `xaikuMiddleware` returns, so return that response. If you call it and ignore the result, the visitor gets no cookie. If you already have a proxy, [copy the cookies onto your own response](/docs/guides/server-side#middleware).
@@ -106,6 +110,24 @@ export default function Page() {
 }
 ```
 
+`Experiment` and `Text` record the view for you, once per page load.
+
+## 6. Mark the conversion
+
+```jsx title="app/signUpButton.js"
+'use client'
+
+import { useTrackConversion } from '@xaiku/nextjs'
+
+export default function SignUpButton() {
+  const trackConversion = useTrackConversion({ experimentId: 'your_experiment_id' })
+
+  return <button onClick={trackConversion}>Sign Up</button>
+}
+```
+
+If the goal ends on another page, such as an order confirmation, [count it there once per order](/docs/guides/tracking-events#confirmation-page).
+
 ## How it works
 
 `@xaiku/nextjs` has two entry points:
@@ -119,6 +141,8 @@ The server provider selects the visitor's variants at request time and passes th
 
 ## Next steps
 
+- [Test Mode](/docs/guides/test-mode) — check it on your site before you go live
+- [Tracking Events](/docs/guides/tracking-events) — confirmation pages, clicks and part views
 - [Server-side Usage](/docs/guides/server-side) — deep dive into server patterns
 - [A/B Testing](/docs/guides/ab-testing) — variant weights and selection
 - [@xaiku/nextjs reference](/docs/sdk/nextjs) — full API

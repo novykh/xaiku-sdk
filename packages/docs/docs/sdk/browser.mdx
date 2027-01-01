@@ -37,16 +37,26 @@ yarn add @xaiku/browser
 ```js
 import makeSdk from '@xaiku/browser';
 
+const experimentId = '65abc0000000000000000001';
+
 const sdk = makeSdk({
   pkey: 'pk_your_public_key',
+  experimentIds: [experimentId],
 });
 
-sdk.track.events.trackView({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01' });
+sdk.on('experiments:fetched', () => {
+  document.querySelector('h1').textContent =
+    sdk.getVariantText(experimentId, 'headline') ?? 'Your current headline';
 
-sdk.track.events.trackClick({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01' });
+  // Once per page load
+  sdk.track.events.trackView({ experimentId });
+});
 
-sdk.track.events.trackConversion({ experimentId: '65abc0000000000000000001', variantId: '65abc0000000000000000a01', value: 49.99 });
+// Where the visitor does what you want
+const trackGoal = () => sdk.track.events.trackConversion({ experimentId });
 ```
+
+Call `trackView` only there. See [On a plain website](/docs/guides/tracking-events#view-browser).
 
 ## Factory Function
 
@@ -66,7 +76,7 @@ The browser SDK applies these defaults before passing options to `@xaiku/core`:
 | `store.name` | `'localStorage'` | Uses `localStorage` for persistence (core defaults to `memory`). |
 | `store.custom` | `null` | Custom store override. |
 
-All other options are inherited from [@xaiku/core](/docs/sdk/core#options).
+All other options are inherited from [@xaiku/core](/docs/sdk/core#options). [Configuration](/docs/guides/configuration#factory-options) lists the browser options too, such as `integrations` and `testMode`.
 
 ## Instance Properties
 
@@ -77,10 +87,21 @@ The browser SDK instance includes everything from the [core instance](/docs/sdk/
 | `track` | `object` | Tracking system with buffered metric reporting and event helpers. |
 | `pos` | `object` | Performance observer manager. |
 | `getExperiments` | `(ids?, options?) => Promise` | Fetch experiments from the API. If the request fails, returns the saved ones. If you passed an `experiments` option, returns that instead of fetching, unless you pass `{ force: true }`. |
-| `getVariant` | `(experimentId, options?) => object` | Get the selected variant for a experiment. |
-| `getVariantId` | `(experimentId) => string` | Get the selected variant ID. |
+| `getVariant` | `(experimentId, options?) => object` | Get the selected variant for an experiment. |
+| `getVariantId` | `(experimentId) => string` | Get the selected variant ID. On a page that asked for other experiments, the one this visitor got on an earlier page. |
 | `getVariantText` | `(experimentId, partId, options?) => string` | Get variant text for a specific part. |
 | `selectVariants` | `(experiments, options?) => object` | Run variant selection. Returns the current selection if there is one. Pass `{ force: true }` to run it again: a visitor keeps the variant they had while it is still served. |
+
+## Events
+
+Listen with [`sdk.on`](/docs/sdk/core#event-system). Add the listener right after you create the SDK, or you can miss the first event.
+
+| Event | When |
+|---|---|
+| `experiments:fetched` | The experiments have arrived and each one's variant is selected. Fires once when the SDK starts and again after each `sdk.getExperiments()` call. Also fires when xaiku did not answer, with the saved experiments or an empty object. |
+| `variants:select` | Once per experiment, each time variants are selected. |
+
+With `skipExperiments: true`, `experiments:fetched` fires only after you call `getExperiments()`. With an `experiments` option it does not fire.
 
 ## Performance Observer
 
@@ -121,9 +142,9 @@ All event methods are available on `sdk.track.events`:
 
 | Method | Description |
 |---|---|
-| `trackView(data?)` | Record a variant impression. |
+| `trackView(data?)` | Record a view. Every call counts. Returns `true` when it was recorded, `false` when the visitor has no version. |
 | `trackClick(data?)` | Record a click. |
-| `trackConversion(data?)` | Record a conversion. Its `value` goes to PostHog and GA4 only. |
+| `trackConversion(data?)` | Record a conversion. Every call counts. Its [`value`](/docs/guides/tracking-events#conversion-value) goes to PostHog and GA4 only. |
 | `trackTimeToConversion(timestamp, data?)` | Report time from impression to conversion. |
 | `trackDwellTime(data?)` | Returns `{ start, stop }` for measuring time on page (seconds). |
 | `trackScrollDepth(data?)` | Track maximum scroll depth in percent (reported on `beforeunload`). The SDK also measures this itself per experiment; see [Automatic page measurements](/docs/guides/tracking-events#automatic-page-measurements). |
@@ -136,14 +157,12 @@ All event methods are available on `sdk.track.events`:
 
 xaiku counts every event but does not store every field. See [What xaiku keeps](/docs/guides/tracking-events#what-xaiku-keeps).
 
-The `data` parameter on each method accepts an object with `experimentId`, `variantId`, `partId`, and any additional properties:
+The `data` parameter on each method accepts an object with `experimentId`, `variantId`, `partId`, and any additional properties. Views, clicks and conversions fill in the `variantId`.
+
+With a `partId`, `trackView` records a [part view](/docs/guides/tracking-events#part-views), which conversion rates do not use:
 
 ```js
-sdk.track.events.trackView({
-  experimentId: '65abc0000000000000000001',
-  variantId: '65abc0000000000000000a01',
-  partId: 'headline',
-});
+sdk.track.events.trackView({ experimentId: '65abc0000000000000000001', partId: 'headline' });
 ```
 
 ## destroy()

@@ -9,7 +9,15 @@ See in GA4 which variant each visitor got, next to the reports your team already
 
 Xaiku still picks the variant and names the winner. Events go from the visitor's browser straight to Google, through your own tag. Every id you `config` on the page gets them, so a second GA4 property or Google Ads gets them too.
 
+## Before you start
+
+- The SDK already shows your experiment and records its [views](/docs/guides/tracking-events#views) and [conversions](/docs/guides/tracking-events#conversions).
+- You use `@xaiku/react` 1.5.0, `@xaiku/nextjs` 1.5.0 or `@xaiku/browser` 1.3.0, or newer. `@xaiku/node` records no views or conversions, so it has nothing to send.
+- Your site loads GA4 with Google's tag (`gtag.js`), or with `GoogleAnalytics` from `@next/third-parties`. A site that has only Google Tag Manager is not supported yet.
+
 ## Turn it on
+
+Add one option, `integrations`, to the setup you have.
 
 React:
 
@@ -19,7 +27,7 @@ React:
 </XaikuProvider>
 ```
 
-Next.js, in `app/layout.js`:
+Next.js, on the `XaikuProvider` from `@xaiku/nextjs/server` in `app/layout.js`:
 
 ```jsx
 <XaikuProvider integrations={{ ga4: true }}>{children}</XaikuProvider>
@@ -35,10 +43,9 @@ const sdk = xaiku({
 })
 ```
 
-Your site must load GA4 with Google's tag (`gtag.js`), or with `GoogleAnalytics` from `@next/third-parties`. Three things to check:
+Two things to check:
 
 - Your GA4 id, starting with `G-`, must be in a `gtag('config', ...)` line on the page. `GoogleAnalytics` adds that line for you.
-- A site that has only Google Tag Manager is not supported yet.
 - If you gave Google's data layer another name and the page also has a `dataLayer`, for example from Tag Manager, nothing is sent.
 
 To use PostHog too, pass both: `{ posthog: true, ga4: true }`. See [PostHog](/docs/guides/posthog).
@@ -55,7 +62,7 @@ To use PostHog too, pass both: `{ posthog: true, ga4: true }`. See [PostHog](/do
 | `experiment_id` | `65abc0000000000000000001` | |
 | `variant_id` | `65abc00000000000009f3a1c` | |
 | `variant` | `#2 (9f3a1c)` | The name in the Xaiku dashboard and the end of the id. A variant keeps its number for good. The name changes when the variant becomes the control, stops being it, or is archived; the end of the id never does. |
-| `value` | `49.99` | Conversions only, when you passed a number. |
+| `value` | `49.99` | Conversions only, when you passed a number. See [Conversion value](/docs/guides/tracking-events#conversion-value). |
 
 Clicks, page measurements and the copy itself are not sent.
 
@@ -78,6 +85,8 @@ The `value` of a conversion shows as event value, not as revenue. GA4 takes reve
 ## Which numbers to trust
 
 **The winner comes from Xaiku.** Automatic traffic is on by default and sends more visitors to the better copy. A/B statistics in other tools usually assume a fixed split, so their significance does not hold here. To judge a test in another tool, switch the traffic split to "By hand" on the Integrate page before the test starts. If you do it later, Xaiku can no longer name a winner.
+
+**Rates can differ.** Xaiku divides conversions by views, and [every page load is a view](/docs/guides/tracking-events#what-counts). Many GA4 reports count users.
 
 **The counts will not match exactly.** Xaiku and Google each filter automated visits their own way, and ad blockers can stop either one.
 

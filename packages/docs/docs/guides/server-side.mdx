@@ -105,13 +105,25 @@ Call `sdk.destroy()` once you have read the text for that visitor, as the Expres
 
 ### Middleware
 
-The middleware reads or creates a GUID cookie and initializes the SDK to validate the key. Place it in your `proxy.js`:
+The middleware keeps a returning visitor on the same version. It gives each visitor a random id in the `__xaiku__guid__` cookie, and the server picks the version from that id. Without it, the server makes up a new id on every request.
+
+You need Next.js 16 and `NEXT_PUBLIC_XAIKU_API_KEY` in your [environment](#environment-variable). Create `proxy.js` next to your `app` folder:
 
 ```js title="proxy.js"
 import { xaikuMiddleware } from '@xaiku/nextjs/server'
 
 export const proxy = request => xaikuMiddleware(request)
+
+export const config = {
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+}
 ```
+
+The `matcher` runs it on your pages and skips API routes and static files.
+
+To check it, load a page and look for the `__xaiku__guid__` cookie in DevTools. Reload: its value stays the same.
+
+#### If you already have a proxy {#existing-proxy}
 
 The cookie is on the response `xaikuMiddleware` returns, so return that response. If you call it and ignore the result, the visitor gets no cookie. If you already have a proxy that returns its own response, copy the cookies onto it:
 
@@ -137,7 +149,7 @@ The middleware:
 2. Creates a server SDK instance with the GUID (or generates a new one).
 3. Sets the GUID cookie on the response, for 365 days from this request. The browser stores it, and the page render of the same request reads it too.
 
-This ensures every visitor gets a stable GUID before any page renders, which is critical for deterministic variant selection.
+The `xaiku_variants` cookie, which the browser writes, does the second half: it keeps the visitor on their version when the traffic shares change. If your site has a cookie notice, list both.
 
 ### Server-side provider
 

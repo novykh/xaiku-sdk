@@ -66,10 +66,15 @@ When the page is hidden (`visibilitychange`) or left (`pagehide`), the SDK uses 
 | `experimentId` | string | Yes | Experiment the event belongs to |
 | `sessionId` | string | Yes | Session identifier for the visitor |
 | `variantId` | string | No | Variant shown to the user |
+| `partId` | string | No | Part the event belongs to. An `impression` with a `partId` counts for that part only, not as a view of the experiment |
+| `userId` | string or number | No | Your own user ID |
+| `orgId` | string or number | No | Your own organization ID |
 | `conversion` | boolean | No | Whether the event counts as a conversion |
 | `loadTime` | number | No | Page load time in seconds |
 | `scrollDepth` | number | No | Maximum scroll depth as a percentage (0-100) |
 | `timeOnPage` | number | No | Time spent on page in seconds |
+| `interactionDelay` | number | No | Delay before the page reacts, in seconds. The SDK does not send it |
+| `continued` | boolean | No | `true` when `timeOnPage` or `scrollDepth` adds to a visit that was already counted |
 | `clickTarget` | string | No | CSS selector or identifier of the clicked element |
 | `pathname` | string | No | Page path (auto-populated by the SDK) |
 | `referrer` | string | No | Document referrer (auto-populated by the SDK) |
@@ -77,6 +82,8 @@ When the page is hidden (`visibilitychange`) or left (`pagehide`), the SDK uses 
 | `utm_medium` | string | No | UTM medium parameter |
 | `utm_campaign` | string | No | UTM campaign parameter |
 | `test` | boolean | No | `true` when the event was sent in test mode |
+
+The SDK also sends details of the browser, which xaiku stores: `userAgent`, `webdriver`, `domain`, `country`, `language`, `screenResolution`, `windowDimensions`, `framework` and `frameworkVersion`.
 
 Any other field is ignored and not stored, for example a conversion's `value`, a `rating` or an error message.
 

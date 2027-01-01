@@ -78,12 +78,12 @@ Returns the selected variant object for the given experiment. Pass `{ control: t
 
 ```js
 const variant = sdk.getVariant('experiment_id')
-// { id: 'var_abc', weight: 5, parts: { ... } }, plus control: true on the control variant
+// { id: 'var_abc', label: '#1', weight: 5, parts: { ... } }, plus control: true on the control variant
 ```
 
 ### `sdk.getVariantId(experimentId)`
 
-Returns just the variant ID string, or `null` if no variant is found.
+Returns just the variant ID string, or `null` if no variant is found. On a page whose `experimentIds` list other experiments, it returns the ID this visitor got on an earlier page.
 
 ```js
 const variantId = sdk.getVariantId('experiment_id')
@@ -104,7 +104,7 @@ const controlHeadline = sdk.getVariantText('experiment_id', 'headline', { contro
 
 ## React pattern
 
-In React, the `<Experiment>` and `<Text>` components handle variant rendering and impression tracking automatically.
+In React, the `<Experiment>` and `<Text>` components show the variant and record the view for you.
 
 ### Provider setup
 
@@ -148,7 +148,7 @@ The `<Text>` component:
 - Looks up the variant text for the given `id` (part) within the current experiment.
 - Falls back to the `fallback` prop if variants are not yet loaded. Under the Next.js server provider the variants are there from the server render on, so the server HTML holds the variant text.
 - Serves every visitor, human or automated, the same way. Nothing about the visitor other than their GUID and the variant they already saw decides the text.
-- Tracks a view impression for you, once per page load, when the visitor's variant is known.
+- Records the [view](/docs/guides/tracking-events#view-react) for you, once per page load, when the visitor's variant is known.
 - Accepts children as a render function, a React element, or plain text.
 
 ### Using the `useText` hook
@@ -165,28 +165,23 @@ function Headline({ experimentId }) {
 }
 ```
 
-`useText(experimentId, partId, fallback, control)` returns the variant text string or the fallback if variants are unavailable. It re-renders automatically when variants are selected. It does not track a view: `<Experiment>`, `<Text>` and `useTrackView` do.
+`useText(experimentId, partId, fallback, control)` returns the variant text string or the fallback if variants are unavailable. It re-renders automatically when variants are selected. It does not track a view: `<Experiment>`, `<Text>` and [`useTrackView`](/docs/guides/tracking-events#view-react) do.
 
 ### Tracking in React
 
 The tracking hooks attribute events to specific variants:
 
 ```jsx
-import { useTrackClick, useTrackConversion } from '@xaiku/react'
+import { useTrackConversion } from '@xaiku/react'
 
-function CTAButton({ experimentId }) {
-  const trackClick = useTrackClick({ experimentId, partId: 'cta' })
-  const trackConversion = useTrackConversion({ experimentId, partId: 'cta' })
+function SignUpButton({ experimentId }) {
+  const trackConversion = useTrackConversion({ experimentId })
 
-  return (
-    <button onClick={() => { trackClick(); trackConversion(); }}>
-      Sign Up
-    </button>
-  )
+  return <button onClick={trackConversion}>Sign Up</button>
 }
 ```
 
-The hooks automatically resolve the `variantId` from the SDK if you don't provide one explicitly.
+The hooks fill in the visitor's variant. See [Tracking Events](/docs/guides/tracking-events) for confirmation pages, clicks and part views.
 
 ## Consistency guarantees
 

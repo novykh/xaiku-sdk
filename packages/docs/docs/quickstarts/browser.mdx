@@ -13,7 +13,7 @@ Add Xaiku tracking to any website with vanilla JavaScript.
 ## Prerequisites
 
 - A Xaiku account with a public key (`pk_*`)
-- A experiment created in the Xaiku dashboard
+- An experiment created in the Xaiku dashboard
 
 ## 1. Install
 
@@ -78,7 +78,9 @@ sdk.on('experiments:fetched', () => {
 })
 ```
 
-`trackView` needs the `experimentId`. Without it, nothing is sent.
+Call `trackView` here, once per experiment, and nowhere else. Every call counts as a view, so a second one cuts your conversion rate in half. Before this handler runs, the visitor has no version yet and nothing is sent. [More about views](/docs/guides/tracking-events#view-browser).
+
+A view is one page load, not one person. The conversion rate is conversions divided by views.
 
 ## 4. Mark the conversion
 
@@ -90,9 +92,12 @@ document.querySelector('#signup').addEventListener('click', () => {
 })
 ```
 
+If the goal ends on another page, such as an order confirmation, [count it there once per order](/docs/guides/tracking-events#confirmation-page).
+
 ## Next steps
 
-- [Tracking Events](/docs/guides/tracking-events) — full list of tracking functions
+- [Test Mode](/docs/guides/test-mode) — check it on your site before you go live
+- [Tracking Events](/docs/guides/tracking-events) — clicks, part views and the full list of tracking functions
 - [A/B Testing](/docs/guides/ab-testing) — variant weights and selection
 - [Configuration](/docs/guides/configuration) — storage, proxying, and more
 - [@xaiku/browser reference](/docs/sdk/browser) — full API
