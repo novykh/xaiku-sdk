@@ -306,6 +306,11 @@ test('automatic traffic names a winner at 99% with a quarter of the planned view
   expect(text).toMatch(/added later[^\n]*since all versions were running together/)
 })
 
+test('weaker versions lose traffic gradually', () => {
+  const text = section(results(), 'When automatic traffic is on')
+  expect(text).toMatch(/still gets many visitors[^\n]*step by step[^\n]*200 conversions/)
+})
+
 test('automatic traffic waits while the numbers cannot be right', () =>
   expect(
     lineWith(
