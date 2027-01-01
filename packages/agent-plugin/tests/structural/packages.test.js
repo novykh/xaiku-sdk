@@ -112,6 +112,12 @@ describe('built packages', () => {
     expect(auth.client).toEqual({ mode: 'cimd' })
   })
 
+  test('chatgpt sign-in asks for the email that company workspaces check', () => {
+    const { mcpServers } = readJson(path.join(result.chatgptDir, 'mcp.json'))
+    const { baseScopes } = mcpServers.xaiku.extensions['com.openai'].auth
+    expect(baseScopes).toEqual(['openid', 'email', 'profile'])
+  })
+
   test('chatgpt listing carries support and terms links and starter prompts', () => {
     const { interface: ui } = readJson(path.join(result.chatgptDir, 'plugin.json')).extensions[
       'com.openai'

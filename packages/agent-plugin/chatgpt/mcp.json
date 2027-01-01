@@ -13,7 +13,7 @@
             "client": {
               "mode": "cimd"
             },
-            "baseScopes": ["profile"]
+            "baseScopes": ["openid", "email", "profile"]
           }
         }
       }

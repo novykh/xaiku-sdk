@@ -43,6 +43,14 @@ In the ChatGPT desktop app, click your name, then Settings, Plugins, Add, Add a 
 
 [xaiku.com/integrations/chatgpt](https://xaiku.com/integrations/chatgpt) has every step.
 
+## Update the plugin
+
+- **Claude app:** open Customize, Plugins, Add, Manage marketplaces. In the menu next to xaiku, choose **Check for updates**. If you uploaded the ZIP, download the latest one and upload it again.
+- **Claude Code:** run `claude plugin marketplace update xaiku`, then `claude plugin update xaiku@xaiku`, and restart Claude Code.
+- **Codex and ChatGPT:** run `codex plugin marketplace upgrade xaiku`, then start a new chat. Restart the ChatGPT app if it is open.
+
+With the connection only, there is nothing to update.
+
 ## Building the packages
 
 `pnpm build:packages` builds both ZIPs into `dist/` from the same guides. Each plugin release attaches them to its GitHub release automatically.
@@ -91,7 +99,7 @@ What to know:
 
 Tell your assistant what you want to test, for example "help me test a headline for my sale email".
 
-xaiku measures tests it serves through its SDK on a website or app.
+xaiku measures tests it serves through its SDK on a website or app. With automatic traffic on, it suggests a winner once one version has a 99% chance to be best and every version has enough views. A site can also send its xaiku views and conversions to its own PostHog or Google Analytics 4: ask your assistant to turn it on when it gives you the code.
 
 It does not connect to ad or email tools. For ads and emails you publish by hand, give your assistant two numbers per version from your own tool: delivered and unique clicks for an email, impressions and clicks (or conversions) for an ad. You can type them or share a CSV. xaiku saves them (`xaiku_add_results`) and your assistant reads the results with you.
 
