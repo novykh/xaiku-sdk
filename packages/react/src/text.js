@@ -31,7 +31,9 @@ export const useText = (experimentId, id, fallback, control) => {
   useEffect(() => {
     if (!sdk) return
 
-    return sdk.on('variants:select', rerender)
+    // With no experiment left to show, only the answer comes: no variant is selected
+    const offs = ['variants:select', 'experiments:fetched'].map(event => sdk.on(event, rerender))
+    return () => offs.forEach(off => off())
   }, [sdk])
 
   if (!sdk) return getGivenText(variants, experimentId, id, control) ?? fallback

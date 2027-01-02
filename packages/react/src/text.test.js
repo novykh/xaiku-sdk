@@ -33,7 +33,7 @@ describe('useText', () => {
   it('returns fallback when getVariantText returns null', () => {
     const mockSdk = {
       getVariantText: jest.fn().mockReturnValue(null),
-      on: jest.fn(),
+      on: () => () => {},
     }
     useSdk.mockReturnValue(mockSdk)
     render(<TestComponent experimentId="1" id="1" fallback="Fallback Text" />)
@@ -43,7 +43,7 @@ describe('useText', () => {
   it('returns variant text when sdk is available', () => {
     const mockSdk = {
       getVariantText: jest.fn().mockReturnValue('Variant Text'),
-      on: jest.fn(),
+      on: () => () => {},
     }
     useSdk.mockReturnValue(mockSdk)
     render(<TestComponent experimentId="1" id="1" fallback="Fallback Text" />)
@@ -58,6 +58,7 @@ describe('useText', () => {
           callback()
           mockSdk.getVariantText.mockReturnValue('Variant Text')
         }
+        return () => {}
       },
     }
     useSdk.mockReturnValue(mockSdk)
@@ -70,7 +71,7 @@ describe('Text', () => {
   it('returns fallback when no experimentId is provided', () => {
     const mockSdk = {
       getVariantText: jest.fn().mockReturnValue('Variant Text'),
-      on: jest.fn(),
+      on: () => () => {},
     }
     useSdk.mockReturnValue(mockSdk)
     render(<Text id="1" fallback="Fallback Text" />)
@@ -81,7 +82,7 @@ describe('Text', () => {
     beforeAll(() => {
       const mockSdk = {
         getVariantText: jest.fn().mockReturnValue(null),
-        on: jest.fn(),
+        on: () => () => {},
       }
       useSdk.mockReturnValue(mockSdk)
       useExperimentId.mockReturnValue('1')
@@ -142,7 +143,7 @@ describe('Text', () => {
     beforeAll(() => {
       const mockSdk = {
         getVariantText: jest.fn().mockReturnValue('Variant Text'),
-        on: jest.fn(),
+        on: () => () => {},
       }
       useSdk.mockReturnValue(mockSdk)
       useExperimentId.mockReturnValue('1')
@@ -175,7 +176,10 @@ describe('Text', () => {
 
 describe('Text hook order', () => {
   it('keeps working when the experiment id goes away after the first render', () => {
-    const mockSdk = { getVariantText: jest.fn().mockReturnValue('Variant text'), on: jest.fn() }
+    const mockSdk = {
+      getVariantText: jest.fn().mockReturnValue('Variant text'),
+      on: () => () => {},
+    }
     useSdk.mockReturnValue(mockSdk)
     useExperimentId.mockReturnValue(null)
     jest.spyOn(console, 'warn').mockImplementation(() => {})

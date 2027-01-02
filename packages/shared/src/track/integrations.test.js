@@ -321,13 +321,46 @@ describe('PostHog integration, with the real posthog-js', () => {
     expect(captured.at(-1).properties.xaiku_e1).toBe('#2 (bbbbbb)')
   })
 
-  it.each([NaN, Infinity, '49.99'])('leaves out %p as a value', async value => {
+  it.each([
+    ['49.99', 49.99],
+    [' 120 ', 120],
+    ['0', 0],
+    ['-5.5', -5.5],
+  ])('sends the amount %p as a number, without a warning', async (value, amount) => {
+    const warned = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    start()
+    const { trackConversion } = await makeTracked()
+
+    trackConversion({ experimentId: 'e1', value })
+
+    expect(events()[0].properties.value).toBe(amount)
+    expect(warned).not.toHaveBeenCalled()
+  })
+
+  it.each([NaN, Infinity, '49,99', '1,299.00', '€49', '49.99 USD', '1e3', '', true, {}])(
+    'sends the conversion without the unclear amount %p, and says so',
+    async value => {
+      const warned = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      start()
+      const { trackConversion } = await makeTracked()
+
+      trackConversion({ experimentId: 'e1', value })
+
+      expect(names()).toEqual(['xaiku_conversion'])
+      expect(events()[0].properties).not.toHaveProperty('value')
+      expect(warned).toHaveBeenCalledWith(expect.stringContaining('without its value'), value)
+    }
+  )
+
+  it.each([undefined, null])('says nothing when there is no amount (%p)', async value => {
+    const warned = jest.spyOn(console, 'warn').mockImplementation(() => {})
     start()
     const { trackConversion } = await makeTracked()
 
     trackConversion({ experimentId: 'e1', value })
 
     expect(events()[0].properties).not.toHaveProperty('value')
+    expect(warned).not.toHaveBeenCalled()
   })
 
   it('says in test mode when PostHog cannot be found', async () => {

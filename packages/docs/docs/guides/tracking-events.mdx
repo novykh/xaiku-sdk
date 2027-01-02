@@ -207,7 +207,7 @@ To test it, turn on [test mode](/docs/guides/test-mode), open the page with the 
 
 ### Conversion value {#conversion-value}
 
-Add `value` to send an amount with the conversion. It must be a number, not text: `49.99`, not `'49.99'`.
+Add `value` to send an amount with the conversion. Use a number: `49.99`. From `@xaiku/shared` 1.6.2, a plain number as text, such as `'49.99'`, works too. For anything less clear, such as `'49,99'` or `'€49'`, the conversion is sent without the amount and the console shows a warning.
 
 ```js
 sdk.track.events.trackConversion({ experimentId: '65abc0000000000000000001', value: 49.99 })
