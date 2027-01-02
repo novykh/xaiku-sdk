@@ -1,5 +1,13 @@
 # @xaiku/browser
 
+## 1.4.2
+
+### Patch Changes
+
+- Updated dependencies [5f48aca]
+  - @xaiku/shared@1.6.2
+  - @xaiku/core@1.1.2
+
 ## 1.4.1
 
 ### Patch Changes

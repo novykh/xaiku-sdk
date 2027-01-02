@@ -1,5 +1,16 @@
 # @xaiku/nextjs
 
+## 1.6.2
+
+### Patch Changes
+
+- 5f48aca: `Text` and `useText` show your own copy again as soon as xaiku answers that an experiment has ended. Before, a returning visitor could see the ended copy until the next page load.
+- Updated dependencies [5f48aca]
+- Updated dependencies [5f48aca]
+  - @xaiku/shared@1.6.2
+  - @xaiku/react@1.5.7
+  - @xaiku/node@1.1.2
+
 ## 1.6.1
 
 ### Patch Changes
