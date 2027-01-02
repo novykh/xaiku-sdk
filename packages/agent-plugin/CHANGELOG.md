@@ -1,5 +1,11 @@
 # @xaiku/agent-plugin
 
+## 0.12.3
+
+### Patch Changes
+
+- 5f48aca: Your assistant knows that the plain website code warns about a selector that finds nothing, and that code copied before this change should be replaced.
+
 ## 0.12.2
 
 ### Patch Changes
