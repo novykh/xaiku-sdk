@@ -149,6 +149,8 @@ The middleware:
 2. Creates a server SDK instance with the GUID (or generates a new one).
 3. Sets the GUID cookie on the response, for 365 days from this request. The browser stores it, and the page render of the same request reads it too.
 
+It leaves server actions alone. Next.js refreshes the whole page after an action when a cookie is set. Use `@xaiku/nextjs` 1.6.3 or newer: older versions set the cookie on actions too.
+
 The `xaiku_variants` cookie, which the browser writes, does the second half: it keeps the visitor on their version when the traffic shares change. If your site has a cookie notice, list both.
 
 ### Server-side provider

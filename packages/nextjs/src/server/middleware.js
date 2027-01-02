@@ -6,6 +6,10 @@ import makeSdk from './makeSdk'
 const oneYearInSeconds = 365 * 24 * 60 * 60
 
 export default async (request, options = {}) => {
+  // Next refreshes the whole page after a server action when a cookie is set. The visitor got
+  // theirs with the page.
+  if (request?.headers.has('next-action')) return NextResponse.next()
+
   const cookieStore = await cookies()
   let guid = cookieStore.get(guidStorageKey)?.value
 
