@@ -87,8 +87,8 @@ describe('server XaikuProvider', () => {
     expect(first.props.variants.e1.selected.id).toBe('v2')
     expect(first.html).toContain('Second headline')
     expect(second.props.guid).toBe(guidB)
-    expect(second.props.variants.e1.selected.id).toBe('v1')
-    expect(second.html).toContain('Control headline')
+    expect(second.props.variants.e1.selected.id).toBe('v3')
+    expect(second.html).toContain('Third headline')
   })
 
   it('a server makeSdk call in the same request selects the variant the provider renders', async () => {

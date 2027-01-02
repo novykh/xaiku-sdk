@@ -16,19 +16,25 @@ describe('selectVariant (default export)', () => {
   })
 
   test('should apply default weight of 5 if weight is undefined', () => {
-    const variants = [
-      { name: 'A', control: true }, // weight defaults to 5
-      { name: 'B', weight: 2 },
-    ]
-    const experimentId = 'experiment1'
+    const control = { name: 'A', control: true }
+    const other = { name: 'B', weight: 2 }
+    const pick = (variants, guid) => selectVariant(variants, guid, 'experiment1')
+    const guids = Array.from({ length: 200 }, (_, index) => `guid${index}`)
 
-    let variant = selectVariant(variants, 'guid1', experimentId)
-    expect(variant.selected.name).toEqual('A')
-    expect(variant.control.name).toEqual('A')
+    const picked = guids.map(guid => pick([control, other], guid).selected.name)
+    expect(picked).toEqual(
+      guids.map(guid => pick([{ ...control, weight: 5 }, other], guid).selected.name)
+    )
+    expect(new Set(picked)).toEqual(new Set(['A', 'B']))
+  })
 
-    variant = selectVariant(variants, 'qqqqq', experimentId)
-    expect(variant.selected.name).toEqual('B')
-    expect(variant.control.name).toEqual('A')
+  test('should return the control next to the selected variant', () => {
+    const variants = [{ name: 'A', control: true }, { name: 'B' }]
+    const controls = Array.from(
+      { length: 50 },
+      (_, index) => selectVariant(variants, `guid${index}`, 'experiment1').control.name
+    )
+    expect(new Set(controls)).toEqual(new Set(['A']))
   })
 
   test('should consistently return the same variant for the same inputs', () => {
