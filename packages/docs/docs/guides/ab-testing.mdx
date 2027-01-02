@@ -17,12 +17,12 @@ When the SDK fetches experiments from the API, each experiment contains an array
 The selection algorithm (implemented in `@xaiku/shared`) works as follows:
 
 1. Concatenate the GUID and experiment ID into a single string.
-2. Compute a numeric hash of that string.
+2. Compute a numeric hash of that string, and scramble it so a visitor's variant in one experiment says nothing about their variant in another.
 3. Map the hash to a position within the total weight range.
 4. Walk through the variants in order, accumulating weights, and select the first variant whose cumulative weight exceeds the hash position.
 
 ```
-hash = hashFunction(guid + experimentId)
+hash = scramble(hashFunction(guid + experimentId))
 position = hash % totalWeight
 selected = first variant where cumulativeWeight > position
 ```
