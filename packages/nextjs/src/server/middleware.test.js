@@ -54,6 +54,20 @@ describe('xaikuMiddleware', () => {
     )
   })
 
+  it('sets no cookie on a server action, because Next would refresh the whole page', async () => {
+    requestWith({ __xaiku__guid__: guid })
+    const request = new Request('https://example.com/', {
+      method: 'POST',
+      headers: { 'next-action': '40c0ffee' },
+    })
+
+    const response = await xaikuMiddleware(request, { pkey: 'pk_test_123' })
+
+    expect(response.cookies.getAll()).toEqual([])
+    expect(response.headers.get('x-middleware-set-cookie')).toBeNull()
+    expect(response.headers.get('x-middleware-next')).toBe('1')
+  })
+
   it('sets no cookie when there is no guid to set', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {})
     requestWith({})
