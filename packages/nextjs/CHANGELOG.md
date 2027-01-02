@@ -1,5 +1,14 @@
 # @xaiku/nextjs
 
+## 1.6.4
+
+### Patch Changes
+
+- Updated dependencies [3bc514a]
+  - @xaiku/shared@1.6.3
+  - @xaiku/node@1.1.3
+  - @xaiku/react@1.5.8
+
 ## 1.6.3
 
 ### Patch Changes

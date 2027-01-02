@@ -1,5 +1,13 @@
 # @xaiku/react
 
+## 1.5.8
+
+### Patch Changes
+
+- Updated dependencies [3bc514a]
+  - @xaiku/shared@1.6.3
+  - @xaiku/browser@1.4.3
+
 ## 1.5.7
 
 ### Patch Changes
